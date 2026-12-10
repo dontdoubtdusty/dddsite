@@ -590,6 +590,39 @@
             updateDeckCount();
         }
 
+        // Build the 10 board slots (front row 0-4, back row 5-9) and make them drop targets
+        function initializeBoard() {
+            const boardGrid = document.getElementById('boardGrid');
+
+            // Create front row FIRST (slots 0-4)
+            for (let i = 0; i < 5; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'card-slot front-row';
+                slot.dataset.slotId = i;
+                slot.innerHTML = `<span class="slot-label">Front ${i + 1}</span>`;
+
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('dragleave', handleDragLeave);
+                slot.addEventListener('drop', handleDrop);
+
+                boardGrid.appendChild(slot);
+            }
+
+            // Create back row SECOND (slots 5-9)
+            for (let i = 5; i < 10; i++) {
+                const slot = document.createElement('div');
+                slot.className = 'card-slot back-row';
+                slot.dataset.slotId = i;
+                slot.innerHTML = `<span class="slot-label">Back ${i - 4}</span>`;
+
+                slot.addEventListener('dragover', handleDragOver);
+                slot.addEventListener('dragleave', handleDragLeave);
+                slot.addEventListener('drop', handleDrop);
+
+                boardGrid.appendChild(slot);
+            }
+        }
+
         function drawCard() {
             if (deck.length === 0) {
                 alert('Deck is empty!');

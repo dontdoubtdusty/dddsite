@@ -326,7 +326,7 @@
             width: 220px;
             height: 340px;
         
-            background-image: url('./cardbackshr.png');
+            background-image: url('./cardbackshr.jpg');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
@@ -426,7 +426,7 @@
         }
         
         .flip-back {
-            background-image: url('./cardbackshr.png');    
+            background-image: url('./cardbackshr.jpg');    
             background-size: cover;
             background-position: center;
         }
@@ -1069,14 +1069,8 @@
         }
 
         async function loadDataFromFiles() {
-            const files = [
-                'rarities',    
-                'commonPrefixes', 'uncommonPrefixes', 'rarePrefixes', 'epicPrefixes',
-                'items',    
-                'rareSuffixes', 'epicSuffixes',
-                'legendaryPart1', 'legendaryPart2',
-                'stats', 'comparisons', 'descriptions'
-            ];
+            // Only these lists exist in names/; everything else uses the built-in defaults
+            const files = ['comparisons', 'descriptions'];
             
             for (const file of files) {
                 try {
