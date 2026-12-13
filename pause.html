@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pause</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Drowse look, daytime: pixel scene with lo-fi grading, dark warm panel on the left */
+:root{color-scheme:dark;--panel:rgba(22,15,11,.84);--btn:#2b221c;--btnOn:#6b4b30;--ink:#f6e6cc;--soft:#b9a58a;--dot:#f7c47c;--fill:#e7c08f;--knob:#fde4bb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#1a120c;color:var(--ink);font:16px/1.5 Lora,Georgia,serif;overflow-x:clip;display:flow-root}
+.stage{position:fixed;inset:0;overflow:hidden}
+canvas{width:100%;height:100%;object-fit:cover;image-rendering:pixelated;display:block}
+/* scanlines and vignette over the scene, like the Drowse shader */
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at 60% 45%,transparent 55%,rgba(30,14,4,.45) 100%)}
+.panel{position:relative;z-index:1;width:min(360px,calc(100% - 32px));margin:20px;background:var(--panel);border-radius:10px;padding:18px 18px 16px;backdrop-filter:blur(2px)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.top span{font-size:17px}
+.top small{color:var(--soft);font-size:13px}
+h1{font-weight:500;font-size:32px;line-height:1.05;margin:4px 0 6px}
+p.sub{color:var(--soft);font-size:15px;margin:0 0 16px}
+h2{font-weight:400;font-size:14px;color:var(--soft);margin:14px 0 8px}
+.row{display:flex;align-items:center;gap:12px}
+.row label{flex:none;width:92px;font-size:15px}
+.track{flex:1;height:6px;border-radius:3px;background:#3a2e25;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--fill);width:0}
+.track b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--knob);left:0}
+.row output{width:40px;text-align:right;font-size:14px;color:var(--soft)}
+#tMsg{font-size:14px;color:var(--soft);margin:8px 0 0;min-height:21px}
+.btn{font:15px Lora,Georgia,serif;color:var(--ink);background:var(--btn);border:0;border-radius:5px;min-height:44px;padding:8px 12px 8px 28px;width:100%;text-align:left;cursor:pointer;position:relative}
+.btn:hover{background:#372b22}
+.btn::before{content:"";position:absolute;left:12px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#4a3c31}
+.btn[aria-pressed=true]{background:var(--btnOn)}
+.btn[aria-pressed=true]::before{background:var(--dot);box-shadow:0 0 6px var(--dot)}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--dot);outline-offset:2px}
+.list{display:grid;gap:6px}
+.start{margin-top:10px;text-align:center;padding-left:12px}
+.start::before{display:none}
+input{width:100%;font:16px Lora,Georgia,serif;color:var(--ink);background:var(--btn);border:0;border-radius:5px;padding:11px 12px}
+input::placeholder{color:#8f7c66}
+.hint{font-size:13px;color:#8f7c66;margin:12px 0 0}
+@media (max-width:640px){.stage{position:relative;height:42vh}.panel{margin:-28px auto 20px}}
+</style>
+</head>
+<body>
+<div class="stage"><canvas id="scene" width="320" height="180" aria-hidden="true"></canvas></div>
+
+<div class="panel">
+  <div class="top"><span>Pause</span><small id="clock"></small></div>
+  <h1>What was I avoiding?</h1>
+  <p class="sub">You opened Reddit out of habit. Take a breath, then pick something small.</p>
+
+  <div class="row">
+    <label for="tBtn">Sit with it</label>
+    <div class="track"><i id="tFill"></i><b id="tKnob"></b></div>
+    <output id="tOut">60s</output>
+  </div>
+  <p id="tMsg">The urge usually passes before the bar fills.</p>
+  <button class="btn start" id="tBtn" type="button">Start</button>
+
+  <h2>Do one of these instead</h2>
+  <div class="list" id="list"></div>
+
+  <h2>Next step on what I'm working on</h2>
+  <input id="note" type="text" placeholder="One small step, written down">
+</div>
+
+<script>
+{
+  // ---------- Idle list (buttons styled like Drowse's scene buttons) ----------
+  const items=["Stand up and refill your drink","Tidy one thing on your desk","Write down the next step","Look out a window for a minute","Read a page of your book"];
+  const list=document.getElementById('list');
+  list.innerHTML=items.map((t,i)=>`<button class="btn" type="button" id="i${i}" aria-pressed="false">${t}</button>`).join('');
+  list.addEventListener('click',e=>{const b=e.target.closest('.btn');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+
+  // ---------- Next-step note, remembered between visits ----------
+  const note=document.getElementById('note');
+  try{note.value=localStorage.getItem('pauseNote')||''}catch(e){}
+  note.addEventListener('input',()=>{try{localStorage.setItem('pauseNote',note.value)}catch(e){}});
+
+  // ---------- Clock in the panel header ----------
+  const clock=document.getElementById('clock');
+  const tick=()=>{clock.textContent=new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})};
+  tick();setInterval(tick,10000);
+
+  // ---------- 60-second "sit with it" timer as a Drowse-style slider ----------
+  const fill=document.getElementById('tFill'),knob=document.getElementById('tKnob'),out=document.getElementById('tOut'),msg=document.getElementById('tMsg'),tBtn=document.getElementById('tBtn');
+  const total=60;let timer=null;
+  const setBar=left=>{const p=(1-left/total)*100;fill.style.width=p+'%';knob.style.left=p+'%';out.textContent=left+'s'};
+  tBtn.addEventListener('click',()=>{
+    clearInterval(timer);let left=total;setBar(left);
+    msg.textContent='Just breathe. Nothing to do yet.';tBtn.textContent='Restart';
+    timer=setInterval(()=>{left--;setBar(left);if(left<=0){clearInterval(timer);msg.textContent='Done. Still want it? If not, pick one below.'}},1000);
+  });
+
+  // ---------- Morning window scene, drawn at 320x180 and graded like Drowse's lo-fi shader ----------
+  const cv=document.getElementById('scene'),cx=cv.getContext('2d',{willReadFrequently:true});
+  const W=320,H=180;
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const R=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x|0,y|0,w|0,h|0)};
+  const C=(x,y,r,c)=>{cx.fillStyle=c;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()};
+  const bay=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+
+  // Rolling hill as a filled sine band
+  const hill=(base,amp,freq,phase,c)=>{cx.fillStyle=c;cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W;x+=4)cx.lineTo(x,base+Math.sin(x*freq+phase)*amp);cx.lineTo(W,H);cx.fill()};
+
+  // Draws one frame of the scene; t is seconds
+  function draw(t){
+    // view through the window: sky, sun, clouds, hills
+    const g=cx.createLinearGradient(0,0,0,120);g.addColorStop(0,'#86c6dc');g.addColorStop(1,'#ffd6a8');
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);
+    const sg=cx.createRadialGradient(250,50,4,250,50,60);sg.addColorStop(0,'rgba(255,244,200,.95)');sg.addColorStop(1,'rgba(255,244,200,0)');
+    cx.fillStyle=sg;cx.fillRect(180,0,140,120);
+    C(250,50,13,'#ffe597');
+    const cl=(x,y,s)=>{C(x,y,6*s,'#fff6e6');C(x+8*s,y-3*s,8*s,'#fff6e6');C(x+17*s,y,6*s,'#fff6e6');R(x,y,17*s,6*s,'#fff6e6')};
+    cl(((t*2)%420)-60,30,1);cl(((t*1.3+200)%420)-60,58,.8);
+    hill(96,6,.02,1,'#b4d6b4');hill(108,5,.03,3,'#8fc29c');
+    // a little tree on the middle hill
+    R(158,92,3,12,'#6b5236');C(159,88,8,'#5ea381');C(155,92,5,'#5ea381');
+    hill(122,4,.025,5,'#5f9e7e');
+
+    // wall around the window (warm sunlit plaster); the left part sits behind the panel
+    R(0,0,112,H,'#e9c9a0');R(298,0,22,H,'#e9c9a0');R(0,0,W,16,'#e9c9a0');R(312,0,8,H,'#dcb88f');
+    // window frame and middle bar
+    R(108,12,194,6,'#a8744a');R(108,12,6,128,'#a8744a');R(296,12,6,128,'#a8744a');R(202,18,6,122,'#a8744a');
+    R(114,18,182,2,'#c08c5e');
+    // curtains
+    R(96,8,18,140,'#d98a5f');R(100,8,4,140,'#c4744b');R(108,8,3,140,'#e89c72');
+    R(296,8,18,140,'#d98a5f');R(306,8,4,140,'#c4744b');R(299,8,3,140,'#e89c72');
+    R(90,4,230,5,'#7a5236');
+    // sill and desk
+    R(0,140,W,40,'#b98154');R(0,140,W,4,'#d39d6c');R(0,144,W,2,'#8e5f3b');
+    // mug with steam
+    R(132,124,14,16,'#e2774a');R(132,124,4,16,'#f19a70');R(146,128,4,2,'#e2774a');R(148,128,2,8,'#e2774a');R(146,134,4,2,'#e2774a');
+    if(!still)for(let k=0;k<2;k++){const ph=(t*.25+k*.5)%1,a=Math.sin(ph*Math.PI)*.55;cx.fillStyle=`rgba(255,250,240,${a})`;
+      for(let s=0;s<6;s++)R(136+k*5+Math.sin(s*.9+t*1.2)*1.5,120-s*2-ph*8,2,2,cx.fillStyle)}
+    // book, open
+    R(176,134,40,6,'#3f8f8a');R(178,131,17,4,'#fff3df');R(197,131,17,4,'#f3e6cf');R(195,131,2,5,'#c9b28c');
+    // plant in a pot
+    R(258,124,20,16,'#e7a35f');R(256,122,24,4,'#f2b874');
+    C(268,112,7,'#4b9586');C(261,116,6,'#3f8577');C(275,115,6,'#57a596');R(267,112,2,12,'#3f8577');
+  }
+
+  // Applies warm grading, limited palette with ordered dithering, and grain (a CPU copy of Drowse's lofi.fs)
+  function grade(t){
+    const img=cx.getImageData(0,0,W,H),d=img.data,L=14,gs=Math.floor(t*12)*17;
+    for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){
+      const b=bay[(y&3)*4+(x&3)]/16-.5;
+      const n=((Math.sin((x+gs)*12.9898+(y+gs)*78.233)*43758.5453)%1)*.025;
+      for(let c=0;c<3;c++){
+        let v=d[i+c]/255*(c===0?1.06:c===1?.98:.9);
+        v=Math.min(1,v*.96+.015);v=v+(v*v*(3-2*v)-v)*.25;
+        v=Math.floor(v*L+b*.9+.5)/L+n;
+        d[i+c]=v*255;
+      }
+    }
+    cx.putImageData(img,0,0);
+  }
+
+  // Runs the scene at about 15 frames a second (gentle motion), or once if motion is reduced
+  let last=0;
+  const loop=ms=>{if(ms-last>66){last=ms;const t=ms/1000;draw(t);grade(t)}requestAnimationFrame(loop)};
+  if(still){draw(0);grade(0)}else requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
