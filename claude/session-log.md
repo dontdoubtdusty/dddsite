@@ -1,0 +1,10 @@
+# Session log
+
+## Open reminders
+- None.
+
+## Sessions
+| # | Date | Version | Done | Next |
+|---|---|---|---|---|
+| 1 | 2026-12-17 | - | Session log started (owner: every project and folder keeps its own, temporary ones too). Earlier sessions are in the root `claude/session-log.md` and its archive. | - |
+| 2 | 2026-12-17 | - | Brainstorm for a Boy Meets World review series by Big Juicy Doug: studied Full House Reviewed (fhr-study.md), Step By Step Reviewed and Sean's finished boymeetsworldreviewed.blogspot.com (about 17 of 168 posts read). Owner watches and writes full drafts; Claude fact-checks, trims and tightens, never writes jokes. Plan, skeleton, flow and Plex/VLC screenshot tips in claude/bmwr-plan.md. Not an active project yet (owner). | Owner brings the S1E1 draft and screenshots; then log the settled points in decisions.md, make the series notes, decide the name (clash with Sean's blog) and where the page lives. |
