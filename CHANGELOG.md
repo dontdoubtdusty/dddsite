@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (2026-12-22)
+- The Sun Space Map is rebuilt: it fills the screen, works on phones, and every stop has its own drawing on a curved route.
+- RE9: Requiem is done, so the sun now flies Home, with a countdown that reaches zero when it lands.
+- New Admiral's Log beside the map, with an entry for every stop.
+
 ## 0.2.5 (2026-12-22)
 - Foil booster cards: about 1 pack in 5 has one, with a rainbow shine that follows your mouse.
 - The coins on booster cards are bigger and easier to read.

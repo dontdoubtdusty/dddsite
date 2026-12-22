@@ -2,429 +2,409 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sun Space Map</title>
-  
+  <link rel="icon" href="sun_icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
 
   <style>
+    * { box-sizing: border-box; }
+    html { background: #050a19; }
+
+    /* Space background. The dark blue tint is in the picture itself: a live blend made Firefox stutter */
     body {
       margin: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    
-      /* page-level space background placeholder */
-      background-image: url('starfield.png');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    
-      /* sci-fi overlay/tint */
-      background-blend-mode: overlay;
-      background-color: rgba(5, 10, 25, 0.7);
-    
-      /* optional subtle vignette for depth */
-      box-shadow: inset 0 0 150px rgba(0,0,0,0.5);
-    }
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, rgba(255,255,255,0.02), transparent 70%);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      background: rgb(5, 10, 25) url('starfield.webp') center / cover no-repeat fixed;
+      color: #ffe8cf;
+      font-family: monospace;
     }
 
+    /* The console grows until it runs out of window, in either direction */
     .console-frame {
+      --log: 300px;
+      --pad: 25px;
       position: relative;
-      padding: 25px;
+      width: min(94vw, calc((100vh - 130px) * 1.75 + var(--log) + var(--pad) * 2));
+      padding: var(--pad);
       background: linear-gradient(135deg, #1a1208 0%, #2a1f10 100%);
       border-radius: 8px;
-      box-shadow: 
-        inset 0 2px 4px rgba(255,200,100,0.05),
-        0 30px 80px rgba(0,0,0,0.8);
+      box-shadow: inset 0 2px 4px rgba(255,200,100,0.05), 0 30px 80px rgba(0,0,0,0.8);
     }
-    
     .console-frame::before {
       content: '';
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      bottom: 10px;
+      inset: 10px;
       border: 1px solid rgba(255,180,80,0.2);
       border-radius: 4px;
       pointer-events: none;
     }
-    
-    /* Corner accents */
-    .corner {
-      position: absolute;
-      width: 15px;
-      height: 15px;
-      border: 2px solid #d4a055;
-    }
+
+    .corner { position: absolute; width: 15px; height: 15px; border: 2px solid #d4a055; }
     .corner.tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
     .corner.tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
     .corner.bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
     .corner.br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
 
     .console-header {
-      background: linear-gradient(180deg, #1a1508 0%, #0f0a05 100%);
-      padding: 12px 20px;
-      border-bottom: 1px solid #6b5a2a;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-    
-    .mission-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 13px;
-      letter-spacing: 0.15em;
-      color: #d4a055;
-      text-transform: uppercase;
-      font-weight: 400;
-      margin: 0;
-      opacity: 0.85;
-    }
-    
-    .mission-code {
-      font-family: monospace;
-      font-size: 10px;
-      color: #a88844;
-      letter-spacing: 0.1em;
-      opacity: 0.6;
-    }
-
-    .console-container {
-      display: flex;
-      gap: 0;
-    }
-
-    .map {
-      position: relative;
-      width: 700px;
-      height: 400px;
-      border-radius: 4px;
-      overflow: hidden;
-      
-      /* dark map base with warm undertone */
-      background-color: #0f0a08;
-      
-      /* grid layers with amber tint */
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 180, 80, 0.08) 0px,
-          rgba(255, 180, 80, 0.08) 1px,
-          transparent 1px,
-          transparent 40px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 180, 80, 0.08) 0px,
-          rgba(255, 180, 80, 0.08) 1px,
-          transparent 1px,
-          transparent 40px
-        );
-      background-size: 40px 40px;
-      
-      /* Console border styling with warm tones */
-      border: 3px solid #3a2a1a;
-      box-shadow: 
-        0 0 0 1px #2d1f0d,
-        0 0 0 8px #1a1208,
-        0 0 0 10px #6b5a2a,
-        inset 0 0 20px rgba(0,0,0,0.5),
-        0 20px 60px rgba(0,0,0,0.6);
-    }
-
-    .map::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          rgba(255, 180, 80, 0.12) 0px,
-          rgba(255, 180, 80, 0.12) 1px,
-          transparent 1px,
-          transparent 40px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 180, 80, 0.12) 0px,
-          rgba(255, 180, 80, 0.12) 1px,
-          transparent 1px,
-          transparent 40px
-        );
-      pointer-events: none;
-      z-index: 1;
-      mix-blend-mode: lighten;
-    }
-
-    .map::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, rgba(255,200,150,0.02), transparent 80%);
-    }
-
-    .star {
-      position: absolute;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ffb366;
-      box-shadow: 0 0 10px rgba(255, 179, 102, 0.8);
-    }
-
-    .path {
-      position: absolute;
-      inset: 0;
-    }
-
-    .sun {
-      position: absolute;
-      width: 32px;
-      height: 32px;
-      transform: translate(-50%, -50%);
-      animation: travel 6s linear infinite;
-    
-      background-image: url('/sun_icon.png');
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-    
-      filter: drop-shadow(0 0 12px rgba(255,200,0,0.9));
-    }
-
-    @keyframes travel {
-      0%    { left: 80px;  top: 300px; }
-      25%   { left: 200px; top: 120px; }
-      50%   { left: 380px; top: 200px; }
-      75%   { left: 520px; top: 90px;  }
-      99.99%{ left: 620px; top: 280px; }
-      100%  { left: 80px;  top: 300px; }
-    }
-
-    .label {
-      position: absolute;
-      color: rgba(255,230,200,0.7);
-      font-size: 16px;
-      font-family: 'Orbitron', sans-serif;
-      transform: translateY(10px);
-      letter-spacing: 0.05em;
-    }
-    
-    .hud {
-      position: absolute;
-      bottom: auto;
-      top: 18px;
-      left: 18px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: rgba(30, 20, 10, 0.6);
-      backdrop-filter: blur(6px);
-      box-shadow: inset 0 0 0 1px rgba(212, 160, 85, 0.2),
-                  0 0 20px rgba(212, 160, 85, 0.15);
-      color: #ffe8cf;
-      font-family: monospace;
-      letter-spacing: 0.08em;
-    }
-    
-    .hud-line {
-      line-height: 1.4;
-    }
-    
-    .hud-line.small {
-      font-size: 10px;
-      opacity: 0.6;
-    }
-    
-    .hud-line.route {
-      font-size: 13px;
-    }
-    
-    .hud-line.time {
-      margin-top: 4px;
-      font-size: 16px;
-      color: #ffcc66;
-      text-shadow: 0 0 8px rgba(255, 204, 102, 0.6);
-    }
-    .hud-line.time {
-      animation: chronopulse 3s ease-in-out infinite;
-    }
-    
-    @keyframes chronopulse {
-      0%   { opacity: 0.7; }
-      50%  { opacity: 1; }
-      100% { opacity: 0.7; }
-    }
-
-    .trajectory-main {
-      stroke: #d4a055;
-      stroke-width: 3;
-      filter: drop-shadow(0 0 4px rgba(212, 160, 85, 0.5));
-      stroke-dasharray: none;
-    }
-    
-    .trajectory-alternate {
-      stroke: rgba(255,200,150,0.2);
-      stroke-width: 2;
-      stroke-dasharray: 6 6;
-    }
-
-    .admirals-log {
-      width: 220px;
-      background: linear-gradient(180deg, #1a1208 0%, #1a1508 100%);
-      border-left: 1px solid #6b5a2a;
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .log-header {
+      gap: 16px;
+      padding: 10px 16px;
       background: linear-gradient(180deg, #1a1508 0%, #0f0a05 100%);
-      padding: 12px 16px;
-      border-bottom: 1px solid #6b5a2a;
+      border: 2px solid #6b5a2a;
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
     }
-
-    .log-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.15em;
-      color: #d4a055;
-      text-transform: uppercase;
-      font-weight: 400;
+    .mission-title, .log-title {
       margin: 0;
-      opacity: 0.85;
+      font: 500 13px 'Orbitron', sans-serif;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #d4a055;
+    }
+    .mission-code { font-size: 12px; letter-spacing: 0.1em; color: #a88844; white-space: nowrap; }
+
+    .console-screen {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--log);
+      border: 2px solid #6b5a2a;
+      border-radius: 0 0 6px 6px;
+      overflow: hidden;
     }
 
-    .log-content {
-      padding: 16px;
-      font-family: monospace;
-      font-size: 12px;
-      color: #d4b88f;
-      line-height: 1.6;
-      flex: 1;
+    /* The map: one drawing, so everything on it scales together */
+    .map { display: block; width: 100%; aspect-ratio: 7 / 4; background: #0f0a08; }
+    .leg { fill: none; stroke: #d4a055; stroke-width: 2.5; stroke-linecap: round; }
+    .leg.done { opacity: 0.55; }
+    .leg.current { stroke: #ffcc66; stroke-dasharray: 2 8; }
+    .leg.glow { stroke: #ffcc66; stroke-width: 9; opacity: 0.1; }
+    .label {
+      fill: #f0d9bd;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      stroke: #0f0a08;
+      stroke-width: 0.35em;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+
+    /* Side panel: readout on top, log below. The log scrolls so it never stretches the map */
+    .side { position: relative; background: linear-gradient(180deg, #1a1208 0%, #1a1508 100%); border-left: 1px solid #6b5a2a; }
+    .side-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
+    .readout { padding: 14px 16px; border-bottom: 1px solid #6b5a2a; letter-spacing: 0.06em; }
+    .readout-name { font-size: 12px; color: #b89a68; }
+    .readout-route { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+    .readout-time {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 17px;
+      color: #ffcc66;
+      text-shadow: 0 0 8px rgba(255,204,102,0.6);
+      font-variant-numeric: tabular-nums;
     }
-
-    .log-panels {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .log-panel {
-      flex: 1;
-      background: rgba(20, 15, 8, 0.4);
-      border: 1px solid #6b5a2a;
-      border-radius: 4px;
-      padding: 12px;
-      font-family: monospace;
-    }
-
-    .log-entry {
-      position: relative;
-      padding-left: 20px;
-      border-left: 2px solid #6b5a2a;
-      margin: 0;
-    }
-
-    .log-entry::before {
+    .log-title { padding: 12px 16px; font-size: 12px; background: #0f0a05; border-bottom: 1px solid #6b5a2a; }
+    .log { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 16px 16px 4px 22px; list-style: none; scrollbar-color: #6b5a2a transparent; scrollbar-width: thin; }
+    .log li { position: relative; padding: 0 0 16px 16px; border-left: 2px solid #6b5a2a; }
+    .log li:last-child { border-left-color: transparent; }
+    .log li::before {
       content: '';
       position: absolute;
       left: -5px;
-      top: 6px;
+      top: 4px;
       width: 8px;
       height: 8px;
       border-radius: 50%;
       background: #d4a055;
-      box-shadow: 0 0 6px rgba(212, 160, 85, 0.5);
     }
+    .log li:first-child::before { background: #ffcc66; box-shadow: 0 0 8px #ffcc66; }
+    .log-date { font-size: 12px; color: #b89a68; letter-spacing: 0.05em; }
+    .log-text { margin-top: 3px; font-size: 13px; line-height: 1.5; }
 
-    .log-date {
-      color: #a88844;
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      margin-bottom: 4px;
+    /* Phones held upright: log goes under the map */
+    @media (max-width: 800px) {
+      body { padding: 8px; }
+      .console-frame { --pad: 16px; width: 100%; }
+      .console-frame::before { inset: 7px; }
+      .console-screen { grid-template-columns: minmax(0, 1fr); }
+      .side { border-left: none; border-top: 1px solid #6b5a2a; }
+      .side-inner { position: static; }
+      .log { overflow: visible; }
+      .mission-title { font-size: 12px; letter-spacing: 0.08em; line-height: 1.5; }
     }
-
-    .log-text {
-      color: #ffe8cf;
-      font-size: 11px;
+    /* Phones held sideways: slimmer frame and panel */
+    @media (min-width: 801px) and (max-height: 500px) {
+      body { padding: 6px; }
+      .console-frame { --pad: 14px; --log: 250px; width: min(98vw, calc((100vh - 84px) * 1.75 + var(--log) + var(--pad) * 2)); }
+      .console-frame::before { inset: 6px; }
+      .console-header { padding: 6px 12px; }
+      .readout { padding: 8px 12px; }
+      .log-title { padding: 6px 12px; }
     }
   </style>
 </head>
 <body>
-  <div class="console-frame">
-  <div class="corner tl"></div>
-  <div class="corner tr"></div>
-  <div class="corner bl"></div>
-  <div class="corner br"></div>
+  <main class="console-frame">
+    <div class="corner tl"></div>
+    <div class="corner tr"></div>
+    <div class="corner bl"></div>
+    <div class="corner br"></div>
 
     <div class="console-header">
-      <h1 class="mission-title">SUNADMIRAL NAVIGATION TRAJECTORY MAP</h1>
+      <h1 class="mission-title">Sunadmiral Navigation Trajectory Map</h1>
       <span class="mission-code">SYS-NAV-04</span>
     </div>
-  
-    <div class="map">
-      <svg class="path" viewBox="0 0 700 400" preserveAspectRatio="none">
-        <!-- Alternate/completed routes (dimmed) -->
-        <polyline
-          class="trajectory-main"
-          points="80,300 200,120 380,200 520,90 620,280"
-          fill="none" />
-        
-        <!-- Main trajectory: Home → RE4 (highlighted) -->
-        <line
-          style="stroke:#d4a055; stroke-width:3; opacity:0.2;"
-          x1="84" y1="304"
-          x2="624" y2="284"
-          fill="none" />
 
-        <line
-          class="trajectory-alternate"
-          x1="380" y1="200"
-          x2="620" y2="280"
-          fill="none" />
+    <div class="console-screen">
+      <svg class="map" viewBox="0 0 700 400" role="img">
+        <defs>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M40 0H0V40" fill="none" stroke="#ffb450" stroke-opacity="0.13" />
+          </pattern>
+          <radialGradient id="shade" cx="0.35" cy="0.3" r="0.85">
+            <stop offset="0.35" stop-color="#000" stop-opacity="0" />
+            <stop offset="1" stop-color="#000" stop-opacity="0.7" />
+          </radialGradient>
+          <radialGradient id="glow">
+            <stop offset="0.4" stop-color="#ffc800" stop-opacity="0.6" />
+            <stop offset="1" stop-color="#ffc800" stop-opacity="0" />
+          </radialGradient>
+          <clipPath id="disc"><circle r="16" /></clipPath>
+
+          <!-- One drawing per "look", each about 32 units across and centered on 0,0 -->
+          <g id="look-home">
+            <circle r="16" fill="#5b7f8c" />
+            <path d="M-16 3q8-6 15 0t17-1v14h-32z" fill="#7a9a5c" clip-path="url(#disc)" />
+            <circle r="16" fill="url(#shade)" />
+            <path d="M-7-13v-9h14v9z" fill="#f0d9bd" />
+            <path d="M-10-21L0-30l10 9z" fill="#c8483c" />
+            <path d="M-2-13v-6h4v6z" fill="#5a3a1c" />
+          </g>
+          <g id="look-cat" fill="#d4a055">
+            <path d="M-14 1L-13-15L-5-10Q0-11 5-10L13-15L14 1Q14 13 0 13T-14 1z" />
+            <g fill="none" stroke="#0f0a08" stroke-width="1.7" stroke-linecap="round">
+              <path d="M-8-1q2.500-3 5 0M3-1q2.500-3 5 0M-4 6q2 3 4 0q2 3 4 0" />
+            </g>
+            <path d="M-2 3h4L0 5.500z" fill="#0f0a08" />
+            <path d="M-12 4l-8-2M-12 7l-8 1M12 4l8-2M12 7l8 1" fill="none" stroke="#d4a055" stroke-width="1.200" stroke-linecap="round" />
+          </g>
+          <g id="paw" fill="#d4a055">
+            <path d="M0 0c4 0 6 3 6 5.500S3 9 0 8.500S-6 8-6 5.500S-4 0 0 0z" />
+            <ellipse cx="-6.500" cy="-1" rx="2" ry="2.800" /><ellipse cx="-2.500" cy="-4.500" rx="2" ry="2.900" />
+            <ellipse cx="2.500" cy="-4.500" rx="2" ry="2.900" /><ellipse cx="6.500" cy="-1" rx="2" ry="2.800" />
+          </g>
+          <g id="look-paws">
+            <use href="#paw" transform="translate(-9 6) rotate(20)" />
+            <use href="#paw" transform="translate(9 -7) rotate(20)" />
+          </g>
+          <g id="look-infected">
+            <g fill="none" stroke="#7d8f3a" stroke-width="2.500" stroke-linecap="round">
+              <path d="M-12-10q-8-3-7-10M12-11q7-1 9-8M14 9q8 1 8 8M-13 10q-6 4-10 1" />
+            </g>
+            <circle r="16" fill="#8fa644" />
+            <g clip-path="url(#disc)">
+              <path d="M-18-5q10 6 18 0t18 2v6q-9-5-18 0t-18-1z" fill="#6d8232" />
+              <circle cx="-6" cy="8" r="3.500" fill="#59692a" /><circle cx="6" cy="-9" r="2.800" fill="#59692a" />
+              <circle cx="8" cy="9" r="2" fill="#c9d47a" /><circle cx="-7" cy="-8" r="1.800" fill="#c9d47a" />
+            </g>
+            <circle r="16" fill="url(#shade)" />
+          </g>
+          <g id="look-ruins">
+            <circle r="16" fill="#8c3a34" />
+            <g clip-path="url(#disc)">
+              <path d="M-16 16V3h5v-6h5v5h4V-9h5V1h3v-5h5v7h6v13z" fill="#2a1414" />
+              <path d="M-9 1v2M-9 6v2M1-5v2M1 1v2M1 7v2M9 0v2M9 6v2" stroke="#ffb450" stroke-width="1.600" />
+            </g>
+            <circle r="16" fill="url(#shade)" />
+          </g>
+          <g id="look-planet">
+            <circle r="13" fill="#b9793f" />
+            <circle r="13" fill="url(#shade)" />
+            <path d="M-12 5C-26 13-18 13 0 6S26-10 12-5" fill="none" stroke="#f0d9bd" stroke-width="2" stroke-linecap="round" />
+          </g>
+        </defs>
+
+        <g id="stars" fill="#fff"></g>
+        <rect width="700" height="400" fill="url(#grid)" />
+        <g id="legs"></g>
+        <g id="stops"></g>
+        <g id="labels"></g>
+        <g id="sun"><circle r="32" fill="url(#glow)" /><image href="sun_icon.png" x="-18" y="-18" width="36" height="36" /></g>
       </svg>
 
-      
-  
-      <div class="star" style="left:76px; top:296px; background:#c44;"></div>
-      <div class="star" style="left:196px; top:116px;"></div>
-      <div class="star" style="left:376px; top:196px;"></div>
-      <div class="star" style="left:516px; top:86px;"></div>
-      <div class="star" style="left:616px; top:276px;"></div>
-  
-      <div class="label" style="left:65px; top:315px;">Home</div>
-      <div class="label" style="left:185px; top:135px;">😺</div>
-      <div class="label" style="left:365px; top:215px;">RE4</div>
-      <div class="label" style="left:535px; top:95px;">🐾🐾</div>
-      <div class="label" style="left:605px; top:295px;">RE9: Requiem</div>
-  
-      <div class="sun"></div>
-  
-      <div class="hud">
-      <div class="hud-line small">TRANSIT VECTOR</div>
-      <div class="hud-line route">
-        RE4 NODE → RE9:REQUIEM NODE
-      </div>
-      <div class="hud-line time">
-        ⧖  Δ-RE9 : 4.73 σ
+      <div class="side">
+        <div class="side-inner">
+          <div class="readout">
+            <div class="readout-name">TRANSIT VECTOR</div>
+            <div class="readout-route" id="route"></div>
+            <div class="readout-time" aria-hidden="true">
+              <svg width="12" height="16" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"><path d="M1.500 1.500h9L1.500 14.500h9z" /></svg>
+              <span id="countdown"></span>
+            </div>
+          </div>
+          <h2 class="log-title" id="log-title">Admiral's Log</h2>
+          <ol class="log" id="log" reversed tabindex="0" aria-labelledby="log-title"></ol>
+        </div>
       </div>
     </div>
-  
-    </div>
-  </div>
-  
+  </main>
+
+  <script>
+    // ===== EDIT THIS LIST TO UPDATE THE MAP =====
+    // The trip in order, oldest first. The sun always flies to the LAST line, from the one before it.
+    // New game: add a line at the bottom. Nothing else needs changing.
+    //   name   text on the map (leave out for a stop with no text)
+    //   look   home, cat, paws, infected, ruins or planet (planet is the plain one)
+    //   x, y   place on the map: x 0 to 700 from the left, y 0 to 400 from the top
+    //   label  which side the name goes on: below (normal), above, left or right
+    //   date, log   the entry in the Admiral's Log
+    // To fly back to a place already on the map, use  back: 'Its name'  instead of name, look, x and y.
+    const TRIP = [
+      { name: 'Home', look: 'home', x: 85, y: 275, label: 'right',
+        date: '01.0', log: 'Departed Home. Crew of one. Sunglasses secured.' },
+      { look: 'cat', x: 195, y: 115,
+        date: '02.6', log: 'Unscheduled stop. Cat sighted. Cat did not acknowledge the fleet.' },
+      { name: 'RE4', look: 'infected', x: 350, y: 170,
+        date: '04.2', log: 'Arrived at RE4. Locals unwell. Declined all offers to join them.' },
+      { look: 'paws', x: 490, y: 95,
+        date: '06.9', log: 'Tracks found in deep space. Origin: cat. Investigation closed.' },
+      { name: 'RE9: Requiem', look: 'ruins', x: 615, y: 285, label: 'left',
+        date: '09.0', log: 'Arrived at RE9: Requiem. Objective complete. The Admiral was not scared. Let the record show this.' },
+      { back: 'Home',
+        date: '09.9', log: 'Set course for Home. Morale high. Snacks critical.' },
+    ];
+
+    const FLIGHT = 7;        // seconds for one flight
+    const REST = 1.5;        // seconds the sun waits on arrival before flying again
+    const COUNTDOWN = 4.73;  // where the countdown starts, in units nobody can explain
+    // ===== END OF THE PART TO EDIT =====
+
+    const $ = id => document.getElementById(id);
+    const map = document.querySelector('.map');
+
+    // Makes an SVG element with the given attributes inside a parent
+    function draw(tag, attrs, parent) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const key in attrs) el.setAttribute(key, attrs[key]);
+      return parent.appendChild(el);
+    }
+
+    // Turns each "back" line into the stop it points at
+    const places = TRIP.filter(s => !s.back);
+    const visits = TRIP.map(s => {
+      if (!s.back) return s;
+      const place = places.find(p => p.name === s.back);
+      if (!place) throw new Error(`Sun map: no stop is named "${s.back}"`);
+      return place;
+    });
+    const nameOf = stop => stop.name || 'Uncharted';
+
+    // Background stars, in the same spots on every visit
+    let seed = 7;
+    const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    for (let i = 0; i < 110; i++) {
+      draw('circle', { cx: (random() * 700).toFixed(1), cy: (random() * 400).toFixed(1),
+        r: (0.3 + random() * 0.7).toFixed(2), opacity: (0.15 + random() * 0.5).toFixed(2) }, $('stars'));
+    }
+
+    // One curved line per leg. Every leg bends to the sun's left, so a trip out and back makes a loop
+    let currentLeg = null;
+    for (let i = 1; i < visits.length; i++) {
+      const a = visits[i - 1], b = visits[i], bend = 0.24;
+      const cx = (a.x + b.x) / 2 + (b.y - a.y) * bend;
+      const cy = (a.y + b.y) / 2 - (b.x - a.x) * bend;
+      const last = i === visits.length - 1;
+      const d = `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
+      if (last) draw('path', { class: 'leg glow', d }, $('legs'));
+      const leg = draw('path', { class: last ? 'leg current' : 'leg done', d }, $('legs'));
+      if (last) currentLeg = leg;
+    }
+
+    // Stops and their names
+    const marks = places.map(stop => ({
+      stop,
+      icon: draw('use', { href: '#look-' + (stop.look || 'planet') }, $('stops')),
+      label: stop.name ? draw('text', { class: 'label' }, $('labels')) : null,
+    }));
+    marks.forEach(m => { if (m.label) m.label.textContent = m.stop.name; });
+
+    // Keeps names and drawings readable at any map size, and names inside the map
+    let iconScale = 1;
+    function fit() {
+      const scale = map.clientWidth / 700;
+      if (!scale) return;
+      const font = Math.min(24, Math.max(13, 16 * scale)) / scale;
+      iconScale = Math.max(1, 0.8 / scale);
+      for (const { stop, icon, label } of marks) {
+        icon.setAttribute('transform', `translate(${stop.x} ${stop.y}) scale(${iconScale})`);
+        if (!label) continue;
+        const side = stop.label || 'below', gap = 25 * iconScale;
+        const beside = side === 'left' ? -1 : side === 'right' ? 1 : 0;
+        label.setAttribute('font-size', font);
+        label.setAttribute('text-anchor', ['end', 'middle', 'start'][beside + 1]);
+        label.setAttribute('x', stop.x + beside * gap);
+        label.setAttribute('y', stop.y + (beside ? font * 0.35 : side === 'above' ? -gap : gap + font * 0.7));
+        const box = label.getBBox();
+        const shift = Math.max(0, 8 - box.x) - Math.max(0, box.x + box.width - 692);
+        if (shift) label.setAttribute('x', +label.getAttribute('x') + shift);
+      }
+    }
+
+    // Readout, log (newest first) and the spoken description of the map
+    const from = visits[visits.length - 2], to = visits[visits.length - 1];
+    $('route').textContent = from ? `${nameOf(from)} → ${nameOf(to)}`.toUpperCase() : nameOf(to).toUpperCase();
+    [...TRIP].reverse().forEach(entry => {
+      if (!entry.log) return;
+      const li = document.createElement('li');
+      for (const [cls, text] of [['log-date', 'Stardate ' + entry.date], ['log-text', entry.log]]) {
+        const div = document.createElement('div');
+        div.className = cls;
+        div.textContent = text;
+        li.append(div);
+      }
+      $('log').append(li);
+    });
+    map.setAttribute('aria-label', 'Star map. Route so far: ' + visits.filter(v => v.name).map(v => v.name).join(', then ') + '.');
+
+    // Puts the sun part of the way along the current leg (0 to 1) and sets the countdown to match
+    const legLength = currentLeg ? currentLeg.getTotalLength() : 0;
+    function placeSun(part, opacity) {
+      const p = currentLeg ? currentLeg.getPointAtLength(legLength * part) : to;
+      $('sun').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${iconScale})`);
+      $('sun').setAttribute('opacity', opacity);
+      $('countdown').textContent = `Δ-${nameOf(to).split(':')[0].toUpperCase()} : ${(COUNTDOWN * (1 - part)).toFixed(2)} σ`;
+    }
+
+    // Flies the current leg on repeat, fading out on arrival and back in at the start
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let started = null, frame = 0;
+    function fly(now) {
+      started ??= now;
+      const t = ((now - started) / 1000) % (FLIGHT + REST);
+      const fade = Math.min(1, t / 0.4, (FLIGHT + REST - t) / 0.4);
+      placeSun(Math.min(1, t / FLIGHT), Math.max(0, fade).toFixed(2));
+      frame = requestAnimationFrame(fly);
+    }
+
+    // With reduced motion on, the sun just sits halfway
+    function start() {
+      cancelAnimationFrame(frame);
+      fit();
+      if (calm.matches || !currentLeg) placeSun(currentLeg ? 0.5 : 1, 1);
+      else frame = requestAnimationFrame(fly);
+    }
+    calm.addEventListener('change', start);
+    new ResizeObserver(start).observe(map);
+    document.fonts.ready.then(fit);
+    start();
+  </script>
 </body>
 </html>
