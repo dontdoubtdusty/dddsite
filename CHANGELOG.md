@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2 (2026-12-22)
+- 20 new booster pack items, each with its own art, from hammers and tridents to an onion and an outhouse.
+
 ## 0.2.1 (2026-12-22)
 - Booster packs fit on phones and laptops: all six cards show, with nothing cut off.
 - Every pack now has at least one Rare or better, and a card's rarity stays secret until you flip it.
