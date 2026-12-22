@@ -8,6 +8,20 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 3. Make the Onion and Outhouse next and look at all three on real cards. The owner approves them before the other 32 are made.
 4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
 
+## Round 3 draft (not tested yet, meant to replace the style text below)
+The owner sent two frames from the first movie (the seven dwarfs on the dating show, Shrek and Donkey in the arena). Compared with them, rounds 1 and 2 have soft even light, too much shine, sculpted wear and cute bent shapes. The three "less polished" variations were wrong too (angular curves, flat light). The frames go in as two `inlineData` reference pictures before the text, instead of the anchor. They are movie stills, so they are not in the repo: ask the owner for them again if needed. The first try stopped because the Google prepaid credit ran out.
+
+> The attached pictures are frames from the first Shrek movie (2001). Use them only as references for how the movie was rendered: its lighting, materials, colors and softness. Do not copy any character, clothing, frame or background from them. Make one new isolated prop that would look at home in the same shot, rendered by the same 2001 software.
+> Lighting: one hard directional light from the upper left, like a stage lamp, the opposite side falling into a deep, nearly black shadow, with the object's own parts casting dark shadows on it. Very little fill light, no glowing rim light.
+> Materials: completely matte, dry and chalky, almost no shine. One simple even texture per material wrapped over a plain form, slightly blurry. No carved chips, no scratches, no moss, no bright worn edges.
+> Shape: plain, sturdy, ordinary construction with smooth curves and clean edges, slightly thick proportions. Not bent, not lopsided, not cute, not low-poly.
+> Color: dusty, muted browns, grays and olives. Finish: slightly soft and hazy like old film, a bit stiff and artificial.
+> Whole object visible and centered, filling about 90 percent of a square frame, slight three-quarter view. No floor, no ground shadow, no characters, no hands, no text, no border, no outlines. The prop is:
+
+- Sword: a medieval knight's sword with a short, wide, plain gray steel blade, a straight thick dull brass crossguard, a brown leather grip and a round pommel, tilted diagonally with the tip toward the upper left
+- Onion: a plain round golden-brown onion with a short dry stem, one papery outer skin layer peeling open at the side, and a small tuft of roots at the bottom
+- Outhouse: a plain wooden outhouse built from straight vertical brown boards and square beams, with a crescent moon hole cut in the door and a simple slanted plank roof
+
 ## Style text (same for every item)
 > A still of one prop model from an early computer-animated feature film made in 1999 to 2001, such as Shrek or Antz. Built from a few smooth NURBS surfaces with big simple forms and soft rounded edges. Each material is a single plain color with only faint, soft, blurry mottling. Basic Phong and Lambert shading, one warm key light from the upper left, dim even fill light, soft wide highlights. Visibly dated, simple, slightly rubbery CGI. Surfaces are nearly bare, with nothing small on them. No scratches, no grain lines, no grime, no cracks, no sharp texture, no modern rendering. Chunky, slightly lopsided fairy-tale shape. Muted earthy storybook colors. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
 
