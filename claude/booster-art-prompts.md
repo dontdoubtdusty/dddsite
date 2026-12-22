@@ -9,12 +9,21 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
 
 ## Style text (same for every item)
-> A single prop from an early-2000s computer-animated fairy-tale comedy film in the style of Shrek. Rendered 3D CG, chunky exaggerated storybook proportions, tactile handmade materials with visible wood grain, dents, scratches and a little swamp grime. Warm golden key light from the upper left, soft green bounce light from below, gentle rim light. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
+> A single prop from Shrek (2001), the computer-animated fairy-tale comedy film. Early-2000s feature-film 3D CG render: chunky, exaggerated, slightly lopsided storybook shapes with thick rounded edges and a funny, friendly silhouette. Simple smooth surfaces with soft glowing shading and only a few big readable dents, believable handmade materials, a little swamp grime. Not a realistic weapon or antique, not a gritty video game asset, no dense fine detail. Warm golden key light from the upper left, soft green bounce light from below, gentle rim light. Rich, saturated, warm storybook colors, with visible golden light on one side and green light on the other. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
+
+With the anchor attached, put this sentence before the style text:
+> Use the attached picture only as the style reference: match its rendering, materials, lighting and proportions, but do not include the object it shows.
+
+## Settings that worked (Gemini API)
+- Model `gemini-nano-banana-3`, `generateContent`, with `generationConfig.imageConfig`: `aspectRatio` `1:1`, `imageSize` `1K`, `background` `TRANSPARENT`. The anchor goes in as an `inlineData` part (`image/png`) before the text.
+- The result is a PNG with real transparency. Fully clear pixels still hold junk color, so clear them (alpha under 16) before trimming and shrinking.
+- About $0.034 per picture (December 2026), plus a little for thinking tokens.
+- Sword, Onion and Outhouse are made (5 calls: 3 for the Sword, 1 each for the others). They wait for the owner's approval.
 
 ## Items
 | Item | File | Prompt line |
 |---|---|---|
-| Sword | `sword.png` | a knight's broadsword with a nicked steel blade, worn brass crossguard and leather-wrapped grip, tilted diagonally |
+| Sword | `sword.png` | a knight's broadsword with a short, very wide, slightly bent steel blade with a couple of big nicks, an oversized worn brass crossguard, a fat leather-wrapped grip and a big round pommel, tilted diagonally |
 | Onion | `onion.png` | a plump golden-brown onion with papery peeling layers, dangling roots and a smudge of swamp mud |
 | Outhouse | `outhouse.png` | a crooked wooden swamp outhouse with mossy planks, a crescent moon cut in the door and a sagging shingle roof |
 | Darts | `darts.png` | a single fat wooden tavern dart with a hammered iron tip and ragged red feather flights, tilted diagonally |
