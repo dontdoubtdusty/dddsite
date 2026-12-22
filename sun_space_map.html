@@ -78,7 +78,19 @@
       overflow: hidden;
     }
 
-    /* The map: one drawing, so everything on it scales together */
+    /* The map is one still drawing. The sun is its own layer on top, so moving it never redraws the map */
+    .map-box { position: relative; overflow: hidden; contain: paint; }
+    .sun {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 64px;
+      height: 64px;
+      margin: -32px 0 0 -32px;
+      background: url('sun_icon.png') center / 56% no-repeat, radial-gradient(closest-side, rgba(255,200,0,0.6) 40%, rgba(255,200,0,0));
+      will-change: transform;
+      pointer-events: none;
+    }
     .map { display: block; width: 100%; aspect-ratio: 7 / 4; background: #0f0a08; }
     .leg { fill: none; stroke: #d4a055; stroke-width: 2.5; stroke-linecap: round; }
     .leg.done { opacity: 0.55; }
@@ -164,6 +176,7 @@
     </div>
 
     <div class="console-screen">
+      <div class="map-box">
       <svg class="map" viewBox="0 0 700 400" role="img">
         <defs>
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -172,10 +185,6 @@
           <radialGradient id="shade" cx="0.35" cy="0.3" r="0.85">
             <stop offset="0.35" stop-color="#000" stop-opacity="0" />
             <stop offset="1" stop-color="#000" stop-opacity="0.7" />
-          </radialGradient>
-          <radialGradient id="glow">
-            <stop offset="0.4" stop-color="#ffc800" stop-opacity="0.6" />
-            <stop offset="1" stop-color="#ffc800" stop-opacity="0" />
           </radialGradient>
           <clipPath id="disc"><circle r="16" /></clipPath>
 
@@ -237,8 +246,9 @@
         <g id="legs"></g>
         <g id="stops"></g>
         <g id="labels"></g>
-        <g id="sun"><circle r="32" fill="url(#glow)" /><image href="sun_icon.png" x="-18" y="-18" width="36" height="36" /></g>
       </svg>
+      <div class="sun" id="sun"></div>
+      </div>
 
       <div class="side">
         <div class="side-inner">
@@ -259,7 +269,8 @@
 
   <script>
     // ===== EDIT THIS LIST TO UPDATE THE MAP =====
-    // The trip in order, oldest first. The sun always flies to the LAST line, from the one before it.
+    // The trip in order, oldest first. The sun flies the whole trip on repeat, from the first line to the last.
+    // The last line is where you are heading now: its path is the dotted one.
     // New game: add a line at the bottom. Nothing else needs changing.
     //   name   text on the map (leave out for a stop with no text)
     //   look   home, cat, paws, infected, ruins or planet (planet is the plain one)
@@ -282,8 +293,8 @@
         date: '09.9', log: 'Set course for Home. Morale high. Snacks critical.' },
     ];
 
-    const FLIGHT = 7;        // seconds for one flight
-    const REST = 1.5;        // seconds the sun waits on arrival before flying again
+    const SPEED = 95;        // how fast the sun flies, in map units per second
+    const REST = 1.5;        // seconds the sun waits at the end before starting over
     const COUNTDOWN = 4.73;  // where the countdown starts, in units nobody can explain
     // ===== END OF THE PART TO EDIT =====
 
@@ -316,7 +327,7 @@
     }
 
     // One curved line per leg. Every leg bends to the sun's left, so a trip out and back makes a loop
-    let currentLeg = null;
+    const legs = [];
     for (let i = 1; i < visits.length; i++) {
       const a = visits[i - 1], b = visits[i], bend = 0.24;
       const cx = (a.x + b.x) / 2 + (b.y - a.y) * bend;
@@ -325,7 +336,7 @@
       const d = `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
       if (last) draw('path', { class: 'leg glow', d }, $('legs'));
       const leg = draw('path', { class: last ? 'leg current' : 'leg done', d }, $('legs'));
-      if (last) currentLeg = leg;
+      legs.push(leg);
     }
 
     // Stops and their names
@@ -337,12 +348,11 @@
     marks.forEach(m => { if (m.label) m.label.textContent = m.stop.name; });
 
     // Keeps names and drawings readable at any map size, and names inside the map
-    let iconScale = 1;
     function fit() {
       const scale = map.clientWidth / 700;
       if (!scale) return;
       const font = Math.min(24, Math.max(13, 16 * scale)) / scale;
-      iconScale = Math.max(1, 0.8 / scale);
+      const iconScale = Math.max(1, 0.8 / scale);
       for (const { stop, icon, label } of marks) {
         icon.setAttribute('transform', `translate(${stop.x} ${stop.y}) scale(${iconScale})`);
         if (!label) continue;
@@ -358,9 +368,7 @@
       }
     }
 
-    // Readout, log (newest first) and the spoken description of the map
-    const from = visits[visits.length - 2], to = visits[visits.length - 1];
-    $('route').textContent = from ? `${nameOf(from)} → ${nameOf(to)}`.toUpperCase() : nameOf(to).toUpperCase();
+    // Log (newest first) and the spoken description of the map
     [...TRIP].reverse().forEach(entry => {
       if (!entry.log) return;
       const li = document.createElement('li');
@@ -374,37 +382,74 @@
     });
     map.setAttribute('aria-label', 'Star map. Route so far: ' + visits.filter(v => v.name).map(v => v.name).join(', then ') + '.');
 
-    // Puts the sun part of the way along the current leg (0 to 1) and sets the countdown to match
-    const legLength = currentLeg ? currentLeg.getTotalLength() : 0;
-    function placeSun(part, opacity) {
-      const p = currentLeg ? currentLeg.getPointAtLength(legLength * part) : to;
-      $('sun').setAttribute('transform', `translate(${p.x} ${p.y}) scale(${iconScale})`);
-      $('sun').setAttribute('opacity', opacity);
-      $('countdown').textContent = `Δ-${nameOf(to).split(':')[0].toUpperCase()} : ${(COUNTDOWN * (1 - part)).toFixed(2)} σ`;
+    // The whole trip as a list of points: where the sun is, and how far it has flown by then
+    const points = [{ x: visits[0].x, y: visits[0].y, at: 0 }];
+    const arrivals = [0];
+    let distance = 0;
+    for (const leg of legs) {
+      const length = leg.getTotalLength(), steps = 24;
+      for (let k = 1; k <= steps; k++) {
+        const p = leg.getPointAtLength(length * k / steps);
+        points.push({ x: p.x, y: p.y, at: distance + length * k / steps });
+      }
+      arrivals.push(distance += length);
     }
 
-    // Flies the current leg on repeat, fading out on arrival and back in at the start
+    // Named stops, plus the last one even if it has no name. The readout goes from one to the next
+    const beacons = visits.map((stop, i) => ({ stop, at: arrivals[i] }))
+      .filter((b, i) => i === 0 || i === visits.length - 1 || b.stop.name);
+
+    // Writes text only when it changed, so nothing is redrawn for no reason
+    function write(id, text) {
+      if ($(id).textContent !== text) $(id).textContent = text;
+    }
+
+    // Shows the current pair of stops and counts down to the next one
+    function readout(flown) {
+      const next = Math.max(1, beacons.findIndex(b => b.at > flown) + 1 || beacons.length) - 1;
+      const to = beacons[next], from = beacons[next - 1];
+      const left = from ? Math.max(0, (to.at - flown) / (to.at - from.at)) : 0;
+      write('route', (from ? `${nameOf(from.stop)} → ${nameOf(to.stop)}` : nameOf(to.stop)).toUpperCase());
+      write('countdown', `Δ-${nameOf(to.stop).split(':')[0].toUpperCase()} : ${(COUNTDOWN * left).toFixed(2)} σ`);
+    }
+
+    // Hands the flight to the browser as one finished animation, which the graphics card can play by itself.
+    // Runs again when the map changes size, and carries on from the same moment
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    let started = null, frame = 0;
-    function fly(now) {
-      started ??= now;
-      const t = ((now - started) / 1000) % (FLIGHT + REST);
-      const fade = Math.min(1, t / 0.4, (FLIGHT + REST - t) / 0.4);
-      placeSun(Math.min(1, t / FLIGHT), Math.max(0, fade).toFixed(2));
-      frame = requestAnimationFrame(fly);
-    }
-
-    // With reduced motion on, the sun just sits halfway
+    const sun = $('sun');
+    let flight = null, ticker = 0;
     function start() {
-      cancelAnimationFrame(frame);
       fit();
-      if (calm.matches || !currentLeg) placeSun(currentLeg ? 0.5 : 1, 1);
-      else frame = requestAnimationFrame(fly);
+      const scale = map.clientWidth / 700;
+      if (!scale) return;
+      const time = flight ? flight.currentTime : 0;
+      if (flight) flight.cancel();
+      flight = null;
+      clearInterval(ticker);
+      const size = 64 * Math.max(scale, 0.8);
+      sun.style.width = sun.style.height = size + 'px';
+      sun.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+      const spot = p => `translate(${(p.x * scale).toFixed(2)}px, ${(p.y * scale).toFixed(2)}px)`;
+
+      // With reduced motion on, the sun sits still, halfway along the dotted path
+      if (calm.matches || !legs.length) {
+        const p = points[Math.max(0, points.length - 13)];
+        sun.style.transform = spot(p);
+        readout(p.at);
+        return;
+      }
+      const flying = distance / SPEED, total = flying + REST;
+      const frames = points.map(p => ({ transform: spot(p), offset: p.at / distance * flying / total }));
+      frames.push({ transform: spot(points[points.length - 1]), offset: 1 });
+      flight = sun.animate(frames, { duration: total * 1000, iterations: Infinity });
+      flight.currentTime = time;
+      const tick = () => readout(Math.min(distance, flight.currentTime / 1000 % total * SPEED));
+      tick();
+      ticker = setInterval(tick, 100);
     }
     calm.addEventListener('change', start);
     new ResizeObserver(start).observe(map);
     document.fonts.ready.then(fit);
-    start();
   </script>
 </body>
 </html>

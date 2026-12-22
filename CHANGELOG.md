@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 (2026-12-22)
+- On the Sun Space Map, the sun now flies the whole trip from Home, and the countdown follows it from stop to stop.
+- The sun moves more smoothly.
+
 ## 0.4.0 (2026-12-22)
 - The Sun Space Map is rebuilt: it fills the screen, works on phones, and every stop has its own drawing on a curved route.
 - RE9: Requiem is done, so the sun now flies Home, with a countdown that reaches zero when it lands.
