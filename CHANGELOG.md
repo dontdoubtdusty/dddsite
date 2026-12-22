@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-22)
+- Booster packs fit on phones and laptops: all six cards show, with nothing cut off.
+- Every pack now has at least one Rare or better, and a card's rarity stays secret until you flip it.
+- Card art matches the item: a helmet card shows a helmet.
+- Packs can be opened with the keyboard, and the page respects the reduced-motion setting.
+
 ## 0.2.0 (2026-12-13)
 - New Pause page: a sunny pixel-art window with a 60-second "sit with it" timer and a short list of things to do instead of scrolling.
 

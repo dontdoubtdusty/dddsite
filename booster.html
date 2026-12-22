@@ -1,665 +1,376 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booster Pack Generator</title>
     <style>
+        *, *::before, *::after { box-sizing: border-box; }
+
+        /* Card size: every measurement inside a card is in em, so setting --card-w scales the whole card */
+        :root {
+            --gap: 16px;
+            --page-pad: 20px;
+            --columns: 6;
+            --card-h: 21.25em;
+            --card-w: min(220px, calc((100vw - 2 * var(--page-pad) - (var(--columns) - 1) * var(--gap) - 16px) / var(--columns)));
+        }
+        @media (max-width: 1199px) { :root { --columns: 3; } }
+        @media (max-width: 599px)  { :root { --columns: 2; --card-h: 23em; --gap: 12px; --page-pad: 12px; } }
+
+        /* Page */
         body {
             font-family: 'Georgia', 'Times New Roman', serif;
-            background: url('shrekbg.jpg') no-repeat center center fixed;
+            background: #1c1d14 url('shrekbg.jpg') no-repeat center center fixed;
             background-size: cover;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: var(--page-pad);
+            overflow-x: hidden;
         }
-        .container {
-            max-width: 1400px;
-            width: 100%;
-        }
-        h1 {
-            color: #d4af37;
-            text-align: center;
-            margin-bottom: 30px;
-            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
-            font-size: 2.5em;
-        }
-        .pack-container {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-            min-height: 500px;
-        }
-        .card {
-            width: 220px;
-            height: 340px;
-            background: linear-gradient(135deg, #3a2f1f 0%, #2a2315 100%);
-            border-radius: 12px;
-            padding: 0;
-            position: relative;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-        .card:hover {
-            transform: translateY(-10px) scale(1.05);
-        }
-        .card.reveal {
-            animation: cardReveal 0.6s ease-out;
-        }
-        @keyframes cardReveal {
-            0% {
-                opacity: 0;
-                transform: rotateY(90deg) scale(0.8);
-            }
-            100% {
-                opacity: 1;
-                transform: rotateY(0deg) scale(1);
-            }
-        }
-        .card-border {
+        .container { width: 100%; }
+        [hidden] { display: none !important; }
+        .visually-hidden {
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: 12px;
-            padding: 3px;
-            pointer-events: none;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
-        .card-border.common { background: linear-gradient(135deg, #9d9d9d, #7a7a7a); }
-        .card-border.uncommon { background: linear-gradient(135deg, #1eff00, #15c900); }
-        /* Animated rarity borders: the gradient lives on an oversized layer that
-           slides with transform (GPU-composited) instead of animating
-           background-position, which repaints the card every frame. */
-        .card-border.rare,
-        .card-border.epic,
-        .card-border.legendary {
+        button { font-family: inherit; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #ffd700; outline-offset: 4px; }
+
+        /* Sealed pack */
+        .sealed-pack {
+            display: block;
+            width: min(260px, 60vw);
+            margin: 0 auto;
+            padding: 0;
+            border: 0;
+            background: none;
+            animation: packPulse 1.6s ease-in-out infinite;
+        }
+        .pack-image {
+            display: block;
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+        .click-text {
+            display: block;
+            margin-top: 10px;
+            color: #ffd700;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px black;
+        }
+        .sealed-pack.opening { animation: openPack 0.8s ease forwards; }
+        @keyframes packPulse {
+            50% { transform: scale(1.03); }
+        }
+        @keyframes openPack {
+            to { opacity: 0; transform: scale(1.2) rotate(8deg); }
+        }
+
+        /* Table: the grid decides where cards rest; the deal animation only offsets them from there */
+        .table {
+            display: grid;
+            grid-template-columns: repeat(var(--columns), var(--card-w));
+            gap: var(--gap);
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        /* "Do it ogre again" button; keeps its space while hidden so the cards do not jump */
+        .again-button {
+            display: block;
+            margin: 20px auto 0;
+            padding: 16px 36px;
+            background: linear-gradient(135deg, #64802f 0%, #7d9636 100%);
+            border: 3px solid #4a5a22;
+            border-radius: 8px;
+            font-family: system-ui, sans-serif;
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+        .again-button:hover { filter: brightness(1.12); }
+        .again-button.waiting { visibility: hidden; }
+
+        /* Rarity colors, used by borders, labels, icons, glow and burst */
+        .rarity-common    { --rarity: #9d9d9d; --rarity-text: #b5b5b5; --glow: 12px; }
+        .rarity-uncommon  { --rarity: #1eff00; --rarity-text: #1eff00; --glow: 14px; }
+        .rarity-rare      { --rarity: #0070dd; --rarity-text: #4da3ff; --glow: 18px; --burst: 1.5; }
+        .rarity-epic      { --rarity: #a335ee; --rarity-text: #c677ff; --glow: 22px; --burst: 1.8; }
+        .rarity-legendary { --rarity: #ff8000; --rarity-text: #ff9a33; --glow: 28px; --burst: 2.3; }
+
+        /* Flipping card: outer element is dealt and floats, inner element lifts and turns over */
+        .flip-card {
+            position: relative;
+            width: 13.75em;
+            height: var(--card-h);
+            font-size: calc(var(--card-w) / 13.75);
+            perspective: 75em;
+        }
+        .flip-card.placed { animation: cardFloat 3s ease-in-out infinite; }
+        .flip-card:hover, .flip-card:focus-within { z-index: 10; }
+        .flip-inner {
+            position: absolute;
+            inset: 0;
+            transform-style: preserve-3d;
+            transition: transform 0.7s ease, translate 0.25s ease, scale 0.25s ease;
+        }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        @media (hover: hover) {
+            .flip-card.placed:hover .flip-inner { translate: 0 -12px; scale: 1.05; }
+        }
+        .flip-back, .flip-front {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 0.75em;
+            backface-visibility: hidden;
+        }
+        /* The back gives no hint of rarity: same glow on every card */
+        .flip-back {
+            padding: 0;
+            border: 0;
+            background: url('./cardbackshr.jpg') center / cover;
+            box-shadow: 0 0 14px 2px rgba(255, 236, 170, 0.45);
+        }
+        .flip-back:disabled { cursor: default; }
+        .flip-front {
+            transform: rotateY(180deg);
+            box-shadow: 0 0 var(--glow) calc(var(--glow) / 4) var(--rarity);
+        }
+        @keyframes cardFloat {
+            0%, 100% { transform: rotate(var(--tilt)); }
+            50%      { transform: translateY(-8px) rotate(var(--tilt)); }
+        }
+
+        /* Color burst behind a Rare or better as it turns over */
+        .burst {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            pointer-events: none;
+            background: radial-gradient(closest-side, var(--rarity), transparent);
+        }
+        .flip-card.flipped .burst { animation: burst 0.9s ease-out 0.25s; }
+        @keyframes burst {
+            0%   { opacity: 0; transform: scale(0.6); }
+            30%  { opacity: 1; }
+            100% { opacity: 0; transform: scale(var(--burst)); }
+        }
+
+        /* Card face */
+        .card-border {
+            position: relative;
+            height: 100%;
+            padding: 3px;
+            border-radius: inherit;
             overflow: hidden;
             isolation: isolate;
+            background: var(--rarity);
         }
-        .card-border.rare::before,
-        .card-border.epic::before,
-        .card-border.legendary::before {
+        /* Animated borders: an oversized gradient slides with transform, which is
+           cheaper than animating background-position */
+        .rarity-rare .card-border::before,
+        .rarity-epic .card-border::before,
+        .rarity-legendary .card-border::before {
             content: '';
             position: absolute;
             top: -150%;
             left: 0;
+            z-index: -1;
             width: 400%;
             height: 400%;
-            z-index: -1;
-            will-change: transform;
+            background: linear-gradient(135deg, var(--sweep));
+            animation: borderGlow var(--sweep-time) ease infinite;
         }
-        .card-border.rare::before {
-            background: linear-gradient(135deg, #0070dd, #005bb5, #0070dd, #005bb5);
-            animation: borderGlow 3s ease infinite;
-        }
-        .card-border.epic::before {
-            background: linear-gradient(135deg, #a335ee, #8a2ac7, #a335ee, #8a2ac7);
-            animation: borderGlow 2s ease infinite;
-        }
-        .card-border.legendary::before {
-            background: linear-gradient(135deg, #ff8000, #ffd700, #ff8000, #c8a165, #ff8000);
-            animation: borderGlow 1s ease infinite;
+        .rarity-rare      { --sweep: #0070dd, #005bb5, #0070dd, #005bb5; --sweep-time: 3s; }
+        .rarity-epic      { --sweep: #a335ee, #8a2ac7, #a335ee, #8a2ac7; --sweep-time: 2s; }
+        .rarity-legendary { --sweep: #ff8000, #ffd700, #ff8000, #c8a165, #ff8000; --sweep-time: 1s; }
+        @keyframes borderGlow {
+            50% { transform: translateX(-75%); }
         }
         .card-content {
-            position: relative;
-            background: linear-gradient(135deg, #3a2f1f 0%, #2a2315 100%);
-            border-radius: 10px;
-            height: 100%;
             display: flex;
             flex-direction: column;
-            padding: 12px;
-        }
-        .card-header {
+            gap: 0.5em;
+            height: 100%;
+            padding: 0.7em;
+            border-radius: calc(0.75em - 3px);
+            background: linear-gradient(135deg, #3a2f1f 0%, #2a2315 100%);
             text-align: center;
-            margin-bottom: 10px;
         }
         .card-rarity {
             font-size: 0.75em;
             font-weight: bold;
             text-transform: uppercase;
             letter-spacing: 1px;
-            margin-bottom: 5px;
+            color: var(--rarity-text);
         }
-        .card-rarity.common { color: #9d9d9d; }
-        .card-rarity.uncommon { color: #1eff00; }
-        .card-rarity.rare { color: #0070dd; }
-        .card-rarity.epic { color: #a335ee; }
-        .card-rarity.legendary { color: #ff8000; }
         .card-name {
-            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.4em;
+            font-size: 1.05em;
             font-weight: bold;
-            color: #ffd700;
-            margin-bottom: 10px;
             line-height: 1.2;
-            min-height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .card-art {
-            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.3) 100%);
-            border: 2px solid #444;
-            border-radius: 8px;
-            height: 140px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 3em;
-            margin-bottom: 10px;
-            overflow: hidden;
-        }
-        .card-art::before {
-            content: attr(data-emoji);
-            opacity: 0.3;
-            font-size: 1.5em;
-        }
-        .card-stats {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid #555;
-            border-radius: 6px;
-            padding: 8px;
-            margin-bottom: 8px;
-            font-size: 0.85em;
-        }
-        .stat-line {
-            display: flex;
-            justify-content: space-between;
-            color: #00ff00;
-            margin: 3px 0;
-        }
-        .stat-label {
-            color: #aaa;
-        }
-        .card-description {
-            flex-grow: 1;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid #555;
-            border-radius: 6px;
-            padding: 8px;
-            font-size: 0.75em;
-            color: #ccc;
-            font-style: italic;
-            margin-bottom: 8px;
-        }
-        .card-value {
-            background: rgba(212, 175, 55, 0.2);
-            border: 1px solid #d4af37;
-            border-radius: 6px;
-            padding: 6px;
-            text-align: center;
-            font-size: 0.8em;
-            color: #d4af37;
-            font-weight: bold;
-        }
-        .coin-container {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            align-items: center;
-        }
-        
-        .coin {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 0.85em;
-            border: 2px solid;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
-        }
-        
-        .coin.gold {
-            background: linear-gradient(135deg, #ffd700, #ffed4e);
-            border-color: #b8860b;
-            color: #000;
-        }
-        
-        .coin.silver {
-            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
-            border-color: #808080;
-            color: #000;
-        }
-        
-        .coin.copper {
-            background: linear-gradient(135deg, #b87333, #cd7f32);
-            border-color: #8b4513;
-            color: #000;
-        }
-        button {
-            display: block;
-            margin: 0 auto;
-            padding: 18px 40px;
-            background: linear-gradient(135deg, #7a9b3a 0%, #a8c256 100%);
-            border: 3px solid #5a6b2a;
-            border-radius: 8px;
-            font-size: 20px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            color: #fff;
-            box-shadow: 0 4px 15px rgba(122, 155, 58, 0.4);
-        }
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 25px rgba(122, 155, 58, 0.6);
-        }
-        button:active {
-            transform: translateY(0);
-        }
-        .placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #666;
-            font-size: 0.9em;
-            text-align: center;
-            padding: 20px;
-        }
-        .sealed-pack {
-            position: relative;
-            width: 260px;
-            height: 360px;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            animation: packPulse 1.6s ease-in-out infinite;
-        }
-        
-        .pack-image {
-            width: 100%;
-            height: auto;
-            border-radius: 10px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-            transition: transform 0.3s ease, opacity 0.5s ease;
-        }
-        
-        .click-text {
-            margin-top: 10px;
             color: #ffd700;
+        }
+        /* The art takes whatever height the text leaves over */
+        .card-art {
+            flex: 1 1 0;
+            min-height: 0;
+            padding: 0.4em;
+            border: 2px solid #444;
+            border-radius: 0.5em;
+            background: radial-gradient(circle, color-mix(in srgb, var(--rarity) 30%, transparent), rgba(0, 0, 0, 0.35) 75%);
+            color: var(--rarity-text);
+        }
+        .card-art svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+        .card-stats, .card-description {
+            padding: 0.6em;
+            border: 1px solid #555;
+            border-radius: 0.5em;
+            background: rgba(0, 0, 0, 0.4);
+        }
+        .card-stats { font-size: 0.8em; }
+        .stat-line { display: flex; justify-content: space-between; color: #aaa; }
+        .stat-line .plus  { color: #00ff00; }
+        .stat-line .minus { color: #ff5a5a; }
+        .card-description { font-size: 0.75em; font-style: italic; color: #ccc; }
+        .card-value {
+            display: flex;
+            justify-content: center;
+            gap: 0.5em;
+            padding: 0.3em;
+            border: 1px solid #d4af37;
+            border-radius: 0.4em;
+            background: rgba(212, 175, 55, 0.2);
+        }
+        .coin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.6em;
+            height: 2.6em;
+            border: 2px solid;
+            border-radius: 50%;
+            font-size: 0.8em;
             font-weight: bold;
-            text-shadow: 2px 2px 4px black;
+            color: #000;
         }
-        
-        @keyframes packPulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.03); }
-            100% { transform: scale(1); }
-        }
-        
-        .pack-opening {
-            animation: openPackAnim 0.8s ease forwards;
-        }
-        
-        @keyframes openPackAnim {
-            0% { opacity: 1; transform: scale(1) rotate(0); }
-            100% { opacity: 0; transform: scale(1.2) rotate(8deg); }
-        }
+        .coin.gold   { background: linear-gradient(135deg, #ffd700, #ffed4e); border-color: #b8860b; }
+        .coin.silver { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); border-color: #808080; }
+        .coin.copper { background: linear-gradient(135deg, #b87333, #cd7f32); border-color: #8b4513; }
 
-        /* Same motion as the old background-position 0% -> 100% -> 0% sweep:
-           100% of a 400%-wide layer is an offset of 3 card widths = 75% of the layer. */
-        @keyframes borderGlow {
-            0%, 100% { transform: translateX(0); }
-            50%      { transform: translateX(-75%); }
-        }
-        
-        .card-back-stack {
-            width: 220px;
-            height: 340px;
-            position: relative;
-            margin: auto;
-            cursor: pointer;
-        }
-        
-        .card-back {
+        /* Holographic shine: a wide rainbow slides across the card */
+        .holo {
             position: absolute;
-            width: 220px;
-            height: 340px;
-        
-            background-image: url('./cardbackshr.jpg');
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-        
-            border-radius: 12px;
-            border: 3px solid #444;
-        
-            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-        
-            transition: opacity 0.4s ease, transform 0.4s ease;
-            cursor: pointer;
-        }
-
-
-        
-        .card-back:nth-child(1) { transform: rotate(-3deg) translateY(-6px); }
-        .card-back:nth-child(2) { transform: rotate(2deg) translateY(-3px); }
-        .card-back:nth-child(3) { transform: rotate(-1deg); }
-
-        .rarity-common {
-            box-shadow: 0 0 12px 2px rgba(150,150,150,0.4);
-        }
-        
-        .rarity-uncommon {
-            box-shadow: 0 0 14px 3px rgba(30,255,0,0.55);
-        }
-        
-        .rarity-rare {
-            box-shadow: 0 0 16px 4px rgba(0,110,255,0.6);
-        }
-        
-        .rarity-epic {
-            box-shadow: 0 0 18px 5px rgba(163,53,238,0.7);
-        }
-        
-        .rarity-legendary {
-            box-shadow: 0 0 22px 6px rgba(255,128,0,0.85);
-        }
-        .card-back::before,
-        .card-back::after {
-            content: none !important;
-        }    
-        
-        /* --- CARD FLIP/PLACEMENT/HOVER RULES (FIXED) --- */
-        .flip-card {
-            width: 220px;
-            height: 340px;
-            perspective: 1200px;
-            cursor: default;
-            position: absolute;    
-            z-index: 10;
-            /* Define CSS Variables to store the final computed position */
-            --final-x: 0px; 
-            --final-y: 0px; 
-            --final-r: 0deg; 
-        }
-        
-        .flip-card.can-flip {
-            cursor: pointer;
-        }
-
-        /* Apply floating animation when cards are in place */
-        .flip-card.idle-float {
-            /* Ensure the float animation uses its own transform */
-            animation: cardFloat 3s ease-in-out infinite;
-            /* Combine the final static position with the float */
-            transform: translate(var(--final-x), var(--final-y)) rotate(var(--final-r));
-        }
-
-        /* Hover effect to lift card above others */
-        .flip-card.can-flip:hover {
-            z-index: 100;
-            /* The key fix: Re-apply the static position (CSS variables) + the lift/scale */
-            transform: translate(var(--final-x), var(--final-y)) translateY(-20px) scale(1.08) rotate(var(--final-r));
-            animation: none; /* Temporarily stop the idle-float animation on hover */
-        }
-
-        .flip-inner {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transition: transform 0.7s ease;
-            transform-style: preserve-3d;
-        }
-        
-        .flip-card.flipped .flip-inner {
-            transform: rotateY(180deg);
-        }
-        
-        .flip-front,
-        .flip-back {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            backface-visibility: hidden;    
-            border-radius: 12px;
-        }
-        
-        .flip-back {
-            background-image: url('./cardbackshr.jpg');    
-            background-size: cover;
-            background-position: center;
-        }
-        
-        .flip-front {
-            transform: rotateY(180deg);    
-        }
-        /* --- HOLOGRAPHIC SHINE EFFECT (NEW BLOCK) --- */
-        .holographic-shine {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
+            z-index: 1;
+            overflow: hidden;
+            opacity: 0.3;
             pointer-events: none;
-            opacity: 0;
-            border-radius: 10px;
-            z-index: 10;
-            
             mix-blend-mode: screen;
         }
-        
-        .flip-card.flipped .holographic-shine.is-holo {
-            opacity: 0.3;
-            transition: opacity 0.5s ease 0.7s;    
-        }
-        
-        /* The rainbow sits on a 500%-wide layer that slides with transform.
-           Only holo cards animate; on the rest the shine is invisible anyway. */
-        .holographic-shine {
-            overflow: hidden;
-        }
-        .holographic-shine.is-holo::before {
+        .holo::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
+            inset: 0 auto 0 0;
             width: 500%;
-            height: 100%;
-            will-change: transform;
-            animation: holo-shine 15s linear infinite;
-            background: linear-gradient(
-                90deg,
-                rgba(255, 0, 0, 1) 0%,
-                rgba(255, 154, 0, 1) 10%,
-                rgba(208, 222, 33, 1) 20%,
-                rgba(79, 220, 74, 1) 30%,
-                rgba(63, 218, 216, 1) 40%,
-                rgba(47, 201, 226, 1) 50%,
-                rgba(28, 110, 218, 1) 60%,
-                rgba(100, 20, 200, 1) 70%,
-                rgba(200, 30, 150, 1) 80%,
-                rgba(255, 0, 0, 1) 100%
-            );
+            background: linear-gradient(90deg, #ff0000, #ff9a00, #d0de21, #4fdc4a, #3fdad8, #2fc9e2, #1c6eda, #6414c8, #c81e96, #ff0000);
+            animation: holoShine 15s linear infinite;
         }
-
-        /* Old sweep was background-position 100% -> 0% on a 500% background:
-           an offset of -4 card widths -> 0, i.e. -80% -> 0 of the layer. */
-        @keyframes holo-shine {
+        @keyframes holoShine {
             from { transform: translateX(-80%); }
-            to   { transform: translateX(0); }
         }
 
-        @keyframes cardFloat {
-            0%, 100% {
-                transform: translate(var(--final-x), var(--final-y)) translateY(0px) rotate(var(--final-r));
-            }
-            50% {
-                transform: translate(var(--final-x), var(--final-y)) translateY(-10px) rotate(var(--final-r));
-            }
-        }
-        /* Radial pulse effect for unflipped rare+ cards */
-        .flip-card.can-flip:not(.flipped)::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 0;
-            height: 0;
-            border-radius: 50%;
-            transform: translate(-50%, -50%);
-            pointer-events: none;
-            z-index: 5;
-            opacity: 0;
-            transition: all 0.6s ease-out;
-        }
-        
-        .flip-card.can-flip.rarity-rare:not(.flipped):hover::before {
-            width: 300px;
-            height: 300px;
-            opacity: 0.4;
-            background: radial-gradient(circle, rgba(0,112,221,0.6) 0%, rgba(0,91,181,0.3) 50%, transparent 70%);
-        }
-        
-        .flip-card.can-flip.rarity-epic:not(.flipped):hover::before {
-            width: 300px;
-            height: 300px;
-            opacity: 0.5;
-            background: radial-gradient(circle, rgba(163,53,238,0.7) 0%, rgba(138,42,199,0.4) 50%, transparent 70%);
-        }
-        
-        .flip-card.can-flip.rarity-legendary:not(.flipped):hover::before {
-            width: 320px;
-            height: 320px;
-            opacity: 0.6;
-            background: radial-gradient(circle, rgba(255,128,0,0.8) 0%, rgba(255,200,0,0.5) 40%, rgba(204,102,0,0.3) 60%, transparent 75%);
-            animation: legendaryPulse 1.5s ease-in-out infinite;
-        }
-        
-        @keyframes legendaryPulse {
-            0%, 100% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 0.6;
-            }
-            50% {
-                transform: translate(-50%, -50%) scale(1.1);
-                opacity: 0.8;
-            }
-        }
+        /* Icon shading on top of the rarity color */
+        .shade { fill: #000; fill-opacity: 0.35; }
+        .shine { fill: #fff; fill-opacity: 0.45; }
 
-        /* Mobile adjustments */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 1.8em;
-                margin-bottom: 20px;
-            }
-            
-            .sealed-pack {
-                width: 200px;
-                height: 280px;
-            }
-            
-            .pack-image {
-                max-width: 200px;
-            }
-            
-            .pack-container {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                grid-template-rows: auto auto auto;
-                gap: 15px;
-                justify-items: center;
-                align-items: start;
-                min-height: auto;
-                padding: 10px;
-            }
-            
-            .card,
-            .flip-card {
-                width: 140px;
-                height: 220px;
-                position: relative !important;
-                transform: none !important;
-                animation: none !important;
-            }
-            
-            .flip-card.idle-float {
-                animation: none !important;
-                transform: none !important;
-            }
-            
-            .flip-card.can-flip:hover {
-                transform: translateY(-10px) scale(1.05) !important;
-            }
-            
-            .card-name {
-                font-size: 0.85em;
-                min-height: 35px;
-            }
-            
-            .card-art {
-                height: 90px;
-                font-size: 2em;
-            }
-            
-            .card-stats {
-                font-size: 0.7em;
-                padding: 6px;
-            }
-            
-            .card-description {
-                font-size: 0.65em;
-                padding: 6px;
-            }
-            
-            .card-value {
-                font-size: 0.7em;
-                padding: 4px;
-            }
-            
-            .coin {
-                width: 28px;
-                height: 28px;
-                font-size: 0.7em;
-            }
-            
-            .card-back,
-            .flip-back {
-                width: 140px;
-                height: 220px;
-            }
-            
-            body {
-                overflow-x: hidden;
-            }
-            
-            .container {
-                overflow: visible;
-            }
-            
-            button {
-                font-size: 16px;
-                padding: 14px 30px;
-            }
+        /* Visitors who ask their system for less motion get cards without movement */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="pack-container" id="packContainer">
-            <div id="sealedPack" class="sealed-pack">
-                <img src='./shrekpack.jpg' alt="Booster Pack" class="pack-image">
-            <div class="click-text">Click to open</div>
-            </div>
-        </div>
+    <!-- Item art: one symbol per item type, drawn in currentColor so the card's rarity tints it -->
+    <svg hidden xmlns="http://www.w3.org/2000/svg">
+        <symbol id="icon-darts" viewBox="0 0 64 64">
+            <path d="M6 58l22-26 4 4z"/><path d="M26 30l8 8 12-12-8-8z"/><path class="shade" d="M30 34l4 4 12-12-4-4z"/><path d="M38 18l2-10 8-4v12h12l-4 8-10 2z"/><path class="shine" d="M42 20l6-4h12l-4 4z"/>
+        </symbol>
+        <symbol id="icon-sword" viewBox="0 0 64 64">
+            <path d="M32 2l6 8v32H26V10z"/><path class="shade" d="M32 2l6 8v32h-6z"/><rect x="16" y="42" width="32" height="6" rx="3"/><rect x="29" y="48" width="6" height="9"/><path class="shade" d="M29 50h6v2h-6zM29 54h6v2h-6z"/><circle cx="32" cy="59" r="4"/>
+        </symbol>
+        <symbol id="icon-shield" viewBox="0 0 64 64">
+            <path d="M32 3l24 8v18c0 16-10 26-24 32C18 55 8 45 8 29V11z"/><path class="shade" d="M32 10l17 6v13c0 12-7 19-17 24z"/><path class="shine" d="M32 10v43C22 48 15 41 15 29V16z"/><circle cx="32" cy="30" r="7"/>
+        </symbol>
+        <symbol id="icon-amulet" viewBox="0 0 64 64">
+            <path fill="none" stroke="currentColor" stroke-width="3" d="M12 4c0 18 8 26 20 30C44 30 52 22 52 4"/><circle cx="32" cy="46" r="15"/><circle class="shade" cx="32" cy="46" r="11"/><path d="M32 37l8 9-8 9-8-9z"/><path class="shine" d="M32 37v9h-8z"/>
+        </symbol>
+        <symbol id="icon-ring" viewBox="0 0 64 64">
+            <path fill-rule="evenodd" d="M32 20a21 21 0 1 0 .1 0zM32 27a14 14 0 1 1-.1 0z"/><path class="shade" fill-rule="evenodd" d="M32 58a17 17 0 0 0 17-17h4a21 21 0 0 1-21 21z"/><path d="M22 10l5-7h10l5 7-10 14z"/><path class="shine" d="M22 10l5-7h5v21z"/>
+        </symbol>
+        <symbol id="icon-helmet" viewBox="0 0 64 64">
+            <path d="M10 56V32C10 16 20 8 32 8s22 8 22 24v24l-14 4V42H24v18z"/><path class="shade" d="M16 30h32v7H16z"/><path class="shade" d="M30 8h4v34h-4z"/><path class="shine" d="M15 27c1-8 6-13 12-15-3 4-5 9-5 15z"/><path d="M28 2h8v8h-8z"/>
+        </symbol>
+        <symbol id="icon-boots" viewBox="0 0 64 64">
+            <path d="M12 6h22v30c4 5 20 5 22 16v4H12z"/><path class="shade" d="M12 52h44v7H12zM12 14h22v3H12z"/><path class="shine" d="M15 20h5v28h-5z"/><path class="shade" d="M26 24h8v2h-8zM26 30h8v2h-8z"/>
+        </symbol>
+        <symbol id="icon-gauntlets" viewBox="0 0 64 64">
+            <path d="M18 34V14a4 4 0 0 1 8 0v-4a4 4 0 0 1 8 0v2a4 4 0 0 1 8 0v4a4 4 0 0 1 7 1v21c0 4-3 6-5 8H20c-3-4-10-10-13-15-2-5 4-7 7-3z"/><path d="M16 48h32l3 13H13z"/><path class="shade" d="M16 48h32l1 4H15zM25 14h2v16h-2zM33 12h2v18h-2zM41 16h2v14h-2z"/><path class="shine" d="M20 34h26v3H20z"/>
+        </symbol>
+        <symbol id="icon-cloak" viewBox="0 0 64 64">
+            <path d="M32 4c9 0 13 6 13 13 8 10 11 26 13 42-8 3-16 0-26 0S14 62 6 59c2-16 5-32 13-42 0-7 4-13 13-13z"/><path class="shade" d="M32 9c6 0 8 4 8 9s-4 8-8 8-8-3-8-8 2-9 8-9zM31 28h2v31h-2zM45 34l5 25h-4zM19 34l-5 25h4z"/><circle cx="32" cy="28" r="4"/>
+        </symbol>
+        <symbol id="icon-staff" viewBox="0 0 64 64">
+            <path d="M29 26h6v36h-6z"/><path class="shade" d="M32 26h3v36h-3z"/><path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M32 30C14 26 14 6 30 5M32 30c18-4 18-20 10-24"/><circle cx="32" cy="16" r="7"/><circle class="shine" cx="30" cy="14" r="3"/>
+        </symbol>
+        <symbol id="icon-blade" viewBox="0 0 64 64">
+            <path d="M58 4C56 26 42 40 24 48l-8-8C28 32 42 22 58 4z"/><path class="shine" d="M58 4C46 20 32 30 16 40l3 3C36 34 50 22 58 4z"/><path d="M12 34l18 18-4 4-18-18z"/><path d="M14 46l4 4L8 60l-4-4z"/><path class="shade" d="M16 48l2 2L8 60l-2-2z"/>
+        </symbol>
+        <symbol id="icon-axe" viewBox="0 0 64 64">
+            <path d="M29 4h6v58h-6z"/><path class="shade" d="M32 4h3v58h-3z"/><path d="M35 14c8 0 14-4 18-10 8 12 8 26 0 38-4-6-10-10-18-10zM29 14c-8 0-14-4-18-10-8 12-8 26 0 38 4-6 10-10 18-10z"/><path class="shine" d="M53 4c8 12 8 26 0 38 4-12 4-26 0-38zM11 4c-8 12-8 26 0 38-4-12-4-26 0-38z"/>
+        </symbol>
+        <symbol id="icon-bow" viewBox="0 0 64 64">
+            <path fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" d="M14 6c34 2 44 12 44 44"/><path fill="none" stroke="currentColor" stroke-width="1.5" d="M14 6l44 44"/><path d="M10 51l36-36 3 3-36 36z"/><path d="M42 10l14-4-4 14z"/><path class="shine" d="M42 10l14-4-7 7z"/><path d="M4 50l8-2 4 4-2 8-4-6z"/>
+        </symbol>
+        <symbol id="icon-wand" viewBox="0 0 64 64">
+            <path d="M8 62l-6-6 32-32 6 6z"/><path class="shade" d="M8 62l-3-3 32-32 3 3z"/><path d="M44 4l4 11 12 1-9 8 3 12-10-6-10 6 3-12-9-8 12-1z"/><path class="shine" d="M44 4v26l-10 6 3-12-9-8 12-1z"/><path d="M12 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM54 44l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>
+        </symbol>
+        <symbol id="icon-orb" viewBox="0 0 64 64">
+            <circle cx="32" cy="27" r="23"/><path class="shade" d="M32 50a23 23 0 0 0 20-34c0 18-14 28-34 29 4 3 9 5 14 5z"/><ellipse class="shine" cx="23" cy="17" rx="8" ry="5" transform="rotate(-35 23 17)"/><path d="M16 48c8 6 24 6 32 0l6 13H10z"/><path class="shade" d="M12 57h40l2 4H10z"/>
+        </symbol>
+    </svg>
 
-        <button id="resetButton" onclick="resetPack()" style="display: none;">Do it ogre again</button>
-    </div>
+    <main class="container">
+        <h1 class="visually-hidden">Booster Pack Generator</h1>
+        <button id="sealedPack" class="sealed-pack" type="button">
+            <img src="./shrekpack.jpg" alt="Shrek 2 booster pack" class="pack-image">
+            <span class="click-text">Click to open</span>
+        </button>
+        <div id="table" class="table" hidden></div>
+        <button id="againButton" class="again-button" type="button" hidden>Do it ogre again</button>
+        <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+    </main>
 
     <script>
+        // Word lists
         const data = {
-            rarities: ['COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'],
-            
             commonPrefixes: ['Worn', 'Old', 'Simple', 'Basic', 'Plain', 'Crude', 'Rusty', 'Dull', 'Chipped', 'Tarnished'],
             uncommonPrefixes: ['Sturdy', 'Fine', 'Quality', 'Polished', 'Sharp', 'Reinforced', 'Balanced', 'Crafted', 'Solid', 'Reliable'],
             rarePrefixes: ['Blessed', 'Enhanced', 'Superior', 'Enchanted', 'Radiant', 'Gleaming', 'Masterwork', 'Exquisite', 'Pristine', 'Glorious'],
@@ -690,8 +401,9 @@
             
             stats: ['NOM', 'SHAME', 'GLORY', 'POWER', 'SPEED', 'WISDOM', 'CHAOS', 'ORDER', 'LUCK', 'GRIT'],
             comparisons: ['chocolate', 'velvet', 'marble', 'glass', 'steel', 'silk', 'smoke', 'lightning', 'water', 'fire', 'ice', 'stone', 'wood', 'gold'],
-            descriptions: [],
+            descriptions: ['looks kind of like'],
 
+            // Not used yet
             spellPrefixes: [
               "Shrek's", "Fiona's", "Donkey's", "Dragon's", "Mongo's", "Gingy's", "Farquaad's",
               "Onion's", "Swamp's", "Dronkeys'", "Fairy Godmother's", "Pinocchio's",
@@ -704,416 +416,280 @@
                         ],
         };
 
-        const shrekEmojis = [
-  '🧅','🐸','🐴','🐉','👹','🍪','👑','🪄','🌳','🏰','🐱','🥛','🌅','🎤','💃','🛡️','🔥','🌌','🍻','😂',
-  '😀','😎','😍','🤔','😱','😭','😴','🤯','🥳','😇','😈','👻','💀','👽','🤖',
-  '🐶','🐺','🐵','🦁','🐯','🐨','🐼','🐷','🐮','🐔','🐧','🐦','🦉','🦆','🦅','🦇',
-  '🐢','🐍','🦖','🦕','🐙','🦑','🦀','🐡','🐠','🐟','🐬','🐳','🐋',
-  '🌲','🌴','🌵','🌾','🌻','🌹','🌸','🌼','🌺','🍄',
-  '☀️','🌤️','⛅','🌥️','🌦️','🌧️','⛈️','🌩️','🌨️','❄️','☁️','🌪️','🌫️',
-  '🌍','🌎','🌏','🪐','⭐','🌟','✨','⚡','🌙',
-  '🍎','🍊','🍋','🍌','🍉','🍇','🍓','🍒','🍑','🥭','🍍','🥥','🥝',
-  '🍅','🥑','🥦','🥬','🥒','🌽','🥕','🧄','🧅','🥔',
-  '🍞','🥐','🥖','🥨','🥯','🥞','🧇','🧀','🍖','🍗','🥩','🥓','🍔','🍟','🍕','🌭','🥪','🌮','🌯','🥙','🥚','🍳',
-  '🍿','🥗','🍲','🍛','🍣','🍤','🍙','🍚','🍘','🍱','🥟','🍢','🍡','🍧','🍨','🍦','🥮','🍰','🎂','🧁','🥧','🍫','🍬','🍭','🍮',
-  '☕','🍵','🧃','🥤','🍶','🍷','🍸','🍹','🍺','🍻','🥂','🥃',
-  '⚽','🏀','🏈','⚾','🎾','🏐','🏉','🥏','🎱','🏓','🏸','🥊','🥋','🎮','🎲','♟️','🧩',
-  '🚗','🚕','🚙','🚌','🚎','🏎️','🚓','🚑','🚒','🚐','🚚','🚛','🚜',
-  '🚲','🛴','🛵','🏍️','🛺','🚂','🚆','🚇','🚊','✈️','🛫','🛬','🚀','🛸','⛵','🚤','🛥️','🛳️','🚢',
-  '⌚','📱','💻','⌨️','🖥️','🖨️','🖱️','💾','💿','📀','📷','📸','🎥','📺','📻','🎙️','🎚️','🎛️',
-  '📔','📕','📖','📗','📘','📙','📚','📓','📒','📃','📜','📄','📰','🗞️',
-  '✉️','📧','📨','📩','📤','📥','📦','📫','📪','📬','📭','📮',
-  '🔑','🗝️','🔒','🔓','🔏','🔐','🛡️','⚔️','🔨','🪓','🪚','🔧','🔩','⚙️','🪤','🧰','🧲',
-  '❤️','🧡','💛','💚','💙','💜','🖤','🤍','🤎','💔','❣️','💕','💞','💓','💗','💖','💘','💝',
-  '🎵','🎶','🎼','🎹','🥁','🎷','🎺','🎸','🪕','🎻',
-  '🎃','🎄','🎆','🎇','✨','🎈','🎉','🎊','🎋','🎍','🎎','🎏','🎐','🎑','🎀','🎁'
-];
+        // ---------- Pack logic (no page access in this section) ----------
 
+        const PACK_SIZE = 6;
+        const HOLO_CHANCE = 0.08;
 
+        // Everything that depends on rarity: drop weight, stat and coin ranges, name style
+        const RARITIES = {
+            COMMON: {
+                weight: 50, stats: [-3, 8], gold: [0, 0], silver: [0, 5],
+                name: item => `${pick(data.commonPrefixes)} ${item}`
+            },
+            UNCOMMON: {
+                weight: 25, stats: [-2, 12], gold: [0, 2], silver: [0, 99],
+                name: item => `${pick(data.uncommonPrefixes)} ${item}`
+            },
+            RARE: {
+                weight: 15, stats: [5, 18], gold: [3, 25], silver: [0, 99], special: true,
+                name: item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`
+            },
+            EPIC: {
+                weight: 7, stats: [10, 25], gold: [26, 70], silver: [0, 99], special: true,
+                name: item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`
+            },
+            LEGENDARY: {
+                weight: 3, stats: [15, 35], gold: [71, 99], silver: [0, 99], special: true,
+                name: () => `${pick(data.legendaryPart1)}${pick(data.legendaryPart2)}`
+            }
+        };
+        const ALL_RARITIES = Object.keys(RARITIES);
+        const SPECIAL_RARITIES = ALL_RARITIES.filter(isSpecial);
+
+        // True for Rare or better
+        function isSpecial(rarity) {
+            return Boolean(RARITIES[rarity].special);
+        }
+
+        // Random whole number, both ends included
         function random(min, max) {
             return Math.floor(Math.random() * (max - min + 1)) + min;
         }
 
+        // Random entry of a list
         function pick(array) {
-            return array[Math.floor(Math.random() * array.length)];
+            return array[random(0, array.length - 1)];
         }
 
-        function pickRarity() {
-            const roll = Math.random() * 100;
-            
-            if (roll < 50) return 'COMMON';
-            if (roll < 75) return 'UNCOMMON';
-            if (roll < 90) return 'RARE';
-            if (roll < 97) return 'EPIC';
-            return 'LEGENDARY';
+        // Picks one of the given rarities according to their weights
+        function rollRarity(choices) {
+            const total = choices.reduce((sum, rarity) => sum + RARITIES[rarity].weight, 0);
+            let roll = Math.random() * total;
+            return choices.find(rarity => (roll -= RARITIES[rarity].weight) < 0);
         }
 
-        function generateItem() {
-            const rarity = pickRarity();
-            
-            let name;
-            switch(rarity) {
-                case 'COMMON':
-                    name = `${pick(data.commonPrefixes)} ${pick(data.items)}`;
-                    break;
-                case 'UNCOMMON':
-                    name = `${pick(data.uncommonPrefixes)} ${pick(data.items)}`;
-                    break;
-                case 'RARE':
-                    name = `${pick(data.rarePrefixes)} ${pick(data.items)} ${pick(data.rareSuffixes)}`;
-                    break;
-                case 'EPIC':
-                    name = `${pick(data.epicPrefixes)} ${pick(data.items)} ${pick(data.epicSuffixes)}`;
-                    break;
-                case 'LEGENDARY':
-                    name = `${pick(data.legendaryPart1)}${pick(data.legendaryPart2)}`;
-                    break;
+        // Rolls the rarities of a pack; a pack with nothing special gets one card upgraded
+        function rollPackRarities() {
+            const rarities = Array.from({ length: PACK_SIZE }, () => rollRarity(ALL_RARITIES));
+            if (!rarities.some(isSpecial)) {
+                rarities[random(0, PACK_SIZE - 1)] = rollRarity(SPECIAL_RARITIES);
             }
-            
-            const stat1 = pick(data.stats);
-            let stat1Value, stat2Value;
-            
-            // Set stat ranges based on rarity
-            switch(rarity) {
-                case 'COMMON':
-                    stat1Value = random(-3, 8);
-                    break;
-                case 'UNCOMMON':
-                    stat1Value = random(-2, 12);
-                    break;
-                case 'RARE':
-                    stat1Value = random(5, 18);
-                    break;
-                case 'EPIC':
-                    stat1Value = random(10, 25);
-                    break;
-                case 'LEGENDARY':
-                    stat1Value = random(15, 35);
-                    break;
-            }
-            const stat1Sign = stat1Value >= 0 ? '+' : '';
-            
-            let stat2 = pick(data.stats);
-            while (stat2 === stat1) {
-                stat2 = pick(data.stats);
-            }
-            
-            // Same ranges for stat2
-            switch(rarity) {
-                case 'COMMON':
-                    stat2Value = random(-3, 8);
-                    break;
-                case 'UNCOMMON':
-                    stat2Value = random(-2, 12);
-                    break;
-                case 'RARE':
-                    stat2Value = random(5, 18);
-                    break;
-                case 'EPIC':
-                    stat2Value = random(10, 25);
-                    break;
-                case 'LEGENDARY':
-                    stat2Value = random(15, 35);
-                    break;
-            }
-            const stat2Sign = stat2Value >= 0 ? '+' : '';
-            
-            const comparison = pick(data.comparisons);
-            
-            let gold, silver, copper;
-            switch(rarity) {
-                case 'COMMON':
-                    gold = 0;
-                    silver = random(0, 5);
-                    copper = random(0, 99);
-                    break;
-                case 'UNCOMMON':
-                    gold = random(0, 2);
-                    silver = random(0, 99);
-                    copper = random(0, 99);
-                    break;
-                case 'RARE':
-                    gold = random(3, 25);
-                    silver = random(0, 99);
-                    copper = random(0, 99);
-                    break;
-                case 'EPIC':
-                    gold = random(26, 70);
-                    silver = random(0, 99);
-                    copper = random(0, 99);
-                    break;
-                case 'LEGENDARY':
-                    gold = random(71, 99);
-                    silver = random(0, 99);
-                    copper = random(0, 99);
-                    break;
-            }
-            
-            const isHolographic = Math.random() < 0.08; // 8% chance (roughly 1 in 2.5 packs of 6 cards)
+            return rarities;
+        }
+
+        // Builds one item of the given rarity
+        function generateItem(rarity) {
+            const rules = RARITIES[rarity];
+            const type = pick(data.items);
+            const firstStat = pick(data.stats);
+            const secondStat = pick(data.stats.filter(stat => stat !== firstStat));
 
             return {
                 rarity,
-                name,
-                stat1,
-                stat1Value,
-                stat1Sign,
-                stat2,
-                stat2Value,
-                stat2Sign,
-                comparison,
-                gold,
-                silver,
-                copper,
-                isHolographic
+                type,
+                name: rules.name(type),
+                stats: [firstStat, secondStat].map(label => ({ label, value: random(...rules.stats) })),
+                description: `It ${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...'),
+                coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
+                isHolographic: Math.random() < HOLO_CHANCE
             };
         }
 
-        function createCard(item, delay) {
-            const rarityClass = item.rarity.toLowerCase();
-            
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.style.animationDelay = `${delay}s`;
-            
-            setTimeout(() => {
-                card.classList.add('reveal');
-            }, delay * 1000);
-            
-            card.innerHTML = `
-                <div class="card-border ${rarityClass}">
-                    <div class="holographic-shine ${item.isHolographic ? 'is-holo' : ''}"></div>
-                    <div class="card-content">
-                        <div class="card-header">
-                            <div class="card-rarity ${rarityClass}">${item.rarity}</div>
-                            <div class="card-name">${item.name}</div>
-                        </div>
-                        <div class="card-art" data-emoji="${pick(shrekEmojis)}"></div>
-                        <div class="card-stats">
-                            <div class="stat-line">
-                                <span class="stat-label">${item.stat1}</span>
-                                <span style="color: ${item.stat1Value >= 0 ? '#00ff00' : '#ff0000'}">${item.stat1Sign}${item.stat1Value}</span>
-                            </div>
-                            <div class="stat-line">
-                                <span class="stat-label">${item.stat2}</span>
-                                <span style="color: ${item.stat2Value >= 0 ? '#00ff00' : '#ff0000'}">${item.stat2Sign}${item.stat2Value}</span>
-                            </div>
-                        </div>
-                        <div class="card-description">
-                            It ${data.descriptions.length > 0 ? pick(data.descriptions) + ' ' + item.comparison : `looks kind of like ${item.comparison}`}.
-                        </div>
-                        <div class="card-value">
-                            <div class="coin-container">
-                                <div class="coin gold">${item.gold}</div>
-                                <div class="coin silver">${item.silver}</div>
-                                <div class="coin copper">${item.copper}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            
-            return card;
+        // Builds a full pack
+        function generatePack() {
+            return rollPackRarities().map(generateItem);
         }
 
-        let packOpened = false;
-        let backsRevealed = false;
-        
-        document.getElementById("sealedPack").addEventListener("click", () => {
-            if (packOpened) return;
-        
-            packOpened = true;
-            const sealed = document.getElementById("sealedPack");
-        
-            sealed.classList.add("pack-opening");
-        
-            setTimeout(() => {
-                sealed.remove();
-                showCardBacks();
-                document.getElementById('resetButton').style.display = 'block';
-            }, 800);
-        });
-        
-        let generatedItems = [];
-
-        function showCardBacks() {
-            const container = document.getElementById("packContainer");
-        
-            generatedItems = [];
-            for (let i = 0; i < 6; i++) {
-                generatedItems.push(generateItem());
-            }
-        
-            container.innerHTML = "";
-        
-            const fanPositions = [
-                { x: -325, y: -25, r: -10 },
-                { x: -195, y: -5, r: -6 },
-                { x: -65, y: 10, r: -2 },
-                { x: 65, y: 10, r: 2 },
-                { x: 195, y: -5, r: 6 },
-                { x: 325, y: -25, r: 10 }
-            ];
-
-            const finalPositions = [
-                { x: -600, y: -35, r: -4 },
-                { x: -360, y: -15, r: -2 },
-                { x: -120, y: 0, r: -1 },
-                { x: 120, y: 0, r: 1 },
-                { x: 360, y: -15, r: 2 },
-                { x: 600, y: -35, r: 4 }
-            ];
-        
-            const backWrapper = document.createElement("div");
-            backWrapper.style.position = "relative";
-            backWrapper.style.width = "100%";
-            backWrapper.style.height = "450px";
-            backWrapper.style.display = "flex";
-            backWrapper.style.alignItems = "center";
-            backWrapper.style.justifyContent = "center";
-            container.appendChild(backWrapper);
-            
-            const FAN_SPREAD_INTERVAL = 120;
-            const FAN_SPREAD_DURATION = 700;
-            const PLACEMENT_DURATION = 500;
-            
-            const FAN_END_TIME = (generatedItems.length * FAN_SPREAD_INTERVAL) + FAN_SPREAD_DURATION;
-            const FINAL_PLACEMENT_END_TIME = FAN_END_TIME + PLACEMENT_DURATION + 100;
-        
-            generatedItems.forEach((item, i) => {
-                const rarityClass = item.rarity.toLowerCase();
-        
-                const wrapper = document.createElement("div");
-                wrapper.className = `flip-card rarity-${rarityClass}`;
-                wrapper.style.position = "absolute";
-                wrapper.style.opacity = "0";
-                wrapper.style.transform = "translate(0,0) rotate(0deg)";
-                wrapper.style.transition = `all ${FAN_SPREAD_DURATION/1000}s ease`;
-                
-                const inner = document.createElement("div");
-                inner.className = "flip-inner";
-                
-                const flipBack = document.createElement("div");
-                flipBack.className = "flip-back";
-                
-                const flipFront = document.createElement("div");
-                flipFront.className = "flip-front";
-                flipFront.appendChild(createCard(item, 0));    
-                
-                inner.appendChild(flipBack);
-                inner.appendChild(flipFront);
-                wrapper.appendChild(inner);
-                backWrapper.appendChild(wrapper);
-                
-                const flipCard = () => {
-                    if (!wrapper.classList.contains('can-flip')) return;
-                    
-                    wrapper.removeEventListener('click', flipCard);    
-                    wrapper.classList.add("flipped");
-                
-                    if (!backsRevealed) {
-                        backsRevealed = true;
-                    }
-                };
-                
-                // Auto-flip common and uncommon cards
-                if (rarityClass === 'common' || rarityClass === 'uncommon') {
-                    setTimeout(() => {
-                        wrapper.classList.add("flipped");
-                    }, FINAL_PLACEMENT_END_TIME + 300 + (i * 200)); // Stagger the auto-flips
-                } else {
-                    // Only rare, epic, and legendary can be clicked
-                    wrapper.addEventListener("click", flipCard);
-                }
-                
-                // === STAGE 1: FAN SPREAD ===
-                setTimeout(() => {
-                    wrapper.style.opacity = "1";
-                    wrapper.style.transform =
-                        `translate(${fanPositions[i].x}px, ${fanPositions[i].y}px) rotate(${fanPositions[i].r}deg)`;
-                }, 50 + i * FAN_SPREAD_INTERVAL);
-                
-                // === STAGE 2: FINAL PLACEMENT ===
-                setTimeout(() => {
-                    wrapper.style.transition = `all ${PLACEMENT_DURATION/1000}s ease-in-out`;
-
-                    // Set CSS variables for the final position/rotation
-                    wrapper.style.setProperty('--final-x', `${finalPositions[i].x}px`);
-                    wrapper.style.setProperty('--final-y', `${finalPositions[i].y}px`);
-                    wrapper.style.setProperty('--final-r', `${finalPositions[i].r}deg`);
-
-                    // Apply final position using explicit transform for this step
-                    wrapper.style.transform =
-                        `translate(${finalPositions[i].x}px, ${finalPositions[i].y}px) rotate(${finalPositions[i].r}deg)`;
-                }, FAN_END_TIME);
-            });
-        
-            // === STAGE 3: ENABLE FLIPPING ===
-            setTimeout(() => {
-                document.querySelectorAll('.flip-card').forEach(card => {
-                    card.classList.add('can-flip');
-                    card.classList.add('idle-float');
-                    card.style.transition = `all 0.7s ease`;    
-                });
-            }, FINAL_PLACEMENT_END_TIME);
-        }
-        
-        function openPack() {
-            const container = document.getElementById('packContainer');
-            container.innerHTML = '';
-            
-            for (let i = 0; i < 5; i++) {
-                const item = generateItem();
-                const card = createCard(item, i * 0.15);
-                container.appendChild(card);
-            }
-        }
-
+        // Replaces the built-in lists with the longer ones in names/, when they can be loaded
         async function loadDataFromFiles() {
-            // Only these lists exist in names/; everything else uses the built-in defaults
-            const files = ['comparisons', 'descriptions'];
-            
-            for (const file of files) {
+            await Promise.all(['comparisons', 'descriptions'].map(async file => {
                 try {
                     const response = await fetch(`names/${file}.txt`);
-                    if (response.ok) {
-                        const text = await response.text();
-                        data[file] = text.split('\n').filter(line => line.trim());
-                    }
+                    if (!response.ok) return;
+                    const lines = (await response.text()).split('\n').map(line => line.trim()).filter(Boolean);
+                    if (lines.length > 0) data[file] = lines;
                 } catch (e) {
                     console.log(`Could not load ${file}.txt, using defaults`);
                 }
+            }));
+        }
+
+        // ---------- Drawing ----------
+
+        const sealedPack = document.getElementById('sealedPack');
+        const table = document.getElementById('table');
+        const againButton = document.getElementById('againButton');
+        const announcer = document.getElementById('announcer');
+
+        // Creates an element with a class and optional text
+        function el(tag, className, text) {
+            const element = document.createElement(tag);
+            element.className = className;
+            if (text !== undefined) element.textContent = text;
+            return element;
+        }
+
+        // Legendary names do not say what the item is, so its label does
+        function rarityLabel(item) {
+            return item.rarity === 'LEGENDARY' ? `${item.rarity} ${item.type}` : item.rarity;
+        }
+
+        // Draws the picture for an item type
+        function createArt(type) {
+            const art = el('div', 'card-art');
+            art.innerHTML = `<svg aria-hidden="true"><use href="#icon-${type.toLowerCase()}"></use></svg>`;
+            return art;
+        }
+
+        // Draws the front of a card
+        function createCardFace(item) {
+            const stats = el('div', 'card-stats');
+            for (const { label, value } of item.stats) {
+                const line = el('div', 'stat-line');
+                line.append(
+                    el('span', '', label),
+                    el('span', value >= 0 ? 'plus' : 'minus', value >= 0 ? `+${value}` : value)
+                );
+                stats.append(line);
+            }
+
+            const coins = el('div', 'card-value');
+            for (const [metal, amount] of Object.entries(item.coins)) {
+                const coin = el('div', `coin ${metal}`, amount);
+                coin.title = metal;
+                coins.append(coin);
+            }
+
+            const content = el('div', 'card-content');
+            content.append(
+                el('div', 'card-rarity', rarityLabel(item)),
+                el('div', 'card-name', item.name),
+                createArt(item.type),
+                stats,
+                el('div', 'card-description', item.description),
+                coins
+            );
+
+            const border = el('div', 'card-border');
+            border.append(content);
+            if (item.isHolographic) border.append(el('div', 'holo'));
+            return border;
+        }
+
+        // Draws a face-down card; its back is a button that turns it over
+        function createFlipCard(item, index) {
+            const card = el('div', `flip-card rarity-${item.rarity.toLowerCase()}`);
+            const inner = el('div', 'flip-inner');
+            const back = el('button', 'flip-back');
+            const front = el('div', 'flip-front');
+
+            back.type = 'button';
+            back.disabled = true;
+            back.setAttribute('aria-label', `Flip card ${index + 1}`);
+            back.addEventListener('click', () => flipCard(card, item));
+            front.setAttribute('aria-hidden', 'true');
+            front.append(createCardFace(item));
+
+            if (isSpecial(item.rarity)) card.append(el('div', 'burst'));
+            inner.append(back, front);
+            card.append(inner);
+            return card;
+        }
+
+        // Turns a card over and reads it out to screen readers
+        function flipCard(card, item) {
+            if (card.classList.contains('flipped')) return;
+            card.classList.add('flipped');
+            card.querySelector('.flip-back').disabled = true;
+            card.querySelector('.flip-front').removeAttribute('aria-hidden');
+            announcer.textContent = `${rarityLabel(item)}: ${item.name}`;
+        }
+
+        // Slides the cards from a stack to a fan, then to their places in the grid
+        async function animateDeal(cards) {
+            const tableWidth = table.clientWidth;
+            const cardWidth = cards[0].offsetWidth;
+            const columns = getComputedStyle(table).gridTemplateColumns.split(' ').length;
+            const fanStep = Math.min(cardWidth * 0.6, (tableWidth - cardWidth) / (cards.length - 1));
+            const middle = (cards.length - 1) / 2;
+
+            const deals = cards.map((card, i) => {
+                const toCenterX = tableWidth / 2 - (card.offsetLeft - table.offsetLeft + cardWidth / 2);
+                const toCenterY = table.clientHeight / 2 - (card.offsetTop - table.offsetTop + card.offsetHeight / 2);
+                const fromMiddle = i - middle;
+                const tilt = columns === cards.length ? fromMiddle * 1.2 : 0;
+                const stack = `translate(${toCenterX}px, ${toCenterY}px) rotate(0deg)`;
+                const fan = `translate(${toCenterX + fromMiddle * fanStep}px, ${toCenterY + Math.abs(fromMiddle) * -10}px) rotate(${fromMiddle * 4}deg)`;
+
+                card.style.setProperty('--tilt', `${tilt}deg`);
+                return card.animate([
+                    { transform: stack, opacity: 0, easing: 'ease' },
+                    { transform: fan, opacity: 1, offset: 0.4, easing: 'ease' },
+                    { transform: fan, opacity: 1, offset: 0.65, easing: 'ease-in-out' },
+                    { transform: `rotate(${tilt}deg)`, opacity: 1 }
+                ], { duration: 1700, delay: i * 90, fill: 'backwards' }).finished;
+            });
+            await Promise.all(deals);
+        }
+
+        // ---------- Game flow ----------
+
+        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+        // Waits, or continues at once for visitors who want less motion
+        function pause(ms) {
+            return new Promise(resolve => setTimeout(resolve, reducedMotion.matches ? 0 : ms));
+        }
+
+        // Opens the pack, deals the cards, then turns over the ordinary ones
+        async function openPack() {
+            sealedPack.disabled = true;
+            sealedPack.classList.add('opening');
+            await pause(800);
+
+            const pack = generatePack();
+            const cards = pack.map(createFlipCard);
+            table.replaceChildren(...cards);
+            sealedPack.hidden = true;
+            table.hidden = false;
+            againButton.hidden = false;
+            againButton.classList.add('waiting');
+
+            if (!reducedMotion.matches) await animateDeal(cards);
+            for (const card of cards) {
+                card.classList.add('placed');
+                card.querySelector('.flip-back').disabled = false;
+            }
+
+            await pause(300);
+            for (const [i, item] of pack.entries()) {
+                if (isSpecial(item.rarity)) continue;
+                flipCard(cards[i], item);
+                await pause(200);
+            }
+
+            // Keyboard users continue on the first card still face down
+            againButton.classList.remove('waiting');
+            if (document.activeElement === document.body) {
+                table.querySelector('.flip-back:enabled')?.focus({ preventScroll: true });
             }
         }
 
+        // Clears the table and puts out a new sealed pack
         function resetPack() {
-            packOpened = false;
-            backsRevealed = false;
-            generatedItems = [];
-        
-            const container = document.getElementById("packContainer");
-            container.innerHTML = `
-                <div id="sealedPack" class="sealed-pack">
-                    <img src="./shrekpack.jpg" alt="Booster Pack" class="pack-image">
-                    <div class="click-text">Click to open</div>
-                </div>
-            `;
-        
-            document.getElementById("sealedPack").addEventListener("click", () => {
-                if (packOpened) return;
-        
-                packOpened = true;
-                const sealed = document.getElementById("sealedPack");
-                sealed.classList.add("pack-opening");
-        
-                setTimeout(() => {
-                    sealed.remove();
-                    showCardBacks();
-                    document.getElementById('resetButton').style.display = 'block';
-                }, 800);
-            });
+            table.replaceChildren();
+            table.hidden = true;
+            againButton.hidden = true;
+            announcer.textContent = '';
+            sealedPack.classList.remove('opening');
+            sealedPack.disabled = false;
+            sealedPack.hidden = false;
+            sealedPack.focus({ preventScroll: true });
         }
 
-
+        sealedPack.addEventListener('click', openPack);
+        againButton.addEventListener('click', resetPack);
         loadDataFromFiles();
     </script>
 </body>
