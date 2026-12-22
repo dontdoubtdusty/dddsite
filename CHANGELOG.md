@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 (2026-12-22)
+- Foil booster cards: about 1 pack in 5 has one, with a rainbow shine that follows your mouse.
+- The coins on booster cards are bigger and easier to read.
+
 ## 0.2.4 (2026-12-22)
 - New look for booster cards: full art with a big item over sun rays and swamp hills, stats on side tabs and the name in large type.
 

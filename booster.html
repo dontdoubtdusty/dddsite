@@ -126,7 +126,10 @@
             transform-style: preserve-3d;
             transition: transform 0.7s ease, translate 0.25s ease, scale 0.25s ease;
         }
-        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .flip-card.flipped .flip-inner {
+            transform: rotateX(var(--lean-x, 0deg)) rotateY(calc(180deg + var(--lean-y, 0deg)));
+        }
+        .flip-card.leaning .flip-inner { transition-duration: 0.12s; }
         @media (hover: hover) {
             .flip-card.placed:hover .flip-inner { translate: 0 -12px; scale: 1.05; }
         }
@@ -257,6 +260,7 @@
             position: relative;
             width: 100%;
             height: 100%;
+            object-fit: contain;
             filter: drop-shadow(0 0 1px #000) drop-shadow(0 0.4em 0.3em rgba(0, 0, 0, 0.6));
         }
         .card-hills {
@@ -299,46 +303,108 @@
             color: var(--rarity-text);
         }
         .card-description { margin: 0.4em 0 0.5em; font-size: 0.8em; font-style: italic; color: #ddd; }
-        .card-value { display: flex; justify-content: center; gap: 0.4em; }
+        .card-value { display: flex; align-items: center; justify-content: center; gap: 0.5em; }
+        /* Minted coins: raised rim, dashed inner ring and a highlight; gold is the biggest */
         .coin {
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 2em;
-            height: 2em;
-            border: 1px solid;
+            width: 2.1em;
+            height: 2.1em;
+            border: 0.12em solid var(--rim);
             border-radius: 50%;
-            font-size: 0.8em;
-            font-weight: bold;
-            color: #000;
+            background: radial-gradient(circle at 35% 28%, #fff 0, var(--metal) 38%, var(--metal-dark));
+            box-shadow: 0 0 0.6em -0.05em var(--metal), inset 0 -0.12em 0.2em rgba(0, 0, 0, 0.35);
+            font: 800 1.05em/1 system-ui, sans-serif;
+            color: var(--ink);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
         }
-        .coin.gold   { background: linear-gradient(135deg, #ffd700, #ffed4e); border-color: #b8860b; }
-        .coin.silver { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); border-color: #808080; }
-        .coin.copper { background: linear-gradient(135deg, #b87333, #cd7f32); border-color: #8b4513; }
+        .coin::before {
+            content: '';
+            position: absolute;
+            inset: 0.1em;
+            border: 1px dashed var(--rim);
+            border-radius: 50%;
+            opacity: 0.55;
+        }
+        .coin.gold   { --metal: #ffd52e; --metal-dark: #e39a00; --rim: #8f5a00; --ink: #3d2400; font-size: 1.25em; }
+        .coin.silver { --metal: #dfe6ec; --metal-dark: #93a0ac; --rim: #56616b; --ink: #1d252c; }
+        .coin.copper { --metal: #f0935a; --metal-dark: #a74e1c; --rim: #6b2d0c; --ink: #330f00; }
 
-        /* Holographic shine: a wide rainbow slides across the card */
-        .holo {
+        /* Foil cards. The rainbow sits behind the item so art and text stay crisp;
+           --foil-x runs from 0 to 1 and follows the pointer (see tiltFoil) */
+        @property --foil-x { syntax: '<number>'; inherits: true; initial-value: 0.5; }
+        .foil { animation: foilDrift 7s ease-in-out infinite alternate; }
+        .foil.tilting { animation: none; }
+        @keyframes foilDrift {
+            from { --foil-x: 0; }
+            to   { --foil-x: 1; }
+        }
+        .foil-rainbow {
             position: absolute;
             inset: 0;
-            z-index: 1;
             overflow: hidden;
-            opacity: 0.3;
-            pointer-events: none;
-            mix-blend-mode: screen;
+            opacity: 0.6;
+            mix-blend-mode: hard-light;
         }
-        .holo::before {
+        .foil-rainbow::before {
             content: '';
             position: absolute;
             inset: 0 auto 0 0;
-            width: 500%;
-            background: linear-gradient(90deg, #ff0000, #ff9a00, #d0de21, #4fdc4a, #3fdad8, #2fc9e2, #1c6eda, #6414c8, #c81e96, #ff0000);
-            animation: holoShine 15s linear infinite;
+            width: 300%;
+            transform: translateX(calc(var(--foil-x) * -60%));
+            background:
+                repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 5px),
+                repeating-linear-gradient(115deg, #ff5d8f 0, #ffb347 8%, #f6ff6b 14%, #5dffa0 20%, #56d8ff 26%, #9a7bff 32%, #ff5d8f 38%);
         }
-        @keyframes holoShine {
-            from { transform: translateX(-80%); }
+        .foil-glare {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            mix-blend-mode: soft-light;
+        }
+        .foil-glare::before {
+            content: '';
+            position: absolute;
+            inset: -20% auto -20% 0;
+            width: 55%;
+            transform: translateX(calc(var(--foil-x) * 260% - 90%)) rotate(20deg);
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+        }
+        .card-border.foil::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #ff5d8f, #ffb347, #f6ff6b, #5dffa0, #56d8ff, #9a7bff, #ff5d8f);
+            animation: none;
+        }
+        .foil .card-name {
+            background: linear-gradient(100deg, #ff9dbb, #ffd08a, #fbff9e, #9dffc6, #9be8ff, #c4b0ff);
+            background-clip: text;
+            color: transparent;
+        }
+        .foil-star {
+            position: absolute;
+            width: 2em;
+            height: 2em;
+            background: #fff;
+            clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+            animation: twinkle 2.4s ease-in-out infinite;
+        }
+        .foil-star:nth-of-type(2) { left: 82%; top: 38%; }
+        .foil-star:nth-of-type(3) { left: 12%; top: 58%; scale: 0.7; animation-delay: -0.8s; }
+        .foil-star:nth-of-type(4) { left: 46%; top: 12%; scale: 0.8; animation-delay: -1.6s; }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+            50%      { opacity: 1; transform: scale(1) rotate(45deg); }
         }
 
-        /* Icon shading on top of the rarity color */
+        /* Icon shading on top of the item color */
         .shade { fill: #000; fill-opacity: 0.35; }
         .shine { fill: #fff; fill-opacity: 0.45; }
 
@@ -506,6 +572,9 @@
             ],
 
             
+            // Items with a finished picture in images/booster/ (lowercase name, .webp); the rest use their icon
+            paintedItems: [],
+
             stats: ['NOM', 'SHAME', 'GLORY', 'POWER', 'SPEED', 'WISDOM', 'CHAOS', 'ORDER', 'LUCK', 'GRIT'],
             comparisons: ['chocolate', 'velvet', 'marble', 'glass', 'steel', 'silk', 'smoke', 'lightning', 'water', 'fire', 'ice', 'stone', 'wood', 'gold'],
             descriptions: ['looks kind of like'],
@@ -526,7 +595,7 @@
         // ---------- Pack logic (no page access in this section) ----------
 
         const PACK_SIZE = 6;
-        const HOLO_CHANCE = 0.08;
+        const FOIL_CHANCE = 0.04;
 
         // Everything that depends on rarity: drop weight, stat and coin ranges, name style
         const RARITIES = {
@@ -599,7 +668,7 @@
                 stats: [firstStat, secondStat].map(label => ({ label, value: random(...rules.stats) })),
                 description: `It ${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...'),
                 coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
-                isHolographic: Math.random() < HOLO_CHANCE
+                isFoil: Math.random() < FOIL_CHANCE
             };
         }
 
@@ -644,6 +713,16 @@
             return holder.content.firstChild;
         }
 
+        // Draws an item: its painted picture when there is one, otherwise its icon
+        function createItemArt(type) {
+            const name = type.toLowerCase();
+            if (!data.paintedItems.includes(type)) return createIcon(`icon-${name}`, 'card-item');
+            const picture = el('img', 'card-item');
+            picture.src = `images/booster/${name}.webp`;
+            picture.alt = '';
+            return picture;
+        }
+
         // Draws the stat tabs on the left edge
         function createStats(stats) {
             const tabs = el('div', 'card-stats');
@@ -669,13 +748,41 @@
             return row;
         }
 
+        // Draws the parts of a foil that go behind the item: rainbow and twinkling stars
+        function createFoilArt() {
+            return [el('div', 'foil-rainbow'), ...Array.from({ length: 3 }, () => el('div', 'foil-star'))];
+        }
+
+        // Leans a turned-over foil card toward the pointer and moves its shine along
+        function tiltFoil(card, event) {
+            const box = card.getBoundingClientRect();
+            const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+            const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
+            card.classList.add('leaning');
+            card.style.setProperty('--lean-x', `${(0.5 - y) * 20}deg`);
+            card.style.setProperty('--lean-y', `${(x - 0.5) * 24}deg`);
+            const foil = card.querySelector('.foil');
+            foil.classList.add('tilting');
+            foil.style.setProperty('--foil-x', x);
+        }
+
+        // Lets go of a foil card: it straightens and drifts on its own again
+        function releaseFoil(card) {
+            card.classList.remove('leaning');
+            card.style.removeProperty('--lean-x');
+            card.style.removeProperty('--lean-y');
+            card.querySelector('.foil').classList.remove('tilting');
+        }
+
         // Draws the front of a card: item art, then name, description and price
         function createCardFace(item) {
             const art = el('div', 'card-art');
-            art.append(createIcon('swamp-hills', 'card-hills'), createIcon(`icon-${item.type.toLowerCase()}`, 'card-item'));
+            if (item.isFoil) art.append(...createFoilArt());
+            art.append(createIcon('swamp-hills', 'card-hills'), createItemArt(item.type));
 
             const label = el('div', 'card-label');
             label.append(el('span', '', item.rarity), el('span', '', item.type));
+            if (item.isFoil) label.append(el('span', '', 'Foil'));
 
             const text = el('div', 'card-text');
             text.append(
@@ -689,7 +796,10 @@
 
             const border = el('div', 'card-border');
             border.append(content);
-            if (item.isHolographic) border.append(el('div', 'holo'));
+            if (item.isFoil) {
+                border.classList.add('foil');
+                border.append(el('div', 'foil-glare'));
+            }
             return border;
         }
 
@@ -707,6 +817,10 @@
             front.setAttribute('aria-hidden', 'true');
             front.append(createCardFace(item));
 
+            if (item.isFoil && !reducedMotion.matches) {
+                card.addEventListener('pointermove', event => card.classList.contains('flipped') && tiltFoil(card, event));
+                card.addEventListener('pointerleave', () => releaseFoil(card));
+            }
             if (isSpecial(item.rarity)) card.append(el('div', 'burst'));
             inner.append(back, front);
             card.append(inner);
@@ -719,7 +833,7 @@
             card.classList.add('flipped');
             card.querySelector('.flip-back').disabled = true;
             card.querySelector('.flip-front').removeAttribute('aria-hidden');
-            announcer.textContent = `${item.rarity} ${item.type}: ${item.name}`;
+            announcer.textContent = `${item.isFoil ? 'FOIL ' : ''}${item.rarity} ${item.type}: ${item.name}`;
         }
 
         // Slides the cards from a stack to a fan, then to their places in the grid
