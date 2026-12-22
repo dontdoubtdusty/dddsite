@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.4 (2026-12-22)
+- New look for booster cards: full art with a big item over sun rays and swamp hills, stats on side tabs and the name in large type.
+
 ## 0.2.3 (2026-12-22)
 - Face-down booster cards hint at what they are: a slight shimmer on a Rare, a stronger one on an Epic or Legendary.
 
