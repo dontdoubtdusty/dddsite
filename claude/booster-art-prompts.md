@@ -9,7 +9,7 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
 
 ## Style text (same for every item)
-> A single prop from Shrek (2001), the computer-animated fairy-tale comedy film. Early-2000s feature-film 3D CG render: chunky, exaggerated, slightly lopsided storybook shapes with thick rounded edges and a funny, friendly silhouette. Simple smooth surfaces with soft glowing shading and only a few big readable dents, believable handmade materials, a little swamp grime. Not a realistic weapon or antique, not a gritty video game asset, no dense fine detail. Warm golden key light from the upper left, soft green bounce light from below, gentle rim light. Rich, saturated, warm storybook colors, with visible golden light on one side and green light on the other. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
+> A still of one prop model from an early computer-animated feature film made in 1999 to 2001, such as Shrek or Antz. Built from a few smooth NURBS surfaces with big simple forms and soft rounded edges. Each material is a single plain color with only faint, soft, blurry mottling. Basic Phong and Lambert shading, one warm key light from the upper left, dim even fill light, soft wide highlights. Visibly dated, simple, slightly rubbery CGI. Surfaces are nearly bare, with nothing small on them. No scratches, no grain lines, no grime, no cracks, no sharp texture, no modern rendering. Chunky, slightly lopsided fairy-tale shape. Muted earthy storybook colors. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
 
 With the anchor attached, put this sentence before the style text:
 > Use the attached picture only as the style reference: match its rendering, materials, lighting and proportions, but do not include the object it shows.
@@ -18,14 +18,16 @@ With the anchor attached, put this sentence before the style text:
 - Model `gemini-nano-banana-3`, `generateContent`, with `generationConfig.imageConfig`: `aspectRatio` `1:1`, `imageSize` `1K`, `background` `TRANSPARENT`. The anchor goes in as an `inlineData` part (`image/png`) before the text.
 - The result is a PNG with real transparency. Fully clear pixels still hold junk color, so clear them (alpha under 16) before trimming and shrinking.
 - About $0.034 per picture (December 2026), plus a little for thinking tokens.
-- Sword, Onion and Outhouse are made (5 calls: 3 for the Sword, 1 each for the others). They wait for the owner's approval.
+- Sword, Onion and Outhouse are made (10 calls over two rounds). They wait for the owner's approval.
+- The owner found the first round too detailed ("Shrek 1 vibes, they weren't making animation like these back then"). The target is 2001 computer graphics: smooth, simple, a bit rubbery. Naming the movie alone gives a modern render; the style text has to ask for old technology.
+- Detail words in an item line (mossy, ragged, gnarled, ornate, wood grain, planks) bring the modern look back. Before making an item, rewrite its line as a few big smooth parts, the way the Outhouse line does. The other 32 lines still need this.
 
 ## Items
 | Item | File | Prompt line |
 |---|---|---|
-| Sword | `sword.png` | a knight's broadsword with a short, very wide, slightly bent steel blade with a couple of big nicks, an oversized worn brass crossguard, a fat leather-wrapped grip and a big round pommel, tilted diagonally |
-| Onion | `onion.png` | a plump golden-brown onion with papery peeling layers, dangling roots and a smudge of swamp mud |
-| Outhouse | `outhouse.png` | a crooked wooden swamp outhouse with mossy planks, a crescent moon cut in the door and a sagging shingle roof |
+| Sword | `sword.png` | a knight's broadsword with a short wide plain steel blade, a simple thick brass crossguard, a fat brown leather grip and a round brass pommel, tilted diagonally |
+| Onion | `onion.png` | a plump golden-brown onion, one smooth round shape with a short bent stem, two big simple peeling skin flaps and a few short thick roots |
+| Outhouse | `outhouse.png` | a crooked little outhouse like a simple toy model: each wall is one flat smooth brown panel with only three or four wide soft grooves suggesting boards, painted with a plain blurry brown texture without grain lines, one plain door with a crescent moon hole and a round knob, and a thick sagging roof slab with three rows of big rounded shingles, faintly tinted green. No moss, no hinges, no nails, no knots |
 | Darts | `darts.png` | a single fat wooden tavern dart with a hammered iron tip and ragged red feather flights, tilted diagonally |
 | Shield | `shield.png` | a dented knight's shield with faded blue paint, riveted iron rim and a round brass boss |
 | Amulet | `amulet.png` | a chunky gold amulet with a glowing red gem on a thick chain |
