@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3 (2026-12-22)
+- Face-down booster cards hint at what they are: a slight shimmer on a Rare, a stronger one on an Epic or Legendary.
+
 ## 0.2.2 (2026-12-22)
 - 20 new booster pack items, each with its own art, from hammers and tridents to an onion and an outhouse.
 

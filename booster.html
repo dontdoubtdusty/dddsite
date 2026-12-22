@@ -138,12 +138,37 @@
             border-radius: 0.75em;
             backface-visibility: hidden;
         }
-        /* The back gives no hint of rarity: same glow on every card */
+        /* The back never shows a rarity color; the shimmer below only hints at how good the card is */
         .flip-back {
             padding: 0;
             border: 0;
             background: url('./cardbackshr.jpg') center / cover;
             box-shadow: 0 0 14px 2px rgba(255, 236, 170, 0.45);
+            overflow: hidden;
+        }
+        /* Face-down shimmer: a band of light sweeps across the back. Slight on a Rare;
+           brighter, wider and more frequent on Epic and Legendary, which look alike on purpose */
+        .rarity-rare { --shimmer: 0.4; --shimmer-width: 45%; --shimmer-time: 4s; }
+        .rarity-epic, .rarity-legendary { --shimmer: 0.85; --shimmer-width: 80%; --shimmer-time: 2s; }
+        .rarity-epic .flip-back, .rarity-legendary .flip-back {
+            box-shadow: 0 0 24px 6px rgba(255, 236, 170, 0.8);
+        }
+        .rarity-rare.placed .flip-back::after,
+        .rarity-epic.placed .flip-back::after,
+        .rarity-legendary.placed .flip-back::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: 0;
+            width: var(--shimmer-width);
+            height: 140%;
+            opacity: var(--shimmer);
+            background: linear-gradient(90deg, transparent, #fff3c4, transparent);
+            transform: translateX(-150%) rotate(20deg);
+            animation: shimmer var(--shimmer-time) ease-in-out infinite;
+        }
+        @keyframes shimmer {
+            60%, 100% { transform: translateX(300%) rotate(20deg); }
         }
         .flip-back:disabled { cursor: default; }
         .flip-front {
