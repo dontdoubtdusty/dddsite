@@ -12,11 +12,12 @@
             --gap: 16px;
             --page-pad: 20px;
             --columns: 6;
-            --card-h: 21.25em;
-            --card-w: min(220px, calc((100vw - 2 * var(--page-pad) - (var(--columns) - 1) * var(--gap) - 16px) / var(--columns)));
+            --card-h: 19.2em; /* a real card's shape, 63 by 88 */
+            --coins-h: 3em;
+            --card-w: min(250px, calc((100vw - 2 * var(--page-pad) - (var(--columns) - 1) * var(--gap) - 16px) / var(--columns)));
         }
         @media (max-width: 1199px) { :root { --columns: 3; } }
-        @media (max-width: 599px)  { :root { --columns: 2; --card-h: 23em; --gap: 12px; --page-pad: 12px; } }
+        @media (max-width: 599px)  { :root { --columns: 2; --gap: 12px; --page-pad: 12px; } }
 
         /* Page */
         body {
@@ -29,8 +30,10 @@
             min-height: 100vh;
             margin: 0;
             padding: var(--page-pad);
-            overflow-x: hidden;
+            overflow-x: clip;
         }
+        /* With the clip above, bursts and glows past the screen edge never widen the page on phones */
+        html { overflow-x: hidden; }
         .container { width: 100%; }
         [hidden] { display: none !important; }
         .visually-hidden {
@@ -82,8 +85,10 @@
             grid-template-columns: repeat(var(--columns), var(--card-w));
             gap: var(--gap);
             justify-content: center;
-            padding: 20px 0;
+            padding: 20px 0 0;
         }
+        /* One place on the table: a card with its coins lying under it */
+        .card-slot { font-size: calc(var(--card-w) / 13.75); }
 
         /* "Do it ogre again" button; keeps its space while hidden so the cards do not jump */
         .again-button {
@@ -104,34 +109,34 @@
         .again-button.waiting { visibility: hidden; }
 
         /* Rarity colors, used by borders, labels, icons, glow and burst */
-        .rarity-common    { --rarity: #9d9d9d; --rarity-text: #b5b5b5; --glow: 12px; }
-        .rarity-uncommon  { --rarity: #1eff00; --rarity-text: #1eff00; --glow: 14px; }
-        .rarity-rare      { --rarity: #0070dd; --rarity-text: #4da3ff; --glow: 18px; --burst: 1.5; }
-        .rarity-epic      { --rarity: #a335ee; --rarity-text: #c677ff; --glow: 22px; --burst: 1.8; }
-        .rarity-legendary { --rarity: #ff8000; --rarity-text: #ff9a33; --glow: 28px; --burst: 2.3; }
+        .rarity-common    { --rarity: #9d9d9d; --rarity-text: #b5b5b5; }
+        .rarity-uncommon  { --rarity: #1eff00; --rarity-text: #1eff00; }
+        .rarity-rare      { --rarity: #0070dd; --rarity-text: #4da3ff; --burst: 1.5; }
+        .rarity-epic      { --rarity: #a335ee; --rarity-text: #c677ff; --burst: 1.8; }
+        .rarity-legendary { --rarity: #ff8000; --rarity-text: #ff9a33; --burst: 2.3; }
 
         /* Flipping card: outer element is dealt and floats, inner element lifts and turns over */
         .flip-card {
             position: relative;
             width: 13.75em;
             height: var(--card-h);
-            font-size: calc(var(--card-w) / 13.75);
             perspective: 75em;
         }
-        .flip-card.placed { animation: cardFloat 3s ease-in-out infinite; }
+        .flip-card.placed { transform: rotate(var(--tilt)); }
         .flip-card:hover, .flip-card:focus-within { z-index: 10; }
         .flip-inner {
             position: absolute;
             inset: 0;
             transform-style: preserve-3d;
-            transition: transform 0.7s ease, translate 0.25s ease, scale 0.25s ease;
+            /* the curve overshoots a little, so turns and lifts settle like a real card */
+            --settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: transform 0.6s var(--settle), translate 0.15s ease-out, scale 0.15s var(--settle);
         }
         .flip-card.flipped .flip-inner {
-            transform: rotateX(var(--lean-x, 0deg)) rotateY(calc(180deg + var(--lean-y, 0deg)));
+            transform: rotateY(180deg);
         }
-        .flip-card.leaning .flip-inner { transition-duration: 0.12s; }
         @media (hover: hover) {
-            .flip-card.placed:hover .flip-inner { translate: 0 -12px; scale: 1.05; }
+            .flip-card.placed:hover .flip-inner { translate: 0 -14px; scale: 1.1; }
         }
         .flip-back, .flip-front {
             position: absolute;
@@ -146,16 +151,12 @@
             padding: 0;
             border: 0;
             background: url('./cardbackshr.jpg') center / cover;
-            box-shadow: 0 0 14px 2px rgba(255, 236, 170, 0.45);
             overflow: hidden;
         }
         /* Face-down shimmer: a band of light sweeps across the back. Slight on a Rare;
            brighter, wider and more frequent on Epic and Legendary, which look alike on purpose */
         .rarity-rare { --shimmer: 0.4; --shimmer-width: 45%; --shimmer-time: 4s; }
         .rarity-epic, .rarity-legendary { --shimmer: 0.85; --shimmer-width: 80%; --shimmer-time: 2s; }
-        .rarity-epic .flip-back, .rarity-legendary .flip-back {
-            box-shadow: 0 0 24px 6px rgba(255, 236, 170, 0.8);
-        }
         .rarity-rare.placed .flip-back::after,
         .rarity-epic.placed .flip-back::after,
         .rarity-legendary.placed .flip-back::after {
@@ -176,13 +177,26 @@
         .flip-back:disabled { cursor: default; }
         .flip-front {
             transform: rotateY(180deg);
-            box-shadow: 0 0 var(--glow) calc(var(--glow) / 4) var(--rarity);
         }
-        @keyframes cardFloat {
-            0%, 100% { transform: rotate(var(--tilt)); }
-            50%      { transform: translateY(-8px) rotate(var(--tilt)); }
+        /* Glow and shadow are pictures made by claude/booster-bake.py. Blurring them live is
+           far too slow for browsers that do not use the graphics card */
+        .flip-front::before, .back-glow {
+            content: '';
+            position: absolute;
+            inset: -3em;
+            z-index: -1;
+            background: center / 100% 100% no-repeat;
+            pointer-events: none;
         }
-
+        .flip-front::before { opacity: 0.85; }
+        .rarity-common .flip-front::before    { background-image: url('images/booster/glow/common.webp'); }
+        .rarity-uncommon .flip-front::before  { background-image: url('images/booster/glow/uncommon.webp'); }
+        .rarity-rare .flip-front::before      { background-image: url('images/booster/glow/rare.webp'); }
+        .rarity-epic .flip-front::before      { background-image: url('images/booster/glow/epic.webp'); }
+        .rarity-legendary .flip-front::before { background-image: url('images/booster/glow/legendary.webp'); }
+        .back-glow { background-image: url('images/booster/glow/back.webp'); }
+        .rarity-epic .back-glow, .rarity-legendary .back-glow { background-image: url('images/booster/glow/back-special.webp'); }
+        .flipped .back-glow { visibility: hidden; }
         /* Color burst behind a Rare or better as it turns over */
         .burst {
             position: absolute;
@@ -198,124 +212,161 @@
             100% { opacity: 0; transform: scale(var(--burst)); }
         }
 
-        /* Card face */
+        /* Card face: a storybook page. The scene runs up to the card's edge and the words sit on parchment below */
+        .rarity-common    { --ink: #4a4338; --halo: 25%; }
+        .rarity-uncommon  { --ink: #1c5a10; --halo: 35%; }
+        .rarity-rare      { --ink: #0b3f82; --halo: 50%; }
+        .rarity-epic      { --ink: #5c1391; --halo: 70%; }
+        .rarity-legendary { --ink: #9a3f00; --halo: 90%; }
         .card-border {
             position: relative;
             height: 100%;
-            padding: 3px;
+            padding: 0.5em;
             border-radius: inherit;
             overflow: hidden;
             isolation: isolate;
-            background: var(--rarity);
+            background: radial-gradient(circle, #f8ebc6, #e3cb93 75%, #c39f5c);
         }
-        /* Animated borders: an oversized gradient slides with transform, which is
-           cheaper than animating background-position */
-        .rarity-rare .card-border::before,
-        .rarity-epic .card-border::before,
-        .rarity-legendary .card-border::before {
-            content: '';
-            position: absolute;
-            top: -150%;
-            left: 0;
-            z-index: -1;
-            width: 400%;
-            height: 400%;
-            background: linear-gradient(135deg, var(--sweep));
-            animation: borderGlow var(--sweep-time) ease infinite;
-        }
-        .rarity-rare      { --sweep: #0070dd, #005bb5, #0070dd, #005bb5; --sweep-time: 3s; }
-        .rarity-epic      { --sweep: #a335ee, #8a2ac7, #a335ee, #8a2ac7; --sweep-time: 2s; }
-        .rarity-legendary { --sweep: #ff8000, #ffd700, #ff8000, #c8a165, #ff8000; --sweep-time: 1s; }
-        @keyframes borderGlow {
-            50% { transform: translateX(-75%); }
-        }
-        /* Full-art face: sun rays over a rarity-colored glow fill the whole card */
-        .rarity-common    { --art-light: #d6d6cf; --art: #8b8d86; --art-dark: #3f423b; }
-        .rarity-uncommon  { --art-light: #b4f08a; --art: #3f9a2a; --art-dark: #14430f; }
-        .rarity-rare      { --art-light: #7cc0ff; --art: #0070dd; --art-dark: #0b3a6e; }
-        .rarity-epic      { --art-light: #dca6ff; --art: #a335ee; --art-dark: #4a1475; }
-        .rarity-legendary { --art-light: #ffd36b; --art: #ff8000; --art-dark: #8a3d00; }
+        .rarity-legendary .card-border { background: linear-gradient(135deg, #fff0a8, #d9971a 30%, #ffe88a 50%, #c47d0c 75%, #ffe48a); }
         .card-content {
             position: relative;
             display: flex;
             flex-direction: column;
             height: 100%;
-            border-radius: calc(0.75em - 3px);
-            overflow: hidden;
-            background:
-                repeating-conic-gradient(at 55% 36%, rgba(255, 255, 255, 0.17) 0 9deg, transparent 9deg 18deg),
-                radial-gradient(circle at 55% 36%, var(--art-light), var(--art) 45%, var(--art-dark) 85%);
+            border: 0.1em solid #d9a72e;
+            border-radius: 0.4em;
+            outline: 1px solid #5d3c06;
             text-align: center;
+            color: #3a2208;
         }
-        /* The item takes whatever height the text leaves over, clear of the stat tabs */
+        .rarity-common .card-content { border-color: #8d7a5b; }
+        /* Rarity gems on the four corners */
+        .card-gem {
+            position: absolute;
+            z-index: 2;
+            width: 0.85em;
+            height: 0.85em;
+            border: 0.13em solid #8a5d0d;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff, var(--rarity) 45%);
+        }
+        .card-gem:nth-of-type(odd)  { left: -0.4em; }
+        .card-gem:nth-of-type(even) { right: -0.4em; }
+        .card-gem:nth-of-type(-n+2) { top: -0.4em; }
+        .card-gem:nth-of-type(n+3)  { bottom: -0.4em; }
+        /* The scene and item take whatever height the words leave over */
         .card-art {
             position: relative;
             flex: 1 1 0;
             min-height: 0;
-            padding: 2.3em 0.7em 0.5em 3em;
+            margin-bottom: -1.1em;
+            padding: 0.4em 0.7em 1.2em;
+            border-radius: 0.3em 0.3em 0 0;
+            overflow: hidden;
+            background: center / cover;
             color: #fff5dc;
         }
-        .card-item, .card-hills { display: block; fill: currentColor; }
+        /* Soft glow that lifts the item off the scene; stronger on better cards */
+        .card-art::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: var(--halo);
+            background: radial-gradient(circle at 50% 46%, var(--rarity-text), transparent 65%);
+        }
         .card-item {
             position: relative;
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: contain;
-            filter: drop-shadow(0 0 1px #000) drop-shadow(0 0.4em 0.3em rgba(0, 0, 0, 0.6));
+            fill: currentColor;
         }
-        .card-hills {
-            position: absolute;
-            left: 0;
-            bottom: -1px;
-            width: 100%;
-            height: 5em;
+        /* Items without a picture yet: room and a plain shadow, no blur */
+        svg.card-item { padding: 0.6em; }
+        .icon-shadow { color: #000; opacity: 0.45; transform: translate(1px, 2.5px); }
+        .card-text {
+            position: relative;
+            padding: 0.95em 0.6em 0.6em;
+            border-top: 0.17em solid #a87819;
+            border-radius: 50% 50% 0.3em 0.3em / 1.2em 1.2em 0.3em 0.3em;
+            background: radial-gradient(circle at 50% 30%, #f8ebc6, #e3cb93);
+            box-shadow: 0 -0.13em 0 var(--rarity), 0 -0.3em 0 rgba(0, 0, 0, 0.3);
         }
-        .card-label {
-            position: absolute;
-            top: 0.8em;
-            right: 0.9em;
-            font: bold 0.68em/1.3 system-ui, sans-serif;
-            text-align: right;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #fff;
-            text-shadow: 0 1px 3px #000, 0 0 3px #000;
-        }
-        .card-label span { display: block; }
-        .card-stats { position: absolute; top: 0.7em; left: 0; }
-        .stat {
-            margin-bottom: 0.4em;
-            padding: 0.25em 0.9em 0.3em 0.5em;
-            background: rgba(13, 10, 6, 0.85);
-            clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
-            text-align: left;
-        }
-        .stat-value { display: block; font-size: 1.15em; font-weight: bold; line-height: 1; }
-        .stat-value.plus  { color: #7dff5a; }
-        .stat-value.minus { color: #ff7b7b; }
-        .stat-label { display: block; font: bold 0.6em/1.3 system-ui, sans-serif; letter-spacing: 1px; color: #eee; }
-        .card-text { padding: 0.2em 0.7em 0.6em; background: #0d0a06; }
         .card-name {
-            font-size: 1.15em;
+            font-size: 1em;
             font-weight: bold;
             line-height: 1.1;
             text-wrap: balance;
-            color: var(--rarity-text);
+            color: var(--ink);
         }
-        .card-description { margin: 0.4em 0 0.5em; font-size: 0.8em; font-style: italic; color: #ddd; }
+        .card-label {
+            /* Solid rarity badge on the edge of the parchment */
+            position: absolute;
+            top: -0.95em;
+            left: 50%;
+            translate: -50% 0;
+            padding: 0.32em 0.9em 0.36em;
+            border-radius: 0.5em;
+            background: var(--ink);
+            box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.45);
+            font: bold 0.66em/1.1 system-ui, sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            color: #fff;
+        }
+        .card-stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.3em 0.45em;
+            margin-top: 0.4em;
+            font: bold 0.7em/1.2 system-ui, sans-serif;
+        }
+        .stat-value { font-size: 1.3em; }
+        /* Stat chips: green helps, red hurts */
+        .stat { padding: 0.12em 0.5em 0.16em; border-radius: 0.4em; box-shadow: 0 0.14em 0 rgba(0, 0, 0, 0.4); color: #fff; }
+        .stat.plus  { background: #2f7d1d; }
+        .stat.minus { background: #b02a20; }
+        .card-description { margin-top: 0.5em; font-size: 0.75em; line-height: 1.15; font-style: italic; }
+
+        /* Coins on the table: they stay hidden until the card is turned over, then drop in */
         .card-value { display: flex; align-items: center; justify-content: center; gap: 0.5em; }
+        .card-slot .card-value { height: var(--coins-h); padding-top: 0.5em; visibility: hidden; }
+        .card-slot .flipped + .card-value { visibility: visible; }
+        .card-slot .flipped + .card-value .coin { animation: coinDrop 0.45s ease-in 0.45s backwards; }
+        .card-slot .flipped + .card-value .coin.silver { animation-delay: 0.55s; }
+        .card-slot .flipped + .card-value .coin.copper { animation-delay: 0.65s; }
+        @keyframes coinDrop {
+            0%   { opacity: 0; transform: translateY(-1.6em); }
+            60%  { opacity: 1; transform: translateY(0); }
+            80%  { transform: translateY(-0.25em); }
+        }
+        .pack-worth {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8em;
+            min-height: 3em;
+            margin-top: 8px;
+            font: bold 16px system-ui, sans-serif;
+            color: #fff;
+            text-shadow: 0 1px 3px #000, 0 0 3px #000;
+        }
         /* Minted coins: raised rim, dashed inner ring and a highlight; gold is the biggest */
         .coin {
             position: relative;
             display: flex;
             align-items: center;
             justify-content: center;
-            width: 2.1em;
+            min-width: 2.1em;
             height: 2.1em;
+            padding: 0 0.3em;
             border: 0.12em solid var(--rim);
-            border-radius: 50%;
+            border-radius: 1.05em;
             background: radial-gradient(circle at 35% 28%, #fff 0, var(--metal) 38%, var(--metal-dark));
-            box-shadow: 0 0 0.6em -0.05em var(--metal), inset 0 -0.12em 0.2em rgba(0, 0, 0, 0.35);
+            box-shadow: 0 0.12em 0 rgba(0, 0, 0, 0.45);
             font: 800 1.05em/1 system-ui, sans-serif;
             color: var(--ink);
             text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
@@ -325,7 +376,7 @@
             position: absolute;
             inset: 0.1em;
             border: 1px dashed var(--rim);
-            border-radius: 50%;
+            border-radius: inherit;
             opacity: 0.55;
         }
         .coin.gold   { --metal: #ffd52e; --metal-dark: #e39a00; --rim: #8f5a00; --ink: #3d2400; font-size: 1.25em; }
@@ -333,20 +384,14 @@
         .coin.copper { --metal: #f0935a; --metal-dark: #a74e1c; --rim: #6b2d0c; --ink: #330f00; }
 
         /* Foil cards. The rainbow sits behind the item so art and text stay crisp;
-           --foil-x runs from 0 to 1 and follows the pointer (see tiltFoil) */
-        @property --foil-x { syntax: '<number>'; inherits: true; initial-value: 0.5; }
-        .foil { animation: foilDrift 7s ease-in-out infinite alternate; }
-        .foil.tilting { animation: none; }
-        @keyframes foilDrift {
-            from { --foil-x: 0; }
-            to   { --foil-x: 1; }
-        }
+           --foil-x runs from 0 to 1 and follows the pointer (see followPointer) */
+        .foil { --foil-x: 0.5; }
         .foil-rainbow {
             position: absolute;
             inset: 0;
             overflow: hidden;
-            opacity: 0.6;
-            mix-blend-mode: hard-light;
+            /* Plain see-through layers: blend modes made Firefox freeze when a foil turned over */
+            opacity: 0.4;
         }
         .foil-rainbow::before {
             content: '';
@@ -363,7 +408,7 @@
             inset: 0;
             overflow: hidden;
             pointer-events: none;
-            mix-blend-mode: soft-light;
+            opacity: 0.28;
         }
         .foil-glare::before {
             content: '';
@@ -384,7 +429,7 @@
             animation: none;
         }
         .foil .card-name {
-            background: linear-gradient(100deg, #ff9dbb, #ffd08a, #fbff9e, #9dffc6, #9be8ff, #c4b0ff);
+            background: linear-gradient(100deg, #c2185b, #b85c00, #4d7a00, #00796b, #1565c0, #6a1fb0);
             background-clip: text;
             color: transparent;
         }
@@ -394,8 +439,9 @@
             height: 2em;
             background: #fff;
             clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
-            animation: twinkle 2.4s ease-in-out infinite;
+            opacity: 0.8;
         }
+        .foil.tilting .foil-star { animation: twinkle 2.4s ease-in-out infinite; }
         .foil-star:nth-of-type(2) { left: 82%; top: 38%; }
         .foil-star:nth-of-type(3) { left: 12%; top: 58%; scale: 0.7; animation-delay: -0.8s; }
         .foil-star:nth-of-type(4) { left: 46%; top: 12%; scale: 0.8; animation-delay: -1.6s; }
@@ -522,10 +568,6 @@
         <symbol id="icon-outhouse" viewBox="0 0 64 64">
             <path d="M12 18l20-10 20 10v44H12z"/><path class="shade" d="M44 18h8v44h-8z"/><path d="M32 1l28 15-3 6-25-13L7 22l-3-6z"/><path class="shine" d="M32 1v8L7 22l-3-6z"/><path class="shade" d="M18 24h22v38H18z"/><path d="M20 26h18v36H20z"/><path class="shade" fill-rule="evenodd" d="M31 29a6 6 0 1 0 3 10 5 5 0 0 1-3-10zM33 46h3v5h-3zM26 44h1v18h-1z"/>
         </symbol>
-        <!-- Swamp hills behind every item -->
-        <symbol id="swamp-hills" viewBox="0 0 200 80" preserveAspectRatio="none">
-            <path fill="#0d0a06" fill-opacity="0.35" d="M0 40C30 15 60 20 90 38s70 10 110-18v60H0z"/><path fill="#0d0a06" d="M0 62c40-18 70-16 100-10s70 2 100-8v36H0z"/><path fill="none" stroke="#0d0a06" stroke-width="2" d="M14 60V34M20 60V28M27 58V38M180 50V22M187 50V30"/>
-        </symbol>
     </svg>
 
     <main class="container">
@@ -535,6 +577,7 @@
             <span class="click-text">Click to open</span>
         </button>
         <div id="table" class="table" hidden></div>
+        <div id="packWorth" class="pack-worth" hidden></div>
         <button id="againButton" class="again-button" type="button" hidden>Do it ogre again</button>
         <div id="announcer" class="visually-hidden" aria-live="polite"></div>
     </main>
@@ -574,6 +617,9 @@
             
             // Items with a finished picture in images/booster/ (lowercase name, .webp); the rest use their icon
             paintedItems: ['Sword', 'Onion', 'Outhouse'],
+
+            // Places behind the items: files in images/booster/scenes/ (.webp). One is picked at random per card
+            scenes: ['swamp-stumps', 'swamp-roots', 'swamp-path'],
 
             stats: ['NOM', 'SHAME', 'GLORY', 'POWER', 'SPEED', 'WISDOM', 'CHAOS', 'ORDER', 'LUCK', 'GRIT'],
             comparisons: ['chocolate', 'velvet', 'marble', 'glass', 'steel', 'silk', 'smoke', 'lightning', 'water', 'fire', 'ice', 'stone', 'wood', 'gold'],
@@ -664,9 +710,10 @@
             return {
                 rarity,
                 type,
+                scene: pick(data.scenes),
                 name: rules.name(type),
                 stats: [firstStat, secondStat].map(label => ({ label, value: random(...rules.stats) })),
-                description: `It ${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...'),
+                description: `${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...').replace(/^./, first => first.toUpperCase()),
                 coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
                 isFoil: Math.random() < FOIL_CHANCE
             };
@@ -675,6 +722,12 @@
         // Builds a full pack
         function generatePack() {
             return rollPackRarities().map(generateItem);
+        }
+
+        // Adds up the coins of several items; 100 of a coin make one of the next
+        function addCoins(items) {
+            const total = items.reduce((sum, { coins }) => sum + coins.gold * 10000 + coins.silver * 100 + coins.copper, 0);
+            return { gold: Math.floor(total / 10000), silver: Math.floor(total / 100) % 100, copper: total % 100 };
         }
 
         // Replaces the built-in lists with the longer ones in names/, when they can be loaded
@@ -695,6 +748,7 @@
 
         const sealedPack = document.getElementById('sealedPack');
         const table = document.getElementById('table');
+        const packWorth = document.getElementById('packWorth');
         const againButton = document.getElementById('againButton');
         const announcer = document.getElementById('announcer');
 
@@ -709,7 +763,7 @@
         // Draws one of the symbols from the top of the page
         function createIcon(symbolId, className) {
             const holder = document.createElement('template');
-            holder.innerHTML = `<svg class="${className}" aria-hidden="true"><use href="#${symbolId}"></use></svg>`;
+            holder.innerHTML = `<svg class="${className}" aria-hidden="true"><use class="icon-shadow" href="#${symbolId}"></use><use href="#${symbolId}"></use></svg>`;
             return holder.content.firstChild;
         }
 
@@ -723,18 +777,15 @@
             return picture;
         }
 
-        // Draws the stat tabs on the left edge
+        // Draws the stats in one line
         function createStats(stats) {
-            const tabs = el('div', 'card-stats');
+            const row = el('div', 'card-stats');
             for (const { label, value } of stats) {
-                const tab = el('div', 'stat');
-                tab.append(
-                    el('span', `stat-value ${value >= 0 ? 'plus' : 'minus'}`, value >= 0 ? `+${value}` : value),
-                    el('span', 'stat-label', label)
-                );
-                tabs.append(tab);
+                const stat = el('span', `stat ${value >= 0 ? 'plus' : 'minus'}`);
+                stat.append(el('span', 'stat-value', value >= 0 ? `+${value}` : value), ` ${label}`);
+                row.append(stat);
             }
-            return tabs;
+            return row;
         }
 
         // Draws the price as gold, silver and copper coins
@@ -753,46 +804,74 @@
             return [el('div', 'foil-rainbow'), ...Array.from({ length: 3 }, () => el('div', 'foil-star'))];
         }
 
-        // Leans a turned-over foil card toward the pointer and moves its shine along
-        function tiltFoil(card, event) {
-            const box = card.getBoundingClientRect();
-            const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
-            const y = Math.min(1, Math.max(0, (event.clientY - box.top) / box.height));
-            card.classList.add('leaning');
-            card.style.setProperty('--lean-x', `${(0.5 - y) * 20}deg`);
-            card.style.setProperty('--lean-y', `${(x - 0.5) * 24}deg`);
+        // Makes a turned-over card lean toward the pointer; a foil's shine moves along.
+        // Every frame the card covers most of what is left to the target, so it answers at once
+        // and never trails behind. The lean sits on the front face, apart from the flip on .flip-inner
+        function followPointer(card) {
+            const front = card.querySelector('.flip-front');
             const foil = card.querySelector('.foil');
-            foil.classList.add('tilting');
-            foil.style.setProperty('--foil-x', x);
+            const lean = { x: 0, y: 0 };
+            let target = { x: 0, y: 0 };
+            let lastTime = 0;
+
+            function step(time) {
+                const share = 1 - Math.exp(-(time - lastTime) / 25);
+                lastTime = time;
+                lean.x += (target.x - lean.x) * share;
+                lean.y += (target.y - lean.y) * share;
+                const arrived = Math.abs(target.x - lean.x) + Math.abs(target.y - lean.y) < 0.05;
+                if (arrived) Object.assign(lean, target);
+                front.style.transform = `rotateY(180deg) rotateX(${lean.x}deg) rotateY(${lean.y}deg)`;
+                if (arrived) lastTime = 0;
+                else requestAnimationFrame(step);
+            }
+
+            function leanTo(x, y) {
+                target = { x, y };
+                if (lastTime) return;
+                lastTime = performance.now();
+                requestAnimationFrame(step);
+            }
+
+            card.addEventListener('pointermove', event => {
+                if (!card.classList.contains('flipped')) return;
+                // Measured on the slot, which stays still while the card floats, lifts and leans
+                const box = card.parentElement.getBoundingClientRect();
+                const x = Math.min(1, Math.max(0, (event.clientX - box.left) / box.width));
+                const y = Math.min(1, Math.max(0, (event.clientY - box.top) / card.offsetHeight));
+                leanTo((0.5 - y) * 20, (x - 0.5) * 24);
+                foil?.classList.add('tilting');
+                foil?.style.setProperty('--foil-x', x);
+            });
+            card.addEventListener('pointerleave', () => {
+                leanTo(0, 0);
+                foil?.classList.remove('tilting');
+            });
         }
 
-        // Lets go of a foil card: it straightens and drifts on its own again
-        function releaseFoil(card) {
-            card.classList.remove('leaning');
-            card.style.removeProperty('--lean-x');
-            card.style.removeProperty('--lean-y');
-            card.querySelector('.foil').classList.remove('tilting');
+        // Quick side-to-side shake, used when a card lands
+        function wobble(card, delay = 0) {
+            if (reducedMotion.matches) return;
+            card.querySelector('.flip-inner').animate({ rotate: ['0deg', '4deg', '-2.5deg', '0deg'] }, { duration: 300, delay });
         }
 
-        // Draws the front of a card: item art, then name, description and price
+        // Draws the front of a card: the item in its scene, then name, stats and description
         function createCardFace(item) {
             const art = el('div', 'card-art');
+            art.style.backgroundImage = `url('images/booster/scenes/${item.scene}.webp')`;
             if (item.isFoil) art.append(...createFoilArt());
-            art.append(createIcon('swamp-hills', 'card-hills'), createItemArt(item.type));
-
-            const label = el('div', 'card-label');
-            label.append(el('span', '', item.rarity), el('span', '', item.type));
-            if (item.isFoil) label.append(el('span', '', 'Foil'));
+            art.append(createItemArt(item.type));
 
             const text = el('div', 'card-text');
             text.append(
                 el('div', 'card-name', item.name),
-                el('div', 'card-description', item.description),
-                createCoins(item.coins)
+                el('div', 'card-label', `${item.isFoil ? 'Foil ' : ''}${item.rarity} ${item.type}`),
+                createStats(item.stats),
+                el('div', 'card-description', item.description)
             );
 
             const content = el('div', 'card-content');
-            content.append(art, label, createStats(item.stats), text);
+            content.append(...Array.from({ length: 4 }, () => el('i', 'card-gem')), art, text);
 
             const border = el('div', 'card-border');
             border.append(content);
@@ -817,15 +896,16 @@
             front.setAttribute('aria-hidden', 'true');
             front.append(createCardFace(item));
 
-            if (item.isFoil && !reducedMotion.matches) {
-                card.addEventListener('pointermove', event => card.classList.contains('flipped') && tiltFoil(card, event));
-                card.addEventListener('pointerleave', () => releaseFoil(card));
-            }
+            card.append(el('div', 'back-glow'));
             if (isSpecial(item.rarity)) card.append(el('div', 'burst'));
             inner.append(back, front);
             card.append(inner);
+            if (!reducedMotion.matches) followPointer(card);
             return card;
         }
+
+        // Cards of this pack that are face up; "Pack worth" counts only these, so it gives nothing away
+        let turnedOver = [];
 
         // Turns a card over and reads it out to screen readers
         function flipCard(card, item) {
@@ -833,6 +913,10 @@
             card.classList.add('flipped');
             card.querySelector('.flip-back').disabled = true;
             card.querySelector('.flip-front').removeAttribute('aria-hidden');
+            turnedOver.push(item);
+            wobble(card, 400);
+            packWorth.replaceChildren('Pack worth', createCoins(addCoins(turnedOver)));
+            if (!reducedMotion.matches) packWorth.animate({ transform: ['none', 'scale(1.18) rotate(-1.5deg)', 'none'] }, 250);
             announcer.textContent = `${item.isFoil ? 'FOIL ' : ''}${item.rarity} ${item.type}: ${item.name}`;
         }
 
@@ -880,7 +964,14 @@
 
             const pack = generatePack();
             const cards = pack.map(createFlipCard);
-            table.replaceChildren(...cards);
+            table.replaceChildren(...cards.map((card, i) => {
+                const slot = el('div', 'card-slot');
+                slot.append(card, createCoins(pack[i].coins));
+                return slot;
+            }));
+            turnedOver = [];
+            packWorth.replaceChildren();
+            packWorth.hidden = false;
             sealedPack.hidden = true;
             table.hidden = false;
             againButton.hidden = false;
@@ -910,6 +1001,7 @@
         function resetPack() {
             table.replaceChildren();
             table.hidden = true;
+            packWorth.hidden = true;
             againButton.hidden = true;
             announcer.textContent = '';
             sealedPack.classList.remove('opening');

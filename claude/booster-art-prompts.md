@@ -6,7 +6,7 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 1. Make the Sword until it has the look. That picture is the anchor: save it as `claude/booster-art-anchor.png` and do not change it afterwards.
 2. Make every other item with the style text, one item line from the table, and the reference pictures listed below. Always the anchor, never the latest result: copying from copy to copy makes the style drift. Same tool and settings for all 35.
 3. Make the Onion and Outhouse next and look at all three on real cards. The owner approves them before the other 32 are made.
-4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
+4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `claude/booster-art/`, runs `py claude/booster-bake.py` (adds the shadow and writes `images/booster/`) and adds the names to `paintedItems` in `booster.html`.
 
 ## Style text (same for every item)
 > The first two attached pictures are frames from the first Shrek movie (2001). The third is a finished prop from the same set: match how simple, smooth and plain it is. Use them only as references for how the movie was rendered: its lighting, materials, colors and softness. Do not copy any character, clothing, frame or background from them. Make one new isolated prop that would look at home in the same shot, rendered by the same 2001 software.
@@ -27,9 +27,9 @@ The two frames are movie stills, so they are not in the repo. Ask the owner to s
 - Model `gemini-nano-banana-3`, `generateContent`, with `generationConfig.imageConfig`: `aspectRatio` `1:1`, `imageSize` `1K`, `background` `TRANSPARENT`. The anchor goes in as an `inlineData` part (`image/png`) before the text.
 - The result is a PNG with real transparency. Fully clear pixels still hold junk color, so clear them (alpha under 16) before trimming and shrinking.
 - About $0.034 per picture (December 2026), plus a little for thinking tokens.
-- Sword, Onion and Outhouse are made (18 calls over four rounds). They wait for the owner's approval.
+- Sword, Onion and Outhouse are made (18 calls over four rounds). The owner approved them on 2026-12-22 as the look for the rest.
 - What the earlier rounds got wrong: soft even light, too much shine, carved wear, cute bent shapes. The movie has one hard light with near-black shadows, dry matte surfaces, one even texture per material and plain sturdy shapes.
-- Item lines need the same treatment: a few big plain parts, and a short list of what to leave out (cracks, knots, hinges, frayed edges). Words like ragged, gnarled, ornate or battered bring the modern look back. The other 32 lines still need this rewrite.
+- Item lines need the same treatment: a few big plain parts, and a short list of what to leave out (cracks, knots, hinges, frayed edges). Words like ragged, gnarled, ornate or battered bring the modern look back. All 32 other lines were rewritten this way on 2026-12-22; none of them has been tried yet.
 
 ## Items
 | Item | File | Prompt line |
@@ -37,35 +37,66 @@ The two frames are movie stills, so they are not in the repo. Ask the owner to s
 | Sword | `sword.png` | a medieval knight's sword with a short, wide, plain gray steel blade, a straight thick dull brass crossguard, a brown leather grip and a round pommel, tilted diagonally with the tip toward the upper left |
 | Onion | `onion.png` | an onion modeled as one simple smooth round ball that tapers into a short plain stem, dusty golden-brown, with only a few wide, faint, blurry vertical stripes painted on it, one plain thick skin flap folded down at the side casting a dark shadow, and five or six short thick simple roots. No cracks, no torn edges, no papery fibers, no gloss |
 | Outhouse | `outhouse.png` | a plain wooden outhouse built from a few wide straight flat boards and thick square beams like the wooden gallows in the arena picture, reddish-brown wood with one faint blurry texture, straight clean edges, a crescent moon hole cut in the door, a simple slanted plank roof casting a hard dark shadow over the top of the door. No hinges, no cracks, no wood knots, no wavy edges |
-| Darts | `darts.png` | a single fat wooden tavern dart with a hammered iron tip and ragged red feather flights, tilted diagonally |
-| Shield | `shield.png` | a dented knight's shield with faded blue paint, riveted iron rim and a round brass boss |
-| Amulet | `amulet.png` | a chunky gold amulet with a glowing red gem on a thick chain |
-| Ring | `ring.png` | an oversized gold ring with a large pale blue gem, slightly scratched |
-| Helmet | `helmet.png` | a battered knight's helmet with a narrow visor slit, dents and a stubby red plume |
-| Boots | `boots.png` | one huge scuffed brown leather ogre boot with thick stitching and a muddy sole |
-| Gauntlets | `gauntlets.png` | one oversized armored gauntlet, steel plates over worn leather, fingers slightly curled |
-| Cloak | `cloak.png` | a heavy hooded red wool cloak with frayed hem and a gold clasp, standing as if worn by nobody |
-| Staff | `staff.png` | a gnarled wooden wizard staff whose twisted top grips a glowing pale blue crystal |
-| Blade | `blade.png` | a curved cutlass with a wide polished blade and brass hand guard, tilted diagonally |
-| Axe | `axe.png` | a heavy double-bladed battle axe with chipped edges and a rough wooden handle |
-| Bow | `bow.png` | a sturdy carved wooden longbow with a nocked red-feathered arrow |
-| Wand | `wand.png` | a fairy godmother's wand with a glowing golden star on a slim carved stick, a few sparkles around it |
-| Orb | `orb.png` | a swirling violet crystal ball on an ornate brass stand |
-| Hammer | `hammer.png` | a massive wooden mallet with iron bands and a thick handle |
-| Dagger | `dagger.png` | a short ornate dagger with a wide blade, gold guard and red gem pommel |
-| Spear | `spear.png` | a guard's spear with a broad steel tip and red cloth tied below it, tilted diagonally |
-| Mace | `mace.png` | a spiked iron mace with a stout wooden handle, tilted diagonally |
-| Flail | `flail.png` | a spiked iron ball on a short chain attached to a wooden handle |
-| Trident | `trident.png` | an ornate golden trident with barbed prongs |
-| Crossbow | `crossbow.png` | a bulky wooden crossbow with iron fittings, loaded with one bolt |
-| Scythe | `scythe.png` | a farmer's scythe with a long curved blade and a bent wooden handle |
-| Pitchfork | `pitchfork.png` | an angry villager's pitchfork with three iron prongs and a rough wooden handle |
-| Torch | `torch.png` | an angry villager's burning torch, rag-wrapped top with a bright orange flame |
-| Crown | `crown.png` | a slightly too tall gold royal crown with red velvet lining and chunky gems |
-| Potion | `potion.png` | a round glass potion bottle with a cork, glowing pink liquid and bubbles |
-| Tome | `tome.png` | a thick old storybook with a worn purple leather cover, gold corners and a gem on the front |
-| Lantern | `lantern.png` | a rusty iron lantern with a warm candle flame behind thick glass |
-| Cauldron | `cauldron.png` | a fat black iron cauldron bubbling over with glowing green swamp stew |
-| Key | `key.png` | a big ornate old gold dungeon key, slightly tarnished |
-| Mirror | `mirror.png` | an ornate gold hand mirror with a smoky, faintly glowing glass |
-| Slipper | `slipper.png` | a sparkling glass slipper with soft blue reflections |
+| Darts | `darts.png` | one fat plain wooden tavern dart with a short dull iron point and three thick flat faded red fins, tilted diagonally with the point toward the upper left. No feathers, no dents, no wood grain detail |
+| Shield | `shield.png` | a plain knight's shield, one smooth curved plate painted flat dusty blue, with a thick plain iron rim and one round dull brass knob in the middle. No dents, no emblem, no rivets |
+| Amulet | `amulet.png` | a thick round dull gold disc with one large smooth dark red stone in the middle, hanging from a few big plain chain links. No glow, no engraving |
+| Ring | `ring.png` | one very thick plain dull gold band standing upright with a single large smooth pale blue stone in a simple round setting. No engraving, no sparkle, no scratches |
+| Helmet | `helmet.png` | a plain knight's helmet, a smooth rounded gray steel dome with one straight dark eye slit and a short thick faded red brush on top. No dents, no rivets, no engraving |
+| Boots | `boots.png` | one huge plain brown leather boot with a wide round toe, a thick flat sole and one simple folded cuff. No laces, no stitching, no mud |
+| Gauntlets | `gauntlets.png` | one big plain steel armored glove standing upright, thick simple fingers and one wide smooth cuff, a strip of brown leather at the wrist. No rivets, no small plates |
+| Cloak | `cloak.png` | a heavy hooded cloak in dusty red wool standing as if worn by nobody, the hood empty and nearly black inside, a few wide soft folds and one round dull gold clasp. No frayed edges, no pattern |
+| Staff | `staff.png` | a tall thick straight wooden staff, its top a simple fork holding one smooth pale blue ball, tilted diagonally. No twisting, no carving, no glow |
+| Blade | `blade.png` | a plain curved cutlass with one wide smooth gray steel blade, a simple thick dull brass hand guard and a brown grip, tilted diagonally with the tip toward the upper left. No notches, no engraving |
+| Axe | `axe.png` | a heavy battle axe with two wide smooth gray steel blades and one thick straight brown wooden handle, tilted diagonally. No chips, no engraving, no wood knots |
+| Bow | `bow.png` | a thick plain curved wooden longbow with a straight pale string and one simple wooden arrow resting across it, three flat red fins at its end. No carving, no feathers |
+| Wand | `wand.png` | a slim plain pale wooden stick with one thick smooth five-pointed dull gold star on its end, tilted diagonally. No sparkles, no glow, no carving |
+| Orb | `orb.png` | one large smooth deep violet ball with a faint blurry cloud inside, resting on a plain thick dull brass ring with three short feet. No engraving, no glow |
+| Hammer | `hammer.png` | a massive plain wooden mallet, one thick barrel-shaped head with two wide flat iron bands and a thick straight handle, tilted diagonally. No cracks, no wood knots |
+| Dagger | `dagger.png` | a short plain dagger with one wide smooth gray steel blade, a thick straight dull gold crossguard, a dark brown grip and one round dark red stone at the end, tilted diagonally with the tip toward the upper left. No engraving |
+| Spear | `spear.png` | a guard's spear, shortened so it reads well in a square, with one broad smooth leaf-shaped steel tip, a thick straight wooden shaft and one plain band of red cloth below the tip, tilted diagonally with the tip toward the upper left. No frayed cloth |
+| Mace | `mace.png` | a plain iron mace, one smooth dark iron ball with eight short thick blunt cones, on a thick straight wooden handle, tilted diagonally. No rust, no scratches |
+| Flail | `flail.png` | one smooth dark iron ball with a few short thick blunt cones, hanging from four big plain chain links on a thick straight wooden handle. No rust, no scratches |
+| Trident | `trident.png` | a plain dull gold trident, shortened so it reads well in a square, with three thick smooth pointed prongs on a thick straight shaft, tilted diagonally. No engraving, no small barbs |
+| Crossbow | `crossbow.png` | a bulky plain crossbow, one thick brown wooden stock, one thick curved dark iron bow, a straight pale string and one short wooden bolt. No screws, no carving |
+| Scythe | `scythe.png` | a farmer's scythe, shortened so it reads well in a square, with one long smooth curved gray blade and a thick, gently curved wooden handle with one short grip. No rust, no notches |
+| Pitchfork | `pitchfork.png` | a farmer's pitchfork, shortened so it reads well in a square, with three thick smooth dark iron prongs and a thick straight wooden handle, tilted diagonally. No rust, no splinters |
+| Torch | `torch.png` | a thick straight wooden torch with one plain wrapped cloth head and a single soft, simple orange flame shaped like a teardrop, tilted slightly. No sparks, no smoke, no loose rags |
+| Crown | `crown.png` | a tall plain dull gold crown, one smooth band with five simple points each ending in a small ball, dark red velvet inside and three large smooth round stones on the band. No engraving, no sparkle |
+| Potion | `potion.png` | a round thick glass bottle with a short neck and a plain cork, two thirds full of flat dusty pink liquid. Only one small soft highlight on the glass, no bubbles, no label, no glow |
+| Tome | `tome.png` | a thick closed book with a plain dusty purple cover, four simple dull gold corners, one smooth round stone in the middle of the front and flat cream page edges. No writing, no scratches, no torn pages |
+| Lantern | `lantern.png` | a plain dark iron lantern, a simple box frame with four flat cloudy glass panes, a pointed lid, one thick ring on top and one small soft candle flame inside. No rust, no small ornaments |
+| Cauldron | `cauldron.png` | a fat round plain black iron cauldron on three short legs with one thick rim, filled to the top with smooth dull green stew with two or three large round bubbles. No drips, no glow, no steam |
+| Key | `key.png` | one big plain dull gold key, a thick ring at one end, a thick straight shaft and two simple square teeth, tilted diagonally. No engraving, no tarnish marks |
+| Mirror | `mirror.png` | a plain hand mirror, one thick smooth dull gold oval frame with a short thick handle and flat cloudy gray-blue glass. No reflection of anything, no engraving, no glow |
+| Slipper | `slipper.png` | one simple smooth glass slipper with a short thick heel, pale cloudy blue glass with one small soft highlight. No sparkles, no engraving, no bow |
+
+## Places
+One of these is picked at random behind each item. Made after the items' look is settled, with the two movie frames as references and not the Sword (it would end up in the picture). Same model and settings, except no transparency.
+
+Claude shrinks them to 512 px WebP in `images/booster/scenes/` (about 15 to 30 KB each) and puts the file names in `scenes` in `booster.html`. The three `swamp-*` files there now are stand-ins cropped from `shrekbg.jpg`; delete them when the painted places are in.
+
+### Style text (same for every place)
+> The two attached pictures are frames from the first Shrek movie (2001). Use them only as references for how the movie was rendered: its lighting, materials, colors and softness. Do not copy any character, clothing or place from them. Make one new empty place that could be a background shot in the same movie, rendered by the same 2001 software.
+> Lighting: one hard directional light from the upper left, deep shadows, light haze in the distance.
+> Shapes and materials: a few big plain forms with one simple, even, slightly blurry texture each. Completely matte. No fine clutter.
+> Composition: square, eye level. The middle is calm and a little brighter than the edges, because an object will stand there. The bottom third is plain open ground. The whole picture is slightly out of focus, like the background behind a close-up.
+> Color: dusty and muted, with one clear main color for the place. No characters, no animals, no text, no letters, no border. The place is:
+
+| Place | File | Prompt line |
+|---|---|---|
+| Swamp | `swamp.png` | a quiet swamp clearing with a few thick mossy tree trunks, still dark green water at the sides and a flat muddy bank in front |
+| Dark forest | `dark-forest.png` | a dark forest with a few huge plain tree trunks, blue-gray mist between them and one shaft of pale light on a bare patch of ground |
+| Sunflower field | `sunflower-field.png` | a field of large simple sunflowers at golden hour, a dirt path in front and low soft hills behind |
+| Windmill farm | `windmill-farm.png` | one plain stone windmill on a round green hill at sunset, a simple wooden fence and flat grass in front |
+| Village market | `village-market.png` | a small medieval village square with a few plain timber houses, two striped market stalls and flat cobblestones in front, nobody around |
+| Castle hall | `castle-hall.png` | a tall empty stone castle hall with thick round pillars, long plain red banners and one hard beam of light on the stone floor |
+| Dungeon | `dungeon.png` | a dark stone dungeon cell with thick block walls, one barred window throwing hard light on the floor and one wall torch |
+| Lava moat | `lava-moat.png` | a ruined black castle tower beyond a moat of slow orange lava, dark rock ground in front, red haze in the air |
+| Wizard's tower | `wizard-tower.png` | a round stone tower room with crooked wooden shelves of plain bottles and books, a big round window with moonlight and a wooden floor |
+| Tavern | `tavern.png` | a dim wooden tavern with thick ceiling beams, barrels along the wall, a warm fireplace glow and a bare wooden floor in front |
+| Royal garden | `royal-garden.png` | a royal garden with tall square-cut hedges, a plain stone fountain behind and a pale gravel path in front, under a soft blue sky |
+| Misty graveyard | `misty-graveyard.png` | a small hillside graveyard at night with a few plain rounded headstones without writing, one bare tree, low mist and a large pale moon |
+| Neon city | `neon-city.png` | a rainy night street in a city of tall plain towers with large simple glowing pink and blue signs without letters, wet flat pavement in front |
+| Space station | `space-station.png` | the empty deck of a space station with plain thick metal walls, one huge round window showing a big ringed planet, and a smooth metal floor |
+| Inside a computer | `inside-a-computer.png` | a tiny city inside a computer: a flat green circuit board as the ground, big plain black chips as buildings, copper lines as roads and a few soft glowing lights |
+| Cheese world | `cheese-world.png` | a land made entirely of cheese: rolling yellow hills with big round holes, a pale cheese cliff, a slow river of melted cheese and a flat cheese floor in front, under a warm cream sky |

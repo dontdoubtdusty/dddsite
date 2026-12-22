@@ -1,0 +1,3 @@
+# Lessons
+
+- 2026-12-22: The new booster cards felt very laggy to the owner after every check passed. The checks ran only in Edge; the owner uses Firefox, where blend modes froze the first flip for about 220 ms. Rule: test animated pages in Firefox too, and measure frame times, not just errors and layout. Avoid mix-blend-mode and animated box-shadow on cards. The rest of the lag was the owner's Firefox having hardware acceleration off (about 10 fps): always time animated pages with `layers.acceleration.disabled` set to true, where blurs (box-shadow, drop-shadow) and endless animations cost the most.

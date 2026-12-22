@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (2026-12-22)
+- New booster cards that look like real cards: a storybook page with parchment, gold lines and rarity gems, in the shape of a playing card.
+- Every item now stands in a place, picked at random for each card.
+- The price moved off the card: its coins drop onto the table when you turn the card over.
+- "Pack worth" adds up the coins of the whole pack as you turn cards over.
+- Cards feel alive: they lean toward your mouse, lift off the table and wobble when they land.
+- Packs run much smoother in browsers that do not use the graphics card.
+- Rarity is a colored badge, and stats are green or red chips.
+- Descriptions no longer all start with "It".
+
 ## 0.4.1 (2026-12-22)
 - On the Sun Space Map, the sun now flies the whole trip from Home, and the countdown follows it from stop to stop.
 - The sun moves more smoothly.
