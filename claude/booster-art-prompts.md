@@ -3,13 +3,13 @@
 Painted pictures for the 35 items in `booster.html`, in the look of the Shrek movies.
 
 ## How to do it
-1. Make Sword, Onion and Outhouse first. If those three do not look like one set, fix the style text before making the rest.
-2. Paste the style text, then one item line from the table. Use the same tool and settings for all 35.
-3. If the tool takes a reference image, give it your best result so far. That keeps the set consistent more than wording does.
-4. Bring the pictures back, any size from 1024 x 1024 up, named after the item (`sword.png`). Claude cuts them out, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
+1. Make the Sword until it has the look. That picture is the anchor: save it as `claude/booster-art-anchor.png` and do not change it afterwards.
+2. Make every other item with the style text, one item line from the table, and the anchor as the reference picture. Always the anchor, never the latest result: copying from copy to copy makes the style drift. Same tool and settings for all 35.
+3. Make the Onion and Outhouse next and look at all three on real cards. The owner approves them before the other 32 are made.
+4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `images/booster/` and adds the names to `paintedItems` in `booster.html`.
 
 ## Style text (same for every item)
-> A single prop from an early-2000s computer-animated fairy-tale comedy film in the style of Shrek. Rendered 3D CG, chunky exaggerated storybook proportions, tactile handmade materials with visible wood grain, dents, scratches and a little swamp grime. Warm golden key light from the upper left, soft green bounce light from below, gentle rim light. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Transparent background, or a plain flat light gray background with no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
+> A single prop from an early-2000s computer-animated fairy-tale comedy film in the style of Shrek. Rendered 3D CG, chunky exaggerated storybook proportions, tactile handmade materials with visible wood grain, dents, scratches and a little swamp grime. Warm golden key light from the upper left, soft green bounce light from below, gentle rim light. Slight three-quarter view, whole object visible and centered, filling about 90 percent of a square frame. Isolated object, no floor shadow. No characters, no hands, no text, no logo, no border, no outlines, not a flat illustration, not clip art. The prop is:
 
 ## Items
 | Item | File | Prompt line |
