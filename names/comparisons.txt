@@ -4,13 +4,13 @@ whispering shadows
 swamp at midnight
 onion layers peeling
 dragonfire
-donkey laughter
-duloc marble
-gingy’s frosting
-fiona’s gaze
-farquaad’s crown
-shrek’s roar
-puss’s boots
+Donkey laughter
+Duloc marble
+Gingy’s frosting
+Fiona’s gaze
+Farquaad’s crown
+Shrek’s roar
+Puss’s boots
 fairy dust
 muffin crumbs
 storm clouds
@@ -27,17 +27,17 @@ frostbite
 flame’s kiss
 blood’s pulse
 thunder rolling
-velvet ropes
-silk threads
-steel chains
-golden treasure
-wooden beams
+Duloc's velvet ropes
+Fiona's silk wedding dress
+the dragon's broken chain
+treasure a dragon sat on
+a troll's wobbly bridge
 icy daggers
-fiery sparks
+a dragon with the hiccups
 watery depths
-smoky haze
-glass shards
-stone walls
+smoke from a dragon's nap
+Cinderella's other slipper
+a wall Shrek walked through
 marble pillars
 chocolate rivers
 lightning strikes
@@ -51,128 +51,128 @@ power of mountains
 glory eternal
 shame’s weight
 nom’s hunger
-a fang
+Granny's suspicious fangs
 a claw
-a feather
-a scale
-a horn
-a crown
-a mask
-a mirror
+a feather from Puss's hat
+a scale off Donkey's wife
+a unicorn's spare horn
+a crown for a very small king
+a wolf's Granny costume
+a mirror that talks back
 a chain
-a rope
-a coin
+Rapunzel's split ends
+a coin from the moat
 a blade
-a sword
+a sword stuck in a stone
 a shield
-a helm
-a torch
-a lantern
-a book
-a scroll
-a map
+a helm with a knight inside
+an angry mob's only torch
+a lantern full of fairies
+a storybook with torn pages
+a scroll of ogre rules
+a map to the wrong tower
 a compass
 a bell
-a drum
-a flute
-a song
-an echo
-a silence
+a giant's stomach rumbling
+the Pied Piper's flute
+a song Donkey won't stop
+an echo in the dragon's keep
+Donkey finally being quiet
 a dream
 a nightmare
 a hope
 a fear
-a memory
+a swamp before the visitors
 a destiny
 a fate
-a truth
-a lie
+a truth the Mirror regrets
+a lie with a long nose
 a shadow
 a light
 a spark
-a flame
+a Dronkey's first flame
 an ice shard
-a snowflake
+Snow White's cold feet
 a raindrop
-a gust of wind
+a wolf's huff and puff
 a storm
 the earth
-a stone
-a tree
+leftover stone soup
+a tree that talks too much
 a root
-a leaf
-a flower
+a leaf Shrek already used
+blue flower, red thorns
 a petal
-a seed
-a fruit
-a river
+a bean worth one cow
+a pumpkin after midnight
+the river under the troll
 the sea
 the ocean
 a wave
 a tide
-a cloud
+a cloud with a giant on it
 the sky
-a star
-the moon
-the sun
+a star Donkey wished on
+the moon over the outhouse
+sunset, when Fiona changes
 a dawn
 a dusk
 twilight
-midnight
+a carriage past midnight
 eternity
 infinity
 tuna fish
-a delicious club sandwich
-a Sleepy_Carp stream
-oak wood
-pine wood
-cherry Kool-Aid
+a swamp rat sandwich
+a sleepy carp in the moat
+a wooden boy's elbow
+Pinocchio's sawdust
+love potion, cherry flavor
 lava
 ice
-snow
+Snow White's glass coffin
 sand
-mud
-dirt
+Shrek's morning mud shower
+dirt from under an ogre's toe
 blood
 poo
 a fuzzy doggo
-a kitty cat
+a cat with very big eyes
 dreams
 nightmares
-spray cheese
+stolen mouse cheese
 Shrek's swamp
-the inside of a ball pit
-military-grade aluminum
-donations from viewers at home
-Saved By The Bell
+the inside of a dragon
+a knight's sweaty armor
+stolen charity money
+saved by the dragon
 toe jam
 fresh leather
 beer
-whiskey
+cider at the Poison Apple
 urine
 ice cream
 a skunk
-concentrated marijuana
-the color red
+a caterpillar's pipe
+Red Riding Hood's laundry
 the color blue
 the color yellow
 the color purple
 muskrats
-a rat
-a hot dog
-a cheeseburger
-a vegan double bacon cheeseburger
+a rat who drives a carriage
+weedrat on a stick
+a slug burger
+somebody's cousin (a pig)
 a throne. Of lies.
-BD throwing
-Imperium
+gnome throwing
+Farquaad's step stool
 grease
-motor oil
-week-old pizza
-name-brand water
-tap water
-water from the ocean
-water from a septic tank
-pool water
+earwax candle drippings
+week-old weedrat stew
+wishing well water
+moat water
+water from the mermaid lagoon
+outhouse runoff
+a mud bath
 saliva
 victory
 defeat
@@ -185,24 +185,24 @@ black olives
 your favorite childhood meal
 your least favorite food
 kung-fu trickery
-live resin
+enchanted tree sap
 pancakes
 waffles
 nothing at all
-a nice breeze
-air freshener
+a breeze from behind an ogre
+a flower Donkey ate
 pine trees
 sap
 maple syrup
-perfume
-cologne
+Fairy Godmother's perfume
+Prince Charming's cologne
 some kind of meat
 asparagus
 onions
-potatoes
+Donkey's pillow waffle
 lamb sauce
 scallops
-sugar
+sugar crumbs off Gingy
 salt
 pepper
 butter
@@ -213,46 +213,46 @@ a giraffe
 a zebra
 a lion
 a tiger
-a bear
-a garage
-the sun
-sprinkles
-soy sauce
-hot chili sauce
+a bear missing his porridge
+a dragon's guest room
+a blind mouse's guess
+ground-up fairy wings
+toad sauce
+dragon breath
 hot peppers
-Azeroth
-warning signs
-paper
-plastic
-sheet metal
-plywood
+Far Far Away on a Monday
+a Keep Out sign
+Shrek's outhouse reading
+a fairy tale prop
+a dented suit of armor
+Pinocchio's cousin
 a stinkbug
 a cockroach
 popcorn
 dust
 mildew
-Dr. Pepper
+fairy bathwater
 that good good
 lost love
-a grease fire
-car exhaust
-the internet
-Reddit
-latex
-vinyl
-LSD
-a campfire
-charcoal
+a dragon's cooking
+onion carriage exhaust
+Magic Mirror gossip
+an angry mob
+eel skin
+a troll's Sunday trousers
+the wrong mushrooms
+Donkey's campfire stories
+a knight the dragon toasted
 burning
 happiness
-rain
-soda
+rain through Shrek's roof
+fizzy swamp water
 sulfur
 a corpse
-various bodily fluids mixed together
+assorted bodily fluids
 stale water
-Sour Patch Kids
-a deck of playing cards
+sour gumdrop buttons
+cheating at cards with Puss
 an old library book
 a fresh cherry pie
 some kind of fish
@@ -261,11 +261,11 @@ some hustle and bustle
 poop scoops
 poop loops
 the beach
-a cave
-an outdoor grilling area
-fireworks
-gunpowder
-teeth
+a cave an ogre calls cozy
+a dragon with company
+an exploding bird mid-song
+dragon sneeze
+the Tooth Fairy's pockets
 fried chicken
 pickles
 tomatoes
@@ -273,209 +273,209 @@ Mario's moustache
 Waluigi
 Christmas
 Neptune
-a golf course
-a nice sushi display
-a bank robbery gone wrong
+Farquaad's perfect lawn
+a nice eyeball display
+a wedding gone wrong
 noodles
 pasta
 body odor
 pit stains
-bubble gum
-cotton candy
+chewed gumdrop
+spider webs on a stick
 literal shit
 a tortilla
 a freshly made tortilla
 an old, stale tortilla
 maggots
-toothpaste
-the future
-a well-meaning gesture gone horribly wrong
-Jimmy Neutron
-a big honking subpoena
+ogre toothpaste
+happily ever after
+a nice gesture gone wrong
+Pinocchio's nose
+an eviction notice
 the blood of the innocent
 Lovecraftian horrors
-the dream you are currently in the middle of
-xX420Dark_Sniper69xX
-Ed, Edd, Edward, Edwin, Edna, and Eddy
+the dream you're in right now
+Monsieur Hood's stage name
+three pigs in one bed
 sting rays
 whale oil
 whales
 a tattoo you once saw
 [REDACTED]
-$$$$$
-Mastermaids
-spooky scary skeletons
+a dragon's savings
+mermaids with a grudge
+the last knight who tried
 a long, long story
-Nintendo Switch Online
+a wish with fine print
 death
 life
 new life
 an oldie but a goodie
 an arena
-a horse
+a donkey turned stallion
 horseplay
 harmless fun
 the plague
-Eggwoman
-a filthy casual
-pros disguised as noobs
+Humpty Dumpty's ex
+a filthy peasant
+a wolf disguised as Granny
 undercover poultry
 whatever was in the box
-headphones
-the United Kingdom
-lifeless eyes. Black eyes. Like a doll's eyes. When he come at ya, doesn't seem to be living..
+ogre ears
+Far Far Away
+lifeless eyes. Like a doll's eyes
 this fuckin' guy
-the corn Jimmy cracked
+a tortured gingerbread man
 nursery rhymes
-a sick bassline
-the beat
+a sick lute solo
+swamp karaoke
 a noun
 a verb
 an adverb
 an adjective
-stonks
-Amy Poehler fighting a cat-like object
+magic bean prices
+Amy Poehler fighting a cat
 the American version of Illinois
 mold
 rust
 decay
-blood
-urine
-chemicals
+a troll toll
+the third pig's bricks
+the Potion Factory floor
 bad shit
-a skunk
+Gingy's missing leg
 pestilence
-noobs
-level one boars
+brand-new knights
+pigs doing squats
 shame
-PCP
-vagrancy
-a line of hobos
+expired potion
+squatting in a swamp
+evicted fairy tale creatures
 filth
 cake. Ass cake
-Sandstorm by Darude
+All Star on a lute
 sadness
 a pile of garbage
-serial killin'
+a wolf at the door
 jamooks
-a hospital
+a jar of leeches
 a morgue
-Spider-Man
-beefalo dung
+spider web candy
+dronkey dung
 dung
-sand
-nitrogen
-hard drugs
-old candy
-cyanide
+a parfait with one layer
+the air in the outhouse
+too much hard cider
+stale gingerbread house
+poison apple
 roadkill
 stale muffins
-the mysterious puddle you found that one time
+a mysterious puddle
 a nightmare you had
-killer clowns
-tumbleweeds
-hair
-bones
+an evil jester
+an empty Duloc
+hair from a tower window
+bones in the dragon's keep
 skin
 internal organs
-forgotten one-hit wonders
-the 70's
+a forgotten bard
+once upon a time
 war
-a cruel prank
+a frog balloon
 loss and pain
-the nightly news
-current events
+the town crier's bad day
+castle gossip
 a dethroned leader
 a barn
 a cornfield
-battle
+a battle won by a donkey
 betrayal
-le epic fail
+a rescue gone wrong
 scar tissue
 something or other
-level two through six
-sheepskin
-bearskin
+the tower's middle floors
+a wolf's sheepskin
+Mama Bear, the rug
 a rabbit's foot
-dog food
-cat food
-old dog food
-old cat food
+donkey chow
+Puss in Boots' leftovers
+old donkey chow
+Puss's hairball
 a wet mop
 mopwater
-bongwater
-an old can of soda
+cauldron water
+a flat potion
 cracked leather
 stale beer
 watered-down whiskey
-a week-old hot dog
+week-old weedrat on a stick
 witchcraft
 pure fucking misery
-used vegetable oil
+used cauldron grease
 the town bath
-random inspections
+meeting the in-laws
 a feeling of uncertainty
 flavor text goes here oh wait fuck
-99 problems but a bitch ain't one
-Edgy McEdgerson
-a well-worn boxing ring
-sweat
-a locker room
+99 layers of onion
+Prince Charming's diary
+the Duloc wrestling ring
+Farquaad's nervous sweat
+the knights' changing tent
 a toilet
-a gas station bathroom
+an outhouse in July
 used trousers
 thousands of flies
 Uranus (hehe)
-spoiled milk
+spoiled unicorn milk
 a tempter tantrum
-death
+the Muffin Man's secret
 a potent brew
-stale beer
-Movie Sonic
+a talking donkey at night
+Shrek before the makeover
 trash
-Fortnite
+a pillow fort in the swamp
 stabbings
 intolerance
-Vietnam flashbacks
+windmill flashbacks
 greasy chicken
 fresh horse shit
 old horse shit
-horse shit that's not really fresh but not really old either, maybe just a day or two old
-some things you'd rather not say
-something you didn't want to remember
+medium-aged horse shit
+things best left unsaid
+something best forgotten
 a repressed memory
-missed Mario Kart drifts
-the feeling of your tongue sitting in your mouth
+a runaway onion carriage
+your own tongue
 macaroni and bees
 the horror
-crime
-dirt
+Goldilocks' crimes
+a sweaty glass slipper
 grime
 muck
-mildew
-flat soda
-nightmares
-television static
-crayons
+a wolf in a nightgown
+stale mead
+villager repellent
+a broken Magic Mirror
+Shrek's art supplies
 paint
 grammatical errors
 a swing and a miss
-embarassment
+Donkey's embarrassment
 a fashion statement
 loitering
-jaywalking
-old socks
-gym shorts
-underpants
+trespassing in a swamp
+old socks in a cauldron
+Shrek's laundry day
+a giant's underpants
 shoelaces
-Superman 64
-harsh words
+a blindfolded dragon ride
+Farquaad's pep talk
 facing the consequences
-Nintendo Switch Online
-Imperium
+the fine print on a potion
+Farquaad's tall castle
 wet socks
 a burnt-out candle
-jail
+Puss's night in jail
 a jail cell
-serving a life sentence for memery
-dying Night 1
+a life sentence in Duloc
+getting eaten by a dragon

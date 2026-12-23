@@ -1,3 +1,5 @@
 # Lessons
 
 - 2026-12-22: The new booster cards felt very laggy to the owner after every check passed. The checks ran only in Edge; the owner uses Firefox, where blend modes froze the first flip for about 220 ms. Rule: test animated pages in Firefox too, and measure frame times, not just errors and layout. Avoid mix-blend-mode and animated box-shadow on cards. The rest of the lag was the owner's Firefox having hardware acceleration off (about 10 fps): always time animated pages with `layers.acceleration.disabled` set to true, where blurs (box-shadow, drop-shadow) and endless animations cost the most.
+- 2026-12-22: The first Sketchbook cards were traced from the paintings by code; the owner said they looked "like a photoshop filter", and they had to be redone as real drawings. Rule: a new art style is painted fresh (a few samples first), not made from existing pictures with a filter.
+- 2026-12-22: A scripted edit cut the start off a CSS comment in `booster.html` and broke the coin row; every number check still passed and only the screenshot showed it. Rule: after each edit to the cards, look at a full pack, not just the check output.

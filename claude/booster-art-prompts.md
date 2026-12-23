@@ -1,6 +1,6 @@
 # Booster pack art prompts
 
-Painted pictures for the 35 items in `booster.html`, in the look of the Shrek movies.
+Painted pictures for the 47 items in `booster.html`, in the look of the Shrek movies.
 
 ## How to do it
 1. Make the Sword until it has the look. That picture is the anchor: save it as `claude/booster-art-anchor.png` and do not change it afterwards.
@@ -67,6 +67,18 @@ The owner's movie frames are in `claude/movie-frames/` on the owner's PC. That f
 | Key | `key.png` | one big plain dull gold key, a thick ring at one end, a thick straight shaft and two simple square teeth, tilted diagonally. No engraving, no tarnish marks |
 | Mirror | `mirror.png` | a plain hand mirror, one thick smooth dull gold oval frame with a short thick handle and flat cloudy gray-blue glass. No reflection of anything, no engraving, no glow |
 | Slipper | `slipper.png` | one simple smooth glass slipper with a short thick heel, pale cloudy blue glass with one small soft highlight. No sparkles, no engraving, no bow |
+| Candle | `candle.png` | a short, very thick candle made of dull yellow-brown earwax, one fat rounded column with a few big soft lumps and two or three thick smooth drips down the side, standing on a small plain dull iron dish, with one short dark wick and a single small soft orange flame shaped like a teardrop. No glow, no smoke, no shine, no thin drips |
+| Waffles | `waffles.png` | a stack of three very thick round golden-brown waffles with a few big deep square pockets, one plain square pat of pale yellow butter on top and a little thick dull brown syrup running over the edge. No plate, no fruit, no crumbs, no shine |
+| Parfait | `parfait.png` | a parfait in one plain thick footed glass, four wide flat clearly separate layers of dusty pink, cream, dull brown and cream, one big smooth round swirl of cream and one plain dark red cherry on top. Only one small soft highlight on the glass, no spoon, no crumbs, no sprinkles |
+| Gumdrop | `gumdrop.png` | one single huge gumdrop button, a thick smooth rounded dome with a flat bottom, in flat dusty purple with one even, faint, blurry sugar texture. No holes, no thread, no sparkle, no gloss, no other candy |
+| Poster | `poster.png` | one thick sheet of plain tan parchment nailed at the top to one short thick wooden board, the bottom edge curling forward a little and casting a dark shadow, with a simple flat dark brown ink drawing of an angry ogre head with two trumpet-shaped ears filling the middle of the sheet. The sheet has only the drawing on it: no words, no letters, no numbers, no stains, no torn edges |
+| Carriage | `carriage.png` | a fairy tale carriage whose body is one big smooth round pale golden-green onion with a few wide, faint, blurry vertical stripes and a short plain stem on top, one simple round window and one plain door, on four big thick plain wooden wheels with a few thick spokes. No horses, no driver, no curly vines, no gold ornaments, no lamps |
+| Apple | `apple.png` | one big smooth plain apple, flat dark red, with a short thick brown stem and one simple thick leaf, its top covered by one smooth coat of dull sickly green poison that ends in four or five thick rounded drips. No skull shape, no bite, no glow, no shine |
+| Beans | `beans.png` | a small fat pouch of plain brown cloth, its neck open and one thick cord tied loosely around it, with five or six huge smooth plain beans in dusty green, purple and blue in the opening and two more lying against its foot. No patches, no stitching, no sprouts, no glow |
+| Egg | `egg.png` | one big smooth plain egg of dull matte gold standing upright in a small simple nest of thick straw. No engraving, no pattern, no cracks, no sparkle, no mirror shine |
+| Lute | `lute.png` | a plain wooden lute with one fat smooth pear-shaped body, one simple round dark hole, a short thick straight neck bent back at the top, four thick pale strings and four big round pegs, tilted diagonally. No carving, no inlay, no wood knots, no gloss. Built extra thick and chunky, so it stays easy to see when the picture is small. |
+| Balloon | `balloon.png` | a balloon that is a plain olive-green toad blown up into one big smooth tight round ball, with two round bulging eyes, one wide closed mouth and four tiny stubby legs sticking out, floating at the end of one thick pale string tied below it that hangs down in a gentle curve. The toad is the prop itself and is wanted here. No warts, no gloss, no second balloon, no hand holding the string |
+| Kebab | `kebab.png` | one whole roasted weedrat on a thick straight wooden stick, simple cartoon food: one plump smooth evenly dark brown roasted body with a round head, two round ears, four short stubby legs and one thick curled tail, the stick running through it lengthwise and tilted diagonally. The rat is the prop itself and is wanted here. No fur, no blood, no bones, no open wounds, no fire, no shine |
 
 ## Places
 One of these is picked at random behind each item. Painted with the movie frames as references and not the Sword (it would end up in the picture). Same model and settings, except no transparency.
@@ -99,3 +111,16 @@ All 16 were painted on 2026-12-22. `claude/booster-paint.py` shrinks them to 512
 | Space station | `space-station.png` | the empty deck of a space station with plain thick metal walls, one huge round window showing a big ringed planet, and a smooth metal floor |
 | Inside a computer | `inside-a-computer.png` | a tiny city inside a computer: a flat green circuit board as the ground, big plain black chips as buildings, copper lines as roads and a few soft glowing lights |
 | Cheese world | `cheese-world.png` | a land made entirely of cheese in deep warm orange-yellow like old cheddar, under a clear pale blue sky: tall cheese cliffs on the left and right edges full of very big round dark holes, rolling cheese hills with big holes behind, a slow river of melted cheese and a flat cheese floor in front |
+
+## Crayon drawings
+Shrek's own drawings, for the Sketchbook cards. The owner picked the crayon style on 2026-12-22 because the first version, made by code from the paintings, looked "like a photoshop filter". Made with `py claude/booster-paint.py --crayon Orb Swamp`; the finished picture of the same item or place is the only reference.
+
+### Items
+> The attached picture shows an object. Do not trace it or filter it: look at it once, put it away, and draw it from memory the way a six-year-old would, with thick wax crayons. It should be recognizable and funny, with proportions that are clearly wrong: lopsided, too fat or too thin in places, parts that do not quite meet.
+> Heavy wobbly outline in dark crayon, drawn in several goes that overlap. Inside, big impatient back-and-forth scribbles in three or four bright crayon colors, going outside the lines in places and leaving gaps of bare white paper. Visible waxy grain and paper tooth, crumbs of wax, pressure changing along each stroke. No shading, no perspective, no highlights, no gradients, no smooth edges.
+> Only the object, whole and centered, filling about 85 percent of a square picture. No background, no paper sheet, no ground, no shadow, no words, no people. The object is:
+
+### Places
+> The attached picture shows a place. Do not trace it or filter it: look at it once, put it away, and draw it from memory the way a six-year-old would, with thick wax crayons on cream drawing paper. Pick out only the four or five things that make the place what it is and draw them big, flat and wrong: no perspective, wobbly outlines drawn in several goes, things floating a little.
+> Fill with loose back-and-forth scribbles in light, cheerful crayon colors, with a lot of bare paper showing between the strokes, especially in the middle, where another drawing will be glued on top. A strip of sky scribble along the top and ground scribble along the bottom. Visible waxy grain and paper tooth. No shading, no gradients, no smooth edges.
+> Fill the whole square to its edges. No words, no people, no border, no table under the paper. The place is:

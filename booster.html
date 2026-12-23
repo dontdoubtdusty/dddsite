@@ -7,6 +7,9 @@
     <style>
         *, *::before, *::after { box-sizing: border-box; }
 
+        /* Shrek's handwriting on the crayon cards; only downloaded when a pack holds one */
+        @font-face { font-family: 'Gochi Hand'; src: url('images/booster/font/gochi-hand.ttf'); font-display: swap; }
+
         /* Card size: every measurement inside a card is in em, so setting --card-w scales the whole card */
         :root {
             --gap: 16px;
@@ -83,7 +86,7 @@
         .table {
             display: grid;
             grid-template-columns: repeat(var(--columns), var(--card-w));
-            gap: var(--gap);
+            gap: max(var(--gap), 26px) var(--gap); /* rows leave room for a Legendary item sticking out */
             justify-content: center;
             padding: 20px 0 0;
         }
@@ -123,6 +126,7 @@
             perspective: 75em;
         }
         .flip-card.placed { transform: rotate(var(--tilt)); }
+        .flip-card.rarity-legendary { z-index: 2; }
         .flip-card:hover, .flip-card:focus-within { z-index: 10; }
         .flip-inner {
             position: absolute;
@@ -213,11 +217,11 @@
         }
 
         /* Card face: a storybook page. The scene runs up to the card's edge and the words sit on parchment below */
-        .rarity-common    { --ink: #4a4338; --halo: 25%; }
-        .rarity-uncommon  { --ink: #1c5a10; --halo: 35%; }
-        .rarity-rare      { --ink: #0b3f82; --halo: 50%; }
-        .rarity-epic      { --ink: #5c1391; --halo: 70%; }
-        .rarity-legendary { --ink: #9a3f00; --halo: 90%; }
+        .rarity-common    { --ink: #4a4338; }
+        .rarity-uncommon  { --ink: #1c5a10; }
+        .rarity-rare      { --ink: #0b3f82; }
+        .rarity-epic      { --ink: #5c1391; }
+        .rarity-legendary { --ink: #9a3f00; }
         .card-border {
             position: relative;
             height: 100%;
@@ -266,21 +270,39 @@
             background: center / cover;
             color: #fff5dc;
         }
-        /* Soft glow that lifts the item off the scene; stronger on better cards */
-        .card-art::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            opacity: var(--halo);
-            background: radial-gradient(circle at 50% 46%, var(--rarity-text), transparent 65%);
-        }
+        /* Mood over the scene, behind the item: faded on a Common, darker with rays of light on the best */
+        .card-art::before { content: ''; position: absolute; inset: 0; }
+        .rarity-common .card-art::before { background: rgba(150, 142, 126, 0.42); }
+        .rarity-rare .card-art::before { background: radial-gradient(circle at 50% 46%, rgba(120, 190, 255, 0.5), rgba(4, 18, 45, 0.5) 75%); }
+        .rarity-epic .card-art::before { background: url('images/booster/foil/rays-epic.webp') 50% 40% / 21em 21em no-repeat, rgba(22, 4, 44, 0.66); }
+        .rarity-legendary .card-art::before { background: url('images/booster/foil/rays-legendary.webp') 50% 35% / 24em 24em no-repeat, rgba(38, 14, 0, 0.72); }
+        /* The item pictures have empty room on every side for shadow and glow (ROOM in claude/booster-bake.py);
+           1.36 grows the box by the same share. Better items are drawn bigger */
         .card-item {
-            position: relative;
-            display: block;
-            width: 100%;
-            height: 100%;
+            --grow: 1.36;
+            position: absolute;
+            left: 50%;
+            top: 46%;
+            width: calc(82% * var(--grow));
+            height: calc(76% * var(--grow));
+            transform: translate(-50%, -50%);
             object-fit: contain;
         }
+        .rarity-common .card-item { --grow: 1.14; }
+        .rarity-rare .card-item   { --grow: 1.44; }
+        .rarity-epic .card-item   { --grow: 1.52; }
+        /* A Legendary item lies on top of the whole card, sticks out past the frame and slides as the card leans */
+        .card-pop {
+            position: absolute;
+            left: -3em;
+            right: -3em;
+            top: -4.3em;
+            height: calc(18em - var(--long-name, 0em) - var(--long-joke, 0em));
+            pointer-events: none;
+        }
+        /* Foils and alternate art have a line of small print, so the words start higher */
+        .foil + .card-pop, .full-art + .card-pop { height: calc(16.8em - var(--long-name, 0em) - var(--long-joke, 0em)); }
+        .card-pop .card-item { left: 0; top: 0; width: 100%; height: 100%; transform: none; }
         .card-text {
             position: relative;
             padding: 0.95em 0.6em 0.6em;
@@ -327,9 +349,54 @@
         .stat.minus { background: #b02a20; }
         .card-description { margin-top: 0.5em; font-size: 0.75em; line-height: 1.15; font-style: italic; }
 
+        /* Small print naming a foil or alternate art, like the collector line on a real card */
+        .card-print { margin-top: 0.7em; font: bold 0.58em/1 system-ui, sans-serif; letter-spacing: 0.5px; text-transform: uppercase; opacity: 0.8; }
+
+        /* Alternate art: the scene fills the whole card and the words lie on top of it */
+        .full-art .card-art { position: absolute; inset: 0; margin: 0; border-radius: 0.3em; }
+        .full-art .card-art .card-item { top: 6.2em; width: calc(10.6em * var(--grow)); height: calc(10em * var(--grow)); }
+        .rarity-epic .full-art .card-art::before { background-position: 50% -4.3em; }
+        .rarity-legendary .full-art .card-art::before { background-position: 50% -5.8em; }
+        .rarity-rare .full-art .card-art::before { background: radial-gradient(circle at 50% 6.2em, rgba(120, 190, 255, 0.5), rgba(4, 18, 45, 0.5) 11em); }
+        .full-art .card-text {
+            margin-top: auto;
+            border: 0;
+            border-radius: 0 0 0.3em 0.3em;
+            background: linear-gradient(rgba(14, 9, 4, 0.55), rgba(14, 9, 4, 0.9));
+            box-shadow: none;
+            color: #fff5dc;
+        }
+        .full-art .card-name { color: var(--rarity-text); }
+
+        /* Alternate art: Shrek's own drawings of item and scene (Rare and better), so the mood is a light wash */
+        .rarity-rare .sketch .card-art::before { background: radial-gradient(circle at 50% 46%, rgba(80, 160, 240, 0.45), transparent 70%); }
+        .rarity-epic .sketch .card-art::before { background-color: rgba(150, 70, 220, 0.18); }
+        .rarity-legendary .sketch .card-art::before { background-color: rgba(214, 128, 10, 0.22); }
+        /* His joke is written on the drawing itself, under the item */
+        .sketch .card-item { top: 34%; width: calc(74% * var(--grow)); height: calc(55% * var(--grow)); }
+        .sketch + .card-pop { height: calc(15.2em - var(--long-name, 0em)); }
+        .card-pop.long-name { --long-name: 1.3em; } /* a name or joke on two lines pushes the words up */
+        .card-pop.long-joke { --long-joke: 1em; }
+        .card-scrawl {
+            position: absolute;
+            left: 50%;
+            bottom: 2.75em;
+            width: max-content;
+            max-width: 94%;
+            padding: 0.1em 0.5em 0.15em;
+            border-radius: 0.6em 0.3em 0.7em 0.4em;
+            transform: translateX(-50%) rotate(-2.5deg);
+            background: rgba(252, 247, 232, 0.86);
+            font: 1em/1.05 'Gochi Hand', 'Comic Sans MS', cursive;
+            text-wrap: balance;
+            color: #4b2a63;
+        }
+        .card-scrawl.long { bottom: 2.9em; font-size: 0.8em; }
+
         /* Coins on the table: they stay hidden until the card is turned over, then drop in */
         .card-value { display: flex; align-items: center; justify-content: center; gap: 0.5em; }
-        .card-slot .card-value { height: var(--coins-h); padding-top: 0.5em; visibility: hidden; }
+        /* Coins stay above the glow of a Legendary item */
+        .card-slot .card-value { position: relative; z-index: 3; height: var(--coins-h); padding-top: 0.5em; visibility: hidden; }
         .card-slot .flipped + .card-value { visibility: visible; }
         .card-slot .flipped + .card-value .coin { animation: coinDrop 0.45s ease-in 0.45s backwards; }
         .card-slot .flipped + .card-value .coin.silver { animation-delay: 0.55s; }
@@ -379,17 +446,17 @@
         .coin.silver { --metal: #dfe6ec; --metal-dark: #93a0ac; --rim: #56616b; --ink: #1d252c; }
         .coin.copper { --metal: #f0935a; --metal-dark: #a74e1c; --rim: #6b2d0c; --ink: #330f00; }
 
-        /* Foil cards. The rainbow sits behind the item so art and text stay crisp;
+        /* Foil cards. The pattern sits behind the item so art and text stay crisp;
            --foil-x runs from 0 to 1 and follows the pointer (see followPointer) */
         .foil { --foil-x: 0.5; }
-        .foil-rainbow {
+        .foil-bands {
             position: absolute;
             inset: 0;
             overflow: hidden;
             /* Plain see-through layers: blend modes made Firefox freeze when a foil turned over */
             opacity: 0.4;
         }
-        .foil-rainbow::before {
+        .foil-bands::before {
             content: '';
             position: absolute;
             inset: 0 auto 0 0;
@@ -399,6 +466,15 @@
                 repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0 1px, transparent 1px 5px),
                 repeating-linear-gradient(115deg, #ff5d8f 0, #ffb347 8%, #f6ff6b 14%, #5dffa0 20%, #56d8ff 26%, #9a7bff 32%, #ff5d8f 38%);
         }
+        /* Broken mirror and fairy dust: two pictures of the pattern that fade into each other as the card leans */
+        .foil-sheet { position: absolute; inset: 0; }
+        .foil-sheet i { position: absolute; inset: 0; background: center / cover; }
+        .foil-sheet i:first-child { opacity: calc(0.05 + var(--foil-x) * 0.6); }
+        .foil-sheet i:last-child  { opacity: calc(0.65 - var(--foil-x) * 0.6); }
+        .foil-mirror .foil-sheet i:first-child { background-image: url('images/booster/foil/mirror-a.webp'); }
+        .foil-mirror .foil-sheet i:last-child  { background-image: url('images/booster/foil/mirror-b.webp'); }
+        .foil-dust .foil-sheet i:first-child { background-image: url('images/booster/foil/dust-a.webp'); }
+        .foil-dust .foil-sheet i:last-child  { background-image: url('images/booster/foil/dust-b.webp'); }
         .foil-glare {
             position: absolute;
             inset: 0;
@@ -424,11 +500,14 @@
             background: linear-gradient(135deg, #ff5d8f, #ffb347, #f6ff6b, #5dffa0, #56d8ff, #9a7bff, #ff5d8f);
             animation: none;
         }
+        .card-border.foil-mirror::before { background: linear-gradient(125deg, #7f95a8, #f4fbff 18%, #8fa6ba 34%, #dff1ff 52%, #7b91a5 68%, #f4fbff 84%, #8fa6ba); }
+        .card-border.foil-dust::before { background: linear-gradient(135deg, #ff9bd5, #c79bff 30%, #ffd9f2 50%, #a78bff 72%, #ffb0dd); }
         .foil .card-name {
             background: linear-gradient(100deg, #c2185b, #b85c00, #4d7a00, #00796b, #1565c0, #6a1fb0);
             background-clip: text;
             color: transparent;
         }
+        .foil.full-art .card-name { background-image: linear-gradient(100deg, #ff8fb5, #ffc978, #e9f58a, #8df5c0, #8fdcff, #c3a8ff); }
         .foil-star {
             position: absolute;
             width: 2em;
@@ -468,33 +547,105 @@
     <script>
         // Word lists
         const data = {
-            commonPrefixes: ['Worn', 'Old', 'Simple', 'Basic', 'Plain', 'Crude', 'Rusty', 'Dull', 'Chipped', 'Tarnished'],
-            uncommonPrefixes: ['Sturdy', 'Fine', 'Quality', 'Polished', 'Sharp', 'Reinforced', 'Balanced', 'Crafted', 'Solid', 'Reliable'],
-            rarePrefixes: ['Blessed', 'Enhanced', 'Superior', 'Enchanted', 'Radiant', 'Gleaming', 'Masterwork', 'Exquisite', 'Pristine', 'Glorious'],
-            epicPrefixes: ['Ancient', 'Divine', 'Celestial', 'Eternal', 'Supreme', 'Mythic', 'Transcendent', 'Ascendant', 'Hallowed', 'Majestic'],
+            commonPrefixes: [
+                'Worn', 'Old', 'Simple', 'Basic', 'Plain', 'Crude', 'Rusty', 'Dull', 'Chipped', 'Tarnished', 'Soggy', 'Dented',
+                'Musty', 'Wobbly', 'Secondhand', 'Lumpy', 'Moldy', 'Sticky', 'Bent', 'Crusty', 'Leftover', 'Damp', 'Forgettable',
+                'Bog-Soaked', 'Borrowed', 'Lopsided', 'Peasant-Made', 'Smelly', 'Dusty', 'Toad-Licked', 'Mud-Caked', 'Unwanted', 'Faded',
+                'Squeaky', 'Half-Eaten', 'Troll-Chewed', 'Oniony', 'Sluggy', 'Slimy', 'Swampy'
+            ],
+            uncommonPrefixes: [
+                'Sturdy', 'Fine', 'Quality', 'Polished', 'Sharp', 'Reinforced', 'Balanced', 'Crafted', 'Solid', 'Reliable', 'Trusty',
+                'Snazzy', 'Respectable', 'Rugged', 'Proper', 'Knight-Tested', 'Honest', 'Sleek', 'Dependable', 'Handsome', 'Well-Loved',
+                'Oiled', 'Tempered', 'Seasoned', 'Clean', 'Buttered', 'Washed', 'Duloc-Made', 'Decent', 'Hand-Carved',
+                'Castle-Ready', 'Faithful', 'Village-Made', 'Hefty', 'Farmhouse', 'Ogre-Proof'
+            ],
+            rarePrefixes: [
+                'Blessed', 'Enhanced', 'Superior', 'Enchanted', 'Radiant', 'Gleaming', 'Masterwork', 'Exquisite', 'Pristine',
+                'Glorious', 'Bewitched', 'Gilded', 'Dazzling', 'Moonlit', 'Charmed', 'Noble', 'Haunted', 'Runed', 'Lustrous',
+                'Spellbound', 'Jeweled', 'Singing', 'Knighted', 'Whispering', 'Cursed', 'Royal', 'Immaculate', 'Fearsome', 'Layered',
+                'Fairy-Kissed', 'Storybook', 'Heroic'
+            ],
+            epicPrefixes: [
+                'Ancient', 'Divine', 'Celestial', 'Eternal', 'Supreme', 'Mythic', 'Transcendent', 'Ascendant', 'Hallowed', 'Majestic',
+                'Primordial', 'Forbidden', 'Astral', 'Immortal', 'Infernal', 'Towering', 'Unspeakable', 'Thunderous', 'Prophesied',
+                'Dragonforged', 'Ogre-Blessed', 'Scorched', 'Sovereign', 'Undying', 'Resplendent', 'Everlasting', 'Awakened',
+                'Colossal', 'Fabled', 'Many-Layered'
+            ],
             
             items: ['Darts', 'Sword', 'Shield', 'Amulet', 'Ring', 'Helmet', 'Boots', 'Gauntlets', 'Cloak', 'Staff', 'Blade', 'Axe', 'Bow', 'Wand', 'Orb',
                 'Hammer', 'Dagger', 'Spear', 'Mace', 'Flail', 'Trident', 'Crossbow', 'Scythe', 'Pitchfork', 'Torch',
                 'Crown', 'Potion', 'Tome', 'Lantern', 'Cauldron', 'Key', 'Mirror', 'Slipper', 'Onion', 'Outhouse'],
             
             rareSuffixes: [
-              'of the Onion', 'of the Swamp', 'of the Donkey', 'of the Ogre', 'of the Gingerbread', 'of the Dragoness', 'of the Muffin Man', 'of Farquaad',
-              'of Fiona', 'of Shrek', 'of the Three Blind Mice', 'of the Big Bad Wolf', 'of the Magic Mirror', 'of the Pinocchio', 'of the Dronkeys', 'of the King Harold'
+                'of the Onion', 'of the Swamp', 'of the Donkey', 'of the Ogre', 'of the Gingerbread Man', 'of the Dragoness',
+                'of the Muffin Man', 'of Farquaad', 'of Fiona', 'of Shrek', 'of the Three Blind Mice', 'of the Big Bad Wolf',
+                'of the Magic Mirror', 'of Pinocchio', 'of the Dronkeys', 'of King Harold', 'of Drury Lane', 'of Duloc',
+                'of the Gumdrop Buttons', 'of the Three Little Pigs', 'of Monsieur Hood', 'of the Merry Men',
+                'of the Morning Waffles', 'of the Parfait', 'of the Poison Apple', 'of the Talking Tree', 'of the Swamp Squatters',
+                'of the Tallest Tower', 'of the Rickety Bridge', 'of the Sunflower Field'
             ],
             
             epicSuffixes: [
-              'of the Noble Steed', 'of the Duloc Knight', 'of the Fairy Godmother', 'of the Royal Ogre', 'of the Swamp Champion', 'of the Onion Sage', 'of the Gingerbread General', 'of the Far Far Away Paladin',
-              'of the Dragon', 'of the Queen Lillian', 'of the Prince Charming', 'of the Mongo', 'of the Doris', 'of the Captain Hook', 'of the Fairy Tale Creatures', 'of the Happily Ever After'
+                'of the Noble Steed', 'of the Duloc Knight', 'of the Fairy Godmother', 'of the Royal Ogre', 'of the Swamp Champion',
+                'of the Onion Sage', 'of General Gingy', 'of Far Far Away', 'of the Dragon', 'of Queen Lillian',
+                'of Prince Charming', 'of Mongo', 'of Doris', 'of Captain Hook', 'of the Fairy Tales',
+                'of Happily Ever After', "of True Love's Kiss", "of the Dragon's Keep", 'of a Thousand Layers', 'of the Last Waffle',
+                'of the Midnight Curse', 'of the Potion Factory', 'of the Ogre King', 'of the Swamp Eternal', 'of the Lava Moat',
+                'of the Giant Cookie', 'of the Last Outhouse', 'of the All-Star'
             ],
             
             legendaryPart1: [
-              'Void', 'Star', 'Soul', 'Death', 'Life', 'Storm', 'Shadow', 'Light', 'Frost', 'Flame', 'Blood', 'Dawn', 'Dusk', 'Moon', 'Sun',
-              'Onion', 'Swamp', 'Donkey', 'Dragon', 'Ogre', 'Duloc', 'Farquaad', 'Gingy', 'Fiona', 'Fairy', 'Muffin', 'Steed', 'Shrek', 'Puss'
+                'Void', 'Star', 'Soul', 'Death', 'Life', 'Storm', 'Shadow', 'Light', 'Frost', 'Flame', 'Blood', 'Dawn', 'Dusk',
+                'Moon', 'Sun', 'Onion', 'Swamp', 'Donkey', 'Dragon', 'Ogre', 'Duloc', 'Farquaad', 'Gingy', 'Fiona', 'Fairy', 'Muffin',
+                'Steed', 'Shrek', 'Puss', 'Thunder', 'Doom', 'Bone', 'Ember', 'Grave', 'Mud', 'Waffle', 'Gumdrop', 'Toad', 'Parfait',
+                'Mongo', 'Dronkey', 'Bog', 'Slime', 'Cheese', 'Layer', 'Kingdom', 'Outhouse', 'Beard'
             ],
             
             legendaryPart2: [
-              'bringer', 'reaver', 'render', 'fang', 'claw', 'seeker', 'fury', 'bane', 'heart', 'breaker', 'singer', 'caller', 'weaver', 'forged',
-              'smasher', 'muncher', 'stomper', 'howler', 'kicker', 'whisperer', 'baker', 'screamer', 'rider', 'trickster', 'spinner', 'chomper', 'singer', 'slayer'
+                'bringer', 'reaver', 'render', 'fang', 'claw', 'seeker', 'fury', 'bane', 'heart', 'breaker', 'singer', 'caller',
+                'weaver', 'forged', 'smasher', 'muncher', 'stomper', 'howler', 'kicker', 'whisperer', 'baker', 'screamer', 'rider',
+                'trickster', 'spinner', 'chomper', 'slayer', 'splitter', 'warden', 'drinker', 'wrangler', 'tickler', 'licker',
+                'thrower', 'brand', 'song', 'spite', 'roar', 'belcher', 'peeler', 'slapper', 'gobbler', 'crusher', 'yeller',
+                'sniffer', 'wrath'
+            ],
+
+            // More name parts. Flaws and titles go after a comma, owners in front, deeds after "The Orb"
+            // More name parts. Flaws and titles go after a comma, owners in front, deeds after "The Orb"
+            commonFlaws: [
+                'Found in a Swamp', 'Bit Damp', 'Chewed by a Donkey', 'Missing a Piece', 'Still Sticky', 'Smells of Onion',
+                'Licked by a Toad', 'Sat On by an Ogre', 'Dropped in the Mud', 'Stolen from a Troll', 'Fished from the Moat',
+                'Slightly Cursed', 'Traded for Beans', 'Left in the Outhouse'
+            ],
+            commonOwners: [
+                "A Peasant's", "A Villager's", "A Troll's", "A Goblin's", "Granny's", "The Third Pig's", "A Blind Mouse's",
+                "A Swamp Toad's", "A Dwarf's", "The Mob's"
+            ],
+            uncommonOwners: [
+                "The Guard's", "A Knight's", "The Baker's", "The Blacksmith's", "The Miller's", "A Merry Man's", "The Innkeeper's",
+                "The Woodcutter's", "The Farmer's", "The Jester's", "The Stable Boy's", "The Witch's", "A Squire's",
+                "The Beekeeper's"
+            ],
+            uncommonSuffixes: [
+                'of the Village', 'of the Windmill', 'of the Angry Mob', 'of the Merry Band', 'of the Old Mill', 'of the Beanstalk',
+                'of the Three Bears', 'of the Royal Ball', 'of the Castle Guard', 'of the Muddy Path', 'of the Glass Coffin',
+                'of the Seven Dwarfs', 'of the Wishing Well', 'of the Gingerbread House'
+            ],
+            heroOwners: [
+                "Shrek's", "Fiona's", "Donkey's", "Dragon's", "Gingy's", "Farquaad's", "Pinocchio's", "Puss in Boots'",
+                "Fairy Godmother's", "The Big Bad Wolf's", "King Harold's", "Queen Lillian's", "Prince Charming's", "Mongo's",
+                "Thelonious'", "The Muffin Man's", "Doris'", "Captain Hook's", "Rumpelstiltskin's", "Merlin's"
+            ],
+            // Read after a Legendary name: "Onionfang, Bane of Farquaad"
+            legendaryTitles: [
+                'Bane of Farquaad', 'Terror of Duloc', 'Pride of the Swamp', 'Eater of Waffles', 'Friend of Donkeys',
+                'Breaker of Curses', 'Voice of the Bog', 'Doom of Princes', 'Light of the Swamp', 'Keeper of Layers',
+                'Lord of the Outhouse', 'Slayer of Mornings', 'Scourge of Bakers', 'Hope of the Ogres', 'Herald of the Stink',
+                'Last of Its Kind'
+            ],
+            legendaryDeeds: [
+                'That Ate Duloc', 'That Would Not Shut Up', 'That Slew the Dragon', 'That Married a Donkey', 'That Fell in the Swamp',
+                'That Had Layers', 'That Crashed a Wedding', 'That Kissed the Frog', 'That Broke the Curse',
+                'That Escaped the Tower', 'That Bit the King', 'Shrek Sat On', 'That Stormed the Castle', 'That Stole the Waffles'
             ],
 
             // Places behind the items: files in images/booster/scenes/ (.webp). One is picked at random per card
@@ -524,28 +675,72 @@
 
         const PACK_SIZE = 6;
         const FOIL_CHANCE = 0.04;
+        const LONGEST_NAME = 34; // letters; keeps names on two lines so they do not squeeze the art
+        const LONGEST_LINE = 18; // letters that always fit on one line of a name
 
-        // Everything that depends on rarity: drop weight, stat and coin ranges, name style
+        // Special versions of a card; a card can be a foil and an alternate art at once.
+        // The names are printed on the card, the keys are used in class names
+        const FOILS = {
+            rainbow: { weight: 5, name: 'Rainbow foil' },
+            mirror: { weight: 3, name: 'Magic mirror foil' },
+            dust: { weight: 2, name: 'Fairy dust foil' }
+        };
+        const ALT_ARTS = {
+            'full-art': { chance: 0.044, name: 'Full art' },
+            sketch: { chance: 0.054, name: 'Drawn by Shrek', specialOnly: true } // 1.5% of all cards
+        };
+
+        // Makes a one-word Legendary name, such as Onionfang
+        function legendaryWord() {
+            return pick(data.legendaryPart1) + pick(data.legendaryPart2);
+        }
+
+        // Everything that depends on rarity: drop weight, stat and coin ranges, and the shapes a name can take
+        // (one is picked at random; a shape listed twice comes up twice as often)
         const RARITIES = {
             COMMON: {
                 weight: 50, stats: [-3, 8], gold: [0, 0], silver: [0, 5],
-                name: item => `${pick(data.commonPrefixes)} ${item}`
+                names: [
+                    item => `${pick(data.commonPrefixes)} ${item}`,
+                    item => `${pick(data.commonPrefixes)} ${item}`,
+                    item => `${pick(data.commonPrefixes)} ${item}`,
+                    item => `${pick(data.commonOwners)} ${pick(data.commonPrefixes)} ${item}`,
+                    item => `${item}, ${pick(data.commonFlaws)}`
+                ]
             },
             UNCOMMON: {
                 weight: 25, stats: [-2, 12], gold: [0, 2], silver: [0, 99],
-                name: item => `${pick(data.uncommonPrefixes)} ${item}`
+                names: [
+                    item => `${pick(data.uncommonPrefixes)} ${item}`,
+                    item => `${pick(data.uncommonPrefixes)} ${item}`,
+                    item => `${pick(data.uncommonOwners)} ${pick(data.uncommonPrefixes)} ${item}`,
+                    item => `${item} ${pick(data.uncommonSuffixes)}`
+                ]
             },
             RARE: {
                 weight: 15, stats: [5, 18], gold: [3, 25], silver: [0, 99], special: true,
-                name: item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`
+                names: [
+                    item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`,
+                    item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`,
+                    item => `${pick(data.heroOwners)} ${pick(data.rarePrefixes)} ${item}`
+                ]
             },
             EPIC: {
                 weight: 7, stats: [10, 25], gold: [26, 70], silver: [0, 99], special: true,
-                name: item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`
+                names: [
+                    item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`,
+                    item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`,
+                    item => `${pick(data.heroOwners)} ${pick(data.epicPrefixes)} ${item}`
+                ]
             },
             LEGENDARY: {
                 weight: 3, stats: [15, 35], gold: [71, 99], silver: [0, 99], special: true,
-                name: () => `${pick(data.legendaryPart1)}${pick(data.legendaryPart2)}`
+                names: [
+                    legendaryWord,
+                    legendaryWord,
+                    () => `${legendaryWord()}, ${pick(data.legendaryTitles)}`,
+                    item => `The ${item} ${pick(data.legendaryDeeds)}`
+                ]
             }
         };
         const ALL_RARITIES = Object.keys(RARITIES);
@@ -566,11 +761,23 @@
             return array[random(0, array.length - 1)];
         }
 
+        // Picks one of the given keys of a table according to the weights in it
+        function rollFrom(options, keys = Object.keys(options)) {
+            const total = keys.reduce((sum, key) => sum + options[key].weight, 0);
+            let roll = Math.random() * total;
+            return keys.find(key => (roll -= options[key].weight) < 0);
+        }
+
         // Picks one of the given rarities according to their weights
         function rollRarity(choices) {
-            const total = choices.reduce((sum, rarity) => sum + RARITIES[rarity].weight, 0);
-            let roll = Math.random() * total;
-            return choices.find(rarity => (roll -= RARITIES[rarity].weight) < 0);
+            return rollFrom(RARITIES, choices);
+        }
+
+        // Gives a card an alternate art, or most of the time null
+        function rollAltArt(rarity) {
+            let roll = Math.random();
+            return Object.keys(ALT_ARTS).filter(art => isSpecial(rarity) || !ALT_ARTS[art].specialOnly)
+                .find(art => (roll -= ALT_ARTS[art].chance) < 0) ?? null;
         }
 
         // Rolls the rarities of a pack; a pack with nothing special gets one card upgraded
@@ -580,6 +787,23 @@
                 rarities[random(0, PACK_SIZE - 1)] = rollRarity(SPECIAL_RARITIES);
             }
             return rarities;
+        }
+
+        // True when a name can be split into two lines that both fit on the card
+        function fitsTwoLines(name) {
+            const words = name.split(' ');
+            return name.length <= LONGEST_NAME && words.some((_, i) =>
+                words.slice(0, i).join(' ').length <= LONGEST_LINE && words.slice(i).join(' ').length <= LONGEST_LINE);
+        }
+
+        // Makes up a name for an item, trying again while it does not fit the card or says the item twice,
+        // such as "Waffles of the Last Waffle"
+        function itemName(rarity, type) {
+            const saidTwice = new RegExp(`${type} of the .*\\b${type.replace(/s$/, '')}s?\\b`);
+            let name;
+            do name = pick(RARITIES[rarity].names)(type);
+            while (!fitsTwoLines(name) || saidTwice.test(name));
+            return name;
         }
 
         // Builds one item of the given rarity
@@ -593,11 +817,12 @@
                 rarity,
                 type,
                 scene: pick(data.scenes),
-                name: rules.name(type),
+                name: itemName(rarity, type),
                 stats: [firstStat, secondStat].map(label => ({ label, value: random(...rules.stats) })),
                 description: `${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...').replace(/^./, first => first.toUpperCase()),
                 coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
-                isFoil: Math.random() < FOIL_CHANCE
+                foil: Math.random() < FOIL_CHANCE ? rollFrom(FOILS) : null,
+                altArt: rollAltArt(rarity)
             };
         }
 
@@ -643,9 +868,9 @@
         }
 
         // Draws an item: its picture from images/booster/ (made by claude/booster-bake.py)
-        function createItemArt(type) {
+        function createItemArt({ type, rarity, altArt }) {
             const picture = el('img', 'card-item');
-            picture.src = `images/booster/${type.toLowerCase()}.webp`;
+            picture.src = `images/booster/items/${type.toLowerCase()}-${rarity.toLowerCase()}${altArt === 'sketch' ? '-sketch' : ''}.webp`;
             picture.alt = '';
             return picture;
         }
@@ -672,9 +897,11 @@
             return row;
         }
 
-        // Draws the parts of a foil that go behind the item: rainbow and twinkling stars
-        function createFoilArt() {
-            return [el('div', 'foil-rainbow'), ...Array.from({ length: 3 }, () => el('div', 'foil-star'))];
+        // Draws the parts of a foil that go behind the item: its pattern and twinkling stars
+        function createFoilArt(foil) {
+            const pattern = el('div', foil === 'rainbow' ? 'foil-bands' : 'foil-sheet');
+            if (foil !== 'rainbow') pattern.append(el('i', ''), el('i', ''));
+            return [pattern, ...Array.from({ length: 3 }, () => el('div', 'foil-star'))];
         }
 
         // Makes a turned-over card lean toward the pointer; a foil's shine moves along.
@@ -683,6 +910,7 @@
         function followPointer(card) {
             const front = card.querySelector('.flip-front');
             const foil = card.querySelector('.foil');
+            const pop = card.querySelector('.card-pop');
             const lean = { x: 0, y: 0 };
             let target = { x: 0, y: 0 };
             let lastTime = 0;
@@ -695,6 +923,8 @@
                 const arrived = Math.abs(target.x - lean.x) + Math.abs(target.y - lean.y) < 0.05;
                 if (arrived) Object.assign(lean, target);
                 front.style.transform = `rotateY(180deg) rotateX(${lean.x}deg) rotateY(${lean.y}deg)`;
+                // A Legendary item slides further than its card leans, which reads as depth
+                if (pop) pop.style.transform = `translate(${lean.y * 0.075}em, ${lean.x * -0.075}em)`;
                 if (arrived) lastTime = 0;
                 else requestAnimationFrame(step);
             }
@@ -728,28 +958,38 @@
             card.querySelector('.flip-inner').animate({ rotate: ['0deg', '4deg', '-2.5deg', '0deg'] }, { duration: 300, delay });
         }
 
+        // Names the foil and alternate art of a card, or gives an empty text for a normal one
+        function versionNames(item) {
+            return [FOILS[item.foil]?.name, ALT_ARTS[item.altArt]?.name].filter(Boolean).join(' - ');
+        }
+
         // Draws the front of a card: the item in its scene, then name, stats and description
         function createCardFace(item) {
             const art = el('div', 'card-art');
-            art.style.backgroundImage = `url('images/booster/scenes/${item.scene}.webp')`;
-            if (item.isFoil) art.append(...createFoilArt());
-            art.append(createItemArt(item.type));
+            art.style.backgroundImage = `url('images/booster/scenes/${item.altArt === 'sketch' ? 'crayon/' : ''}${item.scene}.webp')`;
+            if (item.foil) art.append(...createFoilArt(item.foil));
+            if (item.rarity !== 'LEGENDARY') art.append(createItemArt(item)); // a Legendary item goes on top, see createFlipCard
+            const scrawled = item.altArt === 'sketch';
+            if (scrawled) art.append(el('div', `card-scrawl${item.description.length > 43 ? ' long' : ''}`, item.description));
 
             const text = el('div', 'card-text');
             text.append(
                 el('div', 'card-name', item.name),
-                el('div', 'card-label', `${item.isFoil ? 'Foil ' : ''}${item.rarity} ${item.type}`),
-                createStats(item.stats),
-                el('div', 'card-description', item.description)
+                el('div', 'card-label', `${item.foil ? 'Foil ' : ''}${item.rarity} ${item.type}`),
+                createStats(item.stats)
             );
+            if (!scrawled) text.append(el('div', 'card-description', item.description));
+            const versions = versionNames(item);
+            if (versions) text.append(el('div', 'card-print', versions));
 
             const content = el('div', 'card-content');
             content.append(...Array.from({ length: 4 }, () => el('i', 'card-gem')), art, text);
 
             const border = el('div', 'card-border');
             border.append(content);
-            if (item.isFoil) {
-                border.classList.add('foil');
+            if (item.altArt) border.classList.add(item.altArt);
+            if (item.foil) {
+                border.classList.add('foil', `foil-${item.foil}`);
                 border.append(el('div', 'foil-glare'));
             }
             return border;
@@ -768,6 +1008,11 @@
             back.addEventListener('click', () => flipCard(card, item));
             front.setAttribute('aria-hidden', 'true');
             front.append(createCardFace(item));
+            if (item.rarity === 'LEGENDARY') {
+                const pop = el('div', `card-pop${item.name.length > 20 ? ' long-name' : ''}${item.description.length > 32 ? ' long-joke' : ''}`);
+                pop.append(createItemArt(item));
+                front.append(pop);
+            }
 
             card.append(el('div', 'back-glow'));
             if (isSpecial(item.rarity)) card.append(el('div', 'burst'));
@@ -790,7 +1035,7 @@
             wobble(card, 400);
             packWorth.replaceChildren('Pack worth', createCoins(addCoins(turnedOver)));
             if (!reducedMotion.matches) packWorth.animate({ transform: ['none', 'scale(1.18) rotate(-1.5deg)', 'none'] }, 250);
-            announcer.textContent = `${item.isFoil ? 'FOIL ' : ''}${item.rarity} ${item.type}: ${item.name}`;
+            announcer.textContent = `${item.rarity} ${item.type}: ${item.name}. ${versionNames(item)}`;
         }
 
         // Slides the cards from a stack to a fan, then to their places in the grid

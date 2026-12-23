@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (2026-12-22)
+- Booster items now look as good as their rarity: dull Commons, polished Rares, glowing Epics, and Legendaries that burst out of the card.
+- Two new foils beside the rainbow one: Magic Mirror and Fairy Dust.
+- Two alternate arts to find: Full Art, and Drawn by Shrek (crayon, with the joke scrawled on the drawing) on Rare cards and better. A card can be a foil and an alternate art at once.
+- Far more item names, in new shapes: Commons with flaws, borrowed belongings, and Legendaries with titles and deeds.
+- Over 200 new jokes on the cards, most of them straight from the swamp.
+
 ## 0.6.1 (2026-12-22)
 - The Sun Space Map looks like an old 1970s space station screen, with new drawings for the sun and every stop.
 - A satellite, a comet and some asteroids now float near the route.
