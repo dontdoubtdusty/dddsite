@@ -6,7 +6,7 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 1. Make the Sword until it has the look. That picture is the anchor: save it as `claude/booster-art-anchor.png` and do not change it afterwards.
 2. Make every other item with the style text, one item line from the table, and the reference pictures listed below. Always the anchor, never the latest result: copying from copy to copy makes the style drift. Same tool and settings for all 35.
 3. Make the Onion and Outhouse next and look at all three on real cards. The owner approves them before the other 32 are made.
-4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `claude/booster-art/`, runs `py claude/booster-bake.py` (adds the shadow and writes `images/booster/`) and adds the names to `paintedItems` in `booster.html`.
+4. Ask for transparency with the tool's own setting, not in the prompt. Make pictures at 1024 x 1024 or larger, named after the item (`sword.png`). Claude trims them, shrinks them to about 512 px WebP in `claude/booster-art/`, runs `py claude/booster-bake.py` (adds the shadow and writes `images/booster/`) and adds a new item to `items` in `booster.html`.
 
 ## Style text (same for every item)
 > The first two attached pictures are frames from the first Shrek movie (2001). The third is a finished prop from the same set: match how simple, smooth and plain it is. Use them only as references for how the movie was rendered: its lighting, materials, colors and softness. Do not copy any character, clothing, frame or background from them. Make one new isolated prop that would look at home in the same shot, rendered by the same 2001 software.
@@ -16,12 +16,10 @@ Painted pictures for the 35 items in `booster.html`, in the look of the Shrek mo
 > Color: dusty, muted browns, grays and olives. Finish: slightly soft and hazy like old film, a bit stiff and artificial.
 > Whole object visible and centered, filling about 90 percent of a square frame, slight three-quarter view. No floor, no ground shadow, no characters, no hands, no text, no border, no outlines. The prop is:
 
-## Reference pictures (in this order, before the text)
-1. The owner's movie frame of the seven dwarfs on the dating show.
-2. The owner's movie frame of Shrek and Donkey in the arena.
-3. `claude/booster-art-anchor.png`, the finished Sword.
-
-The two frames are movie stills, so they are not in the repo. Ask the owner to send them again if they are missing.
+## Reference pictures
+The owner's movie frames are in `claude/movie-frames/` on the owner's PC. That folder is hidden from git on purpose (this repo is a public site). `claude/booster-paint.py` sends them in this order, before the text:
+- **Items:** `dwarfs.png`, `cornfield.png` (Shrek and Donkey between wooden carts; it replaces the arena frame used for the first three items), then `claude/booster-art-anchor.png`, the finished Sword.
+- **Places:** `sunflowers.png`, `duloc-gate.png`, `cornfield.png`.
 
 ## Settings that worked (Gemini API)
 - Model `gemini-nano-banana-3`, `generateContent`, with `generationConfig.imageConfig`: `aspectRatio` `1:1`, `imageSize` `1K`, `background` `TRANSPARENT`. The anchor goes in as an `inlineData` part (`image/png`) before the text.
@@ -29,7 +27,7 @@ The two frames are movie stills, so they are not in the repo. Ask the owner to s
 - About $0.034 per picture (December 2026), plus a little for thinking tokens.
 - Sword, Onion and Outhouse are made (18 calls over four rounds). The owner approved them on 2026-12-22 as the look for the rest.
 - What the earlier rounds got wrong: soft even light, too much shine, carved wear, cute bent shapes. The movie has one hard light with near-black shadows, dry matte surfaces, one even texture per material and plain sturdy shapes.
-- Item lines need the same treatment: a few big plain parts, and a short list of what to leave out (cracks, knots, hinges, frayed edges). Words like ragged, gnarled, ornate or battered bring the modern look back. All 32 other lines were rewritten this way on 2026-12-22; none of them has been tried yet.
+- Item lines need the same treatment: a few big plain parts, and a short list of what to leave out (cracks, knots, hinges, frayed edges). Words like ragged, gnarled, ornate or battered bring the modern look back. All 32 other lines were rewritten this way on 2026-12-22 and worked on the first try.
 
 ## Items
 | Item | File | Prompt line |
@@ -45,20 +43,20 @@ The two frames are movie stills, so they are not in the repo. Ask the owner to s
 | Boots | `boots.png` | one huge plain brown leather boot with a wide round toe, a thick flat sole and one simple folded cuff. No laces, no stitching, no mud |
 | Gauntlets | `gauntlets.png` | one big plain steel armored glove standing upright, thick simple fingers and one wide smooth cuff, a strip of brown leather at the wrist. No rivets, no small plates |
 | Cloak | `cloak.png` | a heavy hooded cloak in dusty red wool standing as if worn by nobody, the hood empty and nearly black inside, a few wide soft folds and one round dull gold clasp. No frayed edges, no pattern |
-| Staff | `staff.png` | a tall thick straight wooden staff, its top a simple fork holding one smooth pale blue ball, tilted diagonally. No twisting, no carving, no glow |
+| Staff | `staff.png` | a tall thick straight wooden staff, its top a simple fork holding one smooth pale blue ball, tilted diagonally. No twisting, no carving, no glow. Built extra thick and chunky, so it stays easy to see when the picture is small. |
 | Blade | `blade.png` | a plain curved cutlass with one wide smooth gray steel blade, a simple thick dull brass hand guard and a brown grip, tilted diagonally with the tip toward the upper left. No notches, no engraving |
 | Axe | `axe.png` | a heavy battle axe with two wide smooth gray steel blades and one thick straight brown wooden handle, tilted diagonally. No chips, no engraving, no wood knots |
 | Bow | `bow.png` | a thick plain curved wooden longbow with a straight pale string and one simple wooden arrow resting across it, three flat red fins at its end. No carving, no feathers |
-| Wand | `wand.png` | a slim plain pale wooden stick with one thick smooth five-pointed dull gold star on its end, tilted diagonally. No sparkles, no glow, no carving |
+| Wand | `wand.png` | a slim plain pale wooden stick with one thick smooth five-pointed dull gold star on its end, tilted diagonally. No sparkles, no glow, no carving. Built extra thick and chunky, so it stays easy to see when the picture is small. |
 | Orb | `orb.png` | one large smooth deep violet ball with a faint blurry cloud inside, resting on a plain thick dull brass ring with three short feet. No engraving, no glow |
 | Hammer | `hammer.png` | a massive plain wooden mallet, one thick barrel-shaped head with two wide flat iron bands and a thick straight handle, tilted diagonally. No cracks, no wood knots |
 | Dagger | `dagger.png` | a short plain dagger with one wide smooth gray steel blade, a thick straight dull gold crossguard, a dark brown grip and one round dark red stone at the end, tilted diagonally with the tip toward the upper left. No engraving |
-| Spear | `spear.png` | a guard's spear, shortened so it reads well in a square, with one broad smooth leaf-shaped steel tip, a thick straight wooden shaft and one plain band of red cloth below the tip, tilted diagonally with the tip toward the upper left. No frayed cloth |
+| Spear | `spear.png` | a guard's spear, shortened so it reads well in a square, with one broad smooth leaf-shaped steel tip, a thick straight wooden shaft and one plain band of red cloth below the tip, tilted diagonally with the tip toward the upper left. No frayed cloth. Built extra thick and chunky, so it stays easy to see when the picture is small. |
 | Mace | `mace.png` | a plain iron mace, one smooth dark iron ball with eight short thick blunt cones, on a thick straight wooden handle, tilted diagonally. No rust, no scratches |
 | Flail | `flail.png` | one smooth dark iron ball with a few short thick blunt cones, hanging from four big plain chain links on a thick straight wooden handle. No rust, no scratches |
-| Trident | `trident.png` | a plain dull gold trident, shortened so it reads well in a square, with three thick smooth pointed prongs on a thick straight shaft, tilted diagonally. No engraving, no small barbs |
+| Trident | `trident.png` | a plain dull gold trident, shortened so it reads well in a square, with three thick smooth pointed prongs on a thick straight shaft, tilted diagonally. No engraving, no small barbs. Built extra thick and chunky, so it stays easy to see when the picture is small. |
 | Crossbow | `crossbow.png` | a bulky plain crossbow, one thick brown wooden stock, one thick curved dark iron bow, a straight pale string and one short wooden bolt. No screws, no carving |
-| Scythe | `scythe.png` | a farmer's scythe, shortened so it reads well in a square, with one long smooth curved gray blade and a thick, gently curved wooden handle with one short grip. No rust, no notches |
+| Scythe | `scythe.png` | a farmer's scythe, shortened so it reads well in a square, with one long smooth curved gray blade and a thick, gently curved wooden handle with one short grip. No rust, no notches. Built extra thick and chunky, so it stays easy to see when the picture is small. |
 | Pitchfork | `pitchfork.png` | a farmer's pitchfork, shortened so it reads well in a square, with three thick smooth dark iron prongs and a thick straight wooden handle, tilted diagonally. No rust, no splinters |
 | Torch | `torch.png` | a thick straight wooden torch with one plain wrapped cloth head and a single soft, simple orange flame shaped like a teardrop, tilted slightly. No sparks, no smoke, no loose rags |
 | Crown | `crown.png` | a tall plain dull gold crown, one smooth band with five simple points each ending in a small ball, dark red velvet inside and three large smooth round stones on the band. No engraving, no sparkle |
@@ -71,22 +69,23 @@ The two frames are movie stills, so they are not in the repo. Ask the owner to s
 | Slipper | `slipper.png` | one simple smooth glass slipper with a short thick heel, pale cloudy blue glass with one small soft highlight. No sparkles, no engraving, no bow |
 
 ## Places
-One of these is picked at random behind each item. Made after the items' look is settled, with the two movie frames as references and not the Sword (it would end up in the picture). Same model and settings, except no transparency.
+One of these is picked at random behind each item. Painted with the movie frames as references and not the Sword (it would end up in the picture). Same model and settings, except no transparency.
 
-Claude shrinks them to 512 px WebP in `images/booster/scenes/` (about 15 to 30 KB each) and puts the file names in `scenes` in `booster.html`. The three `swamp-*` files there now are stand-ins cropped from `shrekbg.jpg`; delete them when the painted places are in.
+All 16 were painted on 2026-12-22. `claude/booster-paint.py` shrinks them to 512 px WebP in `images/booster/scenes/`; the file names are listed in `scenes` in `booster.html`.
 
 ### Style text (same for every place)
-> The two attached pictures are frames from the first Shrek movie (2001). Use them only as references for how the movie was rendered: its lighting, materials, colors and softness. Do not copy any character, clothing or place from them. Make one new empty place that could be a background shot in the same movie, rendered by the same 2001 software.
-> Lighting: one hard directional light from the upper left, deep shadows, light haze in the distance.
-> Shapes and materials: a few big plain forms with one simple, even, slightly blurry texture each. Completely matte. No fine clutter.
-> Composition: square, eye level. The middle is calm and a little brighter than the edges, because an object will stand there. The bottom third is plain open ground. The whole picture is slightly out of focus, like the background behind a close-up.
-> Color: dusty and muted, with one clear main color for the place. No characters, no animals, no text, no letters, no border. The place is:
+> The three attached pictures are frames from the first Shrek movie (2001). Use them only as references for how the movie draws places: its light, colors, textures and softness. Do not copy any character, vehicle, building or sign from them. Make one new empty place that could be a background shot in the same movie, rendered by the same 2001 software.
+> Lighting: one strong hard light from the upper left with crisp dark shadows, like the midday sun on the castle wall. For places at night, indoors or in space, one equally clear main light with the same deep shadows.
+> Shapes and materials: big plain solid forms, each covered by one simple repeating texture like the stone blocks and the gravel. Plants are many copies of one simple plant. Slightly stiff and artificial, never photo-real. Matte, no shine.
+> Color: clear and confident, like the plain blue sky over the yellow sunflowers. One main color for the place, plus one contrast color.
+> Composition: square, eye level. The middle is calm and a little brighter than the edges, because an object will stand there. The bottom third is plain open ground. The background is slightly soft, as behind a close-up.
+> No characters, no animals, no text, no letters, no border. The place is:
 
 | Place | File | Prompt line |
 |---|---|---|
 | Swamp | `swamp.png` | a quiet swamp clearing with a few thick mossy tree trunks, still dark green water at the sides and a flat muddy bank in front |
 | Dark forest | `dark-forest.png` | a dark forest with a few huge plain tree trunks, blue-gray mist between them and one shaft of pale light on a bare patch of ground |
-| Sunflower field | `sunflower-field.png` | a field of large simple sunflowers at golden hour, a dirt path in front and low soft hills behind |
+| Sunflower field | `sunflower-field.png` | rows of large simple sunflowers under a plain deep blue sky, a bare dirt path in front and low green hills behind |
 | Windmill farm | `windmill-farm.png` | one plain stone windmill on a round green hill at sunset, a simple wooden fence and flat grass in front |
 | Village market | `village-market.png` | a small medieval village square with a few plain timber houses, two striped market stalls and flat cobblestones in front, nobody around |
 | Castle hall | `castle-hall.png` | a tall empty stone castle hall with thick round pillars, long plain red banners and one hard beam of light on the stone floor |
@@ -99,4 +98,4 @@ Claude shrinks them to 512 px WebP in `images/booster/scenes/` (about 15 to 30 K
 | Neon city | `neon-city.png` | a rainy night street in a city of tall plain towers with large simple glowing pink and blue signs without letters, wet flat pavement in front |
 | Space station | `space-station.png` | the empty deck of a space station with plain thick metal walls, one huge round window showing a big ringed planet, and a smooth metal floor |
 | Inside a computer | `inside-a-computer.png` | a tiny city inside a computer: a flat green circuit board as the ground, big plain black chips as buildings, copper lines as roads and a few soft glowing lights |
-| Cheese world | `cheese-world.png` | a land made entirely of cheese: rolling yellow hills with big round holes, a pale cheese cliff, a slow river of melted cheese and a flat cheese floor in front, under a warm cream sky |
+| Cheese world | `cheese-world.png` | a land made entirely of cheese in deep warm orange-yellow like old cheddar, under a clear pale blue sky: tall cheese cliffs on the left and right edges full of very big round dark holes, rolling cheese hills with big holes behind, a slow river of melted cheese and a flat cheese floor in front |

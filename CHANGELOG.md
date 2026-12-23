@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 (2026-12-22)
+- All 35 booster items now have painted art in the style of the first Shrek movie, from darts to a glass slipper.
+- 16 places to find them in, from the swamp and a dungeon to a neon city, a space station and a world made of cheese.
+
 ## 0.5.0 (2026-12-22)
 - New booster cards that look like real cards: a storybook page with parchment, gold lines and rarity gems, in the shape of a playing card.
 - Every item now stands in a place, picked at random for each card.
