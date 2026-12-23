@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64" width="256" height="256">
+  <radialGradient id="glow"><stop offset="0.4" stop-color="#ffc800" stop-opacity="0.4"/><stop offset="1" stop-color="#ffc800" stop-opacity="0"/></radialGradient>
+  <circle r="32" fill="url(#glow)"/>
+  <path d="M4.9 -18.4L6.5 -11.3L13.4 -13.4L11.3 -6.5L18.4 -4.9L13 0L18.4 4.9L11.3 6.5L13.4 13.4L6.5 11.3L4.9 18.4L0 13L-4.9 18.4L-6.5 11.3L-13.4 13.4L-11.3 6.5L-18.4 4.9L-13 0L-18.4 -4.9L-11.3 -6.5L-13.4 -13.4L-6.5 -11.3L-4.9 -18.4L0 -13Z" fill="#ffcc55" stroke="#ffcc55" stroke-width="1.7" stroke-linejoin="round"/>
+  <path d="M-13.500-6.500H13.500V-4L12.300-3.500C12.300 1 9.500 3 6.700 3C3.300 3 1.700 .5 1.200-2Q0-3.200-1.200-2C-1.700 .5-3.300 3-6.700 3C-9.500 3-12.300 1-12.300-3.500L-13.500-4Z" fill="#150e08"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-9.500-1.500Q-9.300-3.700-7.300-4M3.800-1.500Q4-3.700 6-4" stroke="#ffcc55" stroke-width="1.3"/>
+    <path d="M-5 6.500Q0 10.500 5 6.500" stroke="#150e08" stroke-width="1.7"/>
+  </g>
+</svg>

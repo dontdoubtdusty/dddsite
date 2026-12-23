@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-22)
+- The Sun Space Map looks like an old 1970s space station screen, with new drawings for the sun and every stop.
+- A satellite, a comet and some asteroids now float near the route.
+
 ## 0.6.0 (2026-12-22)
 - All 35 booster items now have painted art in the style of the first Shrek movie, from darts to a glass slipper.
 - 16 places to find them in, from the swamp and a dungeon to a neon city, a space station and a world made of cheese.

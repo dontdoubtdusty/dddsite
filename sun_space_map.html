@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Sun Space Map</title>
   <link rel="icon" href="sun_icon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&family=VT323&display=swap" rel="stylesheet">
 
   <style>
     * { box-sizing: border-box; }
@@ -87,20 +87,33 @@
       width: 64px;
       height: 64px;
       margin: -32px 0 0 -32px;
-      background: url('sun_icon.png') center / 56% no-repeat, radial-gradient(closest-side, rgba(255,200,0,0.6) 40%, rgba(255,200,0,0));
+      background: url('sun_lit.svg') center / 100% no-repeat;
       will-change: transform;
       pointer-events: none;
     }
     .map { display: block; width: 100%; aspect-ratio: 7 / 4; background: #0f0a08; }
-    .leg { fill: none; stroke: #d4a055; stroke-width: 2.5; stroke-linecap: round; }
-    .leg.done { opacity: 0.55; }
-    .leg.current { stroke: #ffcc66; stroke-dasharray: 2 8; }
-    .leg.glow { stroke: #ffcc66; stroke-width: 9; opacity: 0.1; }
+    /* The route: a thin beam with a glow and small tick marks. The leg being flown is dotted */
+    .leg { fill: none; stroke: #ffc873; stroke-width: 1.1; }
+    .leg.done { opacity: 0.6; }
+    .leg.ticks { stroke-width: 6; stroke-dasharray: 1 15; opacity: 0.45; }
+    .leg.current { stroke-width: 2; stroke-dasharray: 2 7; }
+    .leg.glow { stroke-width: 6; opacity: 0.1; }
+
+    /* The drawings */
+    .look path { fill: none; stroke: #ffc873; stroke-linecap: round; stroke-linejoin: round; }
+    .look .beam { stroke-width: 1; }
+    .look .halo { stroke-width: 3.4; opacity: 0.17; }
+    .look .dot { stroke-width: 1.7; }
+    .look .facet { stroke-width: 0.6; opacity: 0.4; }
+    .look .accent { stroke: var(--accent); }
+    .look .body { fill: #150e08; stroke: none; }
+    .look .gap { stroke: #150e08; stroke-width: 3.6; }
+    #scenery { opacity: 0.5; }
     .label {
-      fill: #f0d9bd;
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 500;
-      letter-spacing: 0.04em;
+      fill: #ffc873;
+      font-family: 'VT323', monospace;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       stroke: #0f0a08;
       stroke-width: 0.35em;
       stroke-linejoin: round;
@@ -182,67 +195,110 @@
           <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
             <path d="M40 0H0V40" fill="none" stroke="#ffb450" stroke-opacity="0.13" />
           </pattern>
-          <radialGradient id="shade" cx="0.35" cy="0.3" r="0.85">
-            <stop offset="0.35" stop-color="#000" stop-opacity="0" />
-            <stop offset="1" stop-color="#000" stop-opacity="0.7" />
-          </radialGradient>
-          <clipPath id="disc"><circle r="16" /></clipPath>
 
-          <!-- One drawing per "look", each about 32 units across and centered on 0,0 -->
-          <g id="look-home">
-            <circle r="16" fill="#5b7f8c" />
-            <path d="M-16 3q8-6 15 0t17-1v14h-32z" fill="#7a9a5c" clip-path="url(#disc)" />
-            <circle r="16" fill="url(#shade)" />
-            <path d="M-7-13v-9h14v9z" fill="#f0d9bd" />
-            <path d="M-10-21L0-30l10 9z" fill="#c8483c" />
-            <path d="M-2-13v-6h4v6z" fill="#5a3a1c" />
+          <!-- One drawing per "look", each about 32 units across and centered on 0,0. Straight strokes with a
+               bright dot at each corner, like a 1970s vector screen. The glow is a wide faint stroke, not a blur -->
+          <g id="look-home" class="look" style="--accent: #6cc8dc">
+            <path class="halo" d="M6-11L6-19L10-19L10-8" />
+            <path class="beam" d="M6-11L6-19L10-19L10-8" />
+            <path class="dot" d="M6 -11h0M6 -19h0M10 -19h0M10 -8h0" />
+            <path class="body" d="M12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7Z" />
+            <path class="halo" d="M12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7Z" />
+            <path class="beam" d="M12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7Z" />
+            <path class="dot" d="M12.1 -7h0M14 0h0M12.1 7h0M7 12.1h0M0 14h0M-7 12.1h0M-12.1 7h0M-14 0h0M-12.1 -7h0" />
+            <path class="body" d="M-16-5L0-20L16-5Z" />
+            <path class="facet" d="M-12.100 7L-3 7M3 7L12.100 7M0-20L-6-5M0-20L6-5" />
+            <path class="halo accent" d="M-16-5L0-20L16-5Z" />
+            <path class="beam accent" d="M-16-5L0-20L16-5Z" />
+            <path class="dot accent" d="M-16 -5h0M0 -20h0M16 -5h0" />
+            <path class="halo" d="M-3 13.500L-3 3L3 3L3 13.500M-10-1.500L-6-1.500L-6 2.500L-10 2.500ZM6-1.500L10-1.500L10 2.500L6 2.500Z" />
+            <path class="beam" d="M-3 13.500L-3 3L3 3L3 13.500M-10-1.500L-6-1.500L-6 2.500L-10 2.500ZM6-1.500L10-1.500L10 2.500L6 2.500Z" />
           </g>
-          <g id="look-cat" fill="#d4a055">
-            <path d="M-14 1L-13-15L-5-10Q0-11 5-10L13-15L14 1Q14 13 0 13T-14 1z" />
-            <g fill="none" stroke="#0f0a08" stroke-width="1.7" stroke-linecap="round">
-              <path d="M-8-1q2.500-3 5 0M3-1q2.500-3 5 0M-4 6q2 3 4 0q2 3 4 0" />
-            </g>
-            <path d="M-2 3h4L0 5.500z" fill="#0f0a08" />
-            <path d="M-12 4l-8-2M-12 7l-8 1M12 4l8-2M12 7l8 1" fill="none" stroke="#d4a055" stroke-width="1.200" stroke-linecap="round" />
+          <g id="look-cat" class="look" style="--accent: #f08a7c">
+            <path class="body" d="M-12-6L-12-18L-5-13L5-13L12-18L12-6L14 1L10 10L3 14L-3 14L-10 10L-14 1Z" />
+            <path class="facet" d="M-5-13L0-7L5-13M-12-6L0-7L12-6M-3 14L0 8L3 14M-10 10L0 8L10 10" />
+            <path class="halo" d="M-12-6L-12-18L-5-13L5-13L12-18L12-6L14 1L10 10L3 14L-3 14L-10 10L-14 1Z" />
+            <path class="beam" d="M-12-6L-12-18L-5-13L5-13L12-18L12-6L14 1L10 10L3 14L-3 14L-10 10L-14 1Z" />
+            <path class="dot" d="M-12 -6h0M-12 -18h0M-5 -13h0M5 -13h0M12 -18h0M12 -6h0M14 1h0M10 10h0M3 14h0M-3 14h0M-10 10h0M-14 1h0" />
+            <path class="halo" d="M-8.500-1.500L-5.500-4.500L-2.500-1.500M2.500-1.500L5.500-4.500L8.500-1.500M-4 3.200L-2 5L0 3.200L2 5L4 3.200" />
+            <path class="beam" d="M-8.500-1.500L-5.500-4.500L-2.500-1.500M2.500-1.500L5.500-4.500L8.500-1.500M-4 3.200L-2 5L0 3.200L2 5L4 3.200" />
+            <path class="halo accent" d="M-1.500-1L1.500-1L0 .8ZM-9.500-10L-9.500-13.500L-7-11.800M9.500-10L9.500-13.500L7-11.800" />
+            <path class="beam accent" d="M-1.500-1L1.500-1L0 .8ZM-9.500-10L-9.500-13.500L-7-11.800M9.500-10L9.500-13.500L7-11.800" />
+            <path class="gap" d="M14-2L21-2L22 1L14 6L0 8.500L-14 7L-21 3M-21 3L-21-2L-18-4" />
+            <path class="halo" d="M14-2L21-2L22 1L14 6L0 8.500L-14 7L-21 3" />
+            <path class="beam" d="M14-2L21-2L22 1L14 6L0 8.500L-14 7L-21 3" />
+            <path class="dot" d="M14 -2h0M21 -2h0M22 1h0M14 6h0M0 8.500h0M-14 7h0M-21 3h0" />
+            <path class="halo accent" d="M-21 3L-21-2L-18-4" />
+            <path class="beam accent" d="M-21 3L-21-2L-18-4" />
+            <path class="dot accent" d="M-21 3h0M-21 -2h0M-18 -4h0" />
           </g>
-          <g id="paw" fill="#d4a055">
-            <path d="M0 0c4 0 6 3 6 5.500S3 9 0 8.500S-6 8-6 5.500S-4 0 0 0z" />
-            <ellipse cx="-6.500" cy="-1" rx="2" ry="2.800" /><ellipse cx="-2.500" cy="-4.500" rx="2" ry="2.900" />
-            <ellipse cx="2.500" cy="-4.500" rx="2" ry="2.900" /><ellipse cx="6.500" cy="-1" rx="2" ry="2.800" />
+          <g id="look-paws" class="look" style="--accent: #f08a7c">
+            <path class="body" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="facet" d="M0-14L0-9M-14 0L-9 0M14 0L9 0M0 14L0 9M-9.900-9.900L-7-7M9.900-9.900L7-7M9.900 9.900L6 7M-9.900 9.900L-6 7" />
+            <path class="halo" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="beam" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="dot" d="M0 -14h0M7 -12.1h0M12.1 -7h0M14 0h0M12.1 7h0M7 12.1h0M0 14h0M-7 12.1h0M-12.1 7h0M-14 0h0M-12.1 -7h0M-7 -12.1h0" />
+            <path class="halo accent" d="M0-.5L4 2.500L5 6L2.500 7.500L0 6.500L-2.500 7.500L-5 6L-4 2.500ZM-3-8L-1.200-5.500L-2.500-2.800L-4.300-5.200ZM3-8L4.300-5.200L2.500-2.800L1.200-5.500ZM-8-3.500L-5.800-1.800L-6.200 1L-8.500-.8ZM8-3.500L8.500-.8L6.200 1L5.800-1.800Z" />
+            <path class="beam accent" d="M0-.5L4 2.500L5 6L2.500 7.500L0 6.500L-2.500 7.500L-5 6L-4 2.500ZM-3-8L-1.200-5.500L-2.500-2.800L-4.300-5.200ZM3-8L4.300-5.200L2.500-2.800L1.200-5.500ZM-8-3.500L-5.800-1.800L-6.200 1L-8.500-.8ZM8-3.500L8.500-.8L6.200 1L5.800-1.800Z" />
           </g>
-          <g id="look-paws">
-            <use href="#paw" transform="translate(-9 6) rotate(20)" />
-            <use href="#paw" transform="translate(9 -7) rotate(20)" />
+          <g id="look-infected" class="look" style="--accent: #9fce4a">
+            <path class="halo accent" d="M8-11L12-18L18-18L19-14L16-13M-11-8L-17-11L-21-7L-19-3L-17-5M9 11L13 18L18 17L17 13M-8 11L-12 18L-17 16L-16 12M-4-13L-6-19L-11-18L-10-15" />
+            <path class="beam accent" d="M8-11L12-18L18-18L19-14L16-13M-11-8L-17-11L-21-7L-19-3L-17-5M9 11L13 18L18 17L17 13M-8 11L-12 18L-17 16L-16 12M-4-13L-6-19L-11-18L-10-15" />
+            <path class="dot accent" d="M8 -11h0M12 -18h0M18 -18h0M19 -14h0M16 -13h0M-11 -8h0M-17 -11h0M-21 -7h0M-19 -3h0M-17 -5h0M9 11h0M13 18h0M18 17h0M17 13h0M-8 11h0M-12 18h0M-17 16h0M-16 12h0M-4 -13h0M-6 -19h0M-11 -18h0M-10 -15h0" />
+            <path class="body" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="facet" d="M-12.100-7L-5-4.500M0-14L0-6M12.100-7L5-4.500M12.100 7L5 4M0 14L0 6M-12.100 7L-5 4.500" />
+            <path class="halo" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="beam" d="M0 -14L7 -12.1L12.1 -7L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="dot" d="M0 -14h0M7 -12.1h0M12.1 -7h0M14 0h0M12.1 7h0M7 12.1h0M0 14h0M-7 12.1h0M-12.1 7h0M-14 0h0M-12.1 -7h0M-7 -12.1h0" />
+            <path class="halo" d="M-10.500 1L-5-4.500L0-6L5-4.500L10.500-1L5 4L0 6L-5 4.500Z" />
+            <path class="beam" d="M-10.500 1L-5-4.500L0-6L5-4.500L10.500-1L5 4L0 6L-5 4.500Z" />
+            <path class="halo accent" d="M-3-1.700L0-3.500L3-1.700L3 1.700L0 3.500L-3 1.700ZM0-1.500L0 1.500" />
+            <path class="beam accent" d="M-3-1.700L0-3.500L3-1.700L3 1.700L0 3.500L-3 1.700ZM0-1.500L0 1.500" />
           </g>
-          <g id="look-infected">
-            <g fill="none" stroke="#7d8f3a" stroke-width="2.500" stroke-linecap="round">
-              <path d="M-12-10q-8-3-7-10M12-11q7-1 9-8M14 9q8 1 8 8M-13 10q-6 4-10 1" />
-            </g>
-            <circle r="16" fill="#8fa644" />
-            <g clip-path="url(#disc)">
-              <path d="M-18-5q10 6 18 0t18 2v6q-9-5-18 0t-18-1z" fill="#6d8232" />
-              <circle cx="-6" cy="8" r="3.500" fill="#59692a" /><circle cx="6" cy="-9" r="2.800" fill="#59692a" />
-              <circle cx="8" cy="9" r="2" fill="#c9d47a" /><circle cx="-7" cy="-8" r="1.800" fill="#c9d47a" />
-            </g>
-            <circle r="16" fill="url(#shade)" />
+          <g id="look-ruins" class="look" style="--accent: #ff6a55">
+            <path class="halo accent" d="M12-13L15.500-14L16.500-10.500L13.500-9.500ZM17.500-7L20-6.500L18.500-4Z" />
+            <path class="beam accent" d="M12-13L15.500-14L16.500-10.500L13.500-9.500ZM17.500-7L20-6.500L18.500-4Z" />
+            <path class="dot accent" d="M12 -13h0M15.500 -14h0M16.500 -10.500h0M13.500 -9.500h0M17.500 -7h0M20 -6.500h0M18.500 -4h0" />
+            <path class="body" d="M0 -14L4 -13L4.5 -9.5L8 -9L8.5 -5L12.5 -4L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="facet" d="M-7 12.100L-3 5M7 12.100L3 5M0 14L0 5" />
+            <path class="halo" d="M0 -14L4 -13L4.5 -9.5L8 -9L8.5 -5L12.5 -4L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="beam" d="M0 -14L4 -13L4.5 -9.5L8 -9L8.5 -5L12.5 -4L14 0L12.1 7L7 12.1L0 14L-7 12.1L-12.1 7L-14 0L-12.1 -7L-7 -12.1Z" />
+            <path class="dot" d="M0 -14h0M4 -13h0M4.5 -9.5h0M8 -9h0M8.5 -5h0M12.5 -4h0M14 0h0M12.1 7h0M7 12.1h0M0 14h0M-7 12.1h0M-12.1 7h0M-14 0h0M-12.1 -7h0M-7 -12.1h0" />
+            <path class="halo" d="M-13 5L-9.500 5L-9.500-4.500L-5.500-1.500L-5.500 5L-2.500 5L-2.500-9L0-9L0-6.500L2.500-6.500L2.500 5L5.500 5L5.500-2L9.500 .5L9.500 5L13 5" />
+            <path class="beam" d="M-13 5L-9.500 5L-9.500-4.500L-5.500-1.500L-5.500 5L-2.500 5L-2.500-9L0-9L0-6.500L2.500-6.500L2.500 5L5.500 5L5.500-2L9.500 .5L9.500 5L13 5" />
+            <path class="halo accent" d="M-7.500 .5L-7.500 2.500M0-3.500L0-2M0 .5L0 2M7.500 2L7.500 3" />
+            <path class="beam accent" d="M-7.500 .5L-7.500 2.500M0-3.500L0-2M0 .5L0 2M7.500 2L7.500 3" />
           </g>
-          <g id="look-ruins">
-            <circle r="16" fill="#8c3a34" />
-            <g clip-path="url(#disc)">
-              <path d="M-16 16V3h5v-6h5v5h4V-9h5V1h3v-5h5v7h6v13z" fill="#2a1414" />
-              <path d="M-9 1v2M-9 6v2M1-5v2M1 1v2M1 7v2M9 0v2M9 6v2" stroke="#ffb450" stroke-width="1.600" />
-            </g>
-            <circle r="16" fill="url(#shade)" />
+          <g id="look-planet" class="look" style="--accent: #b79be8">
+            <path class="body" d="M0 -11.5L5.7 -10L10 -5.8L11.5 0L10 5.7L5.7 10L0 11.5L-5.7 10L-10 5.8L-11.5 0L-10 -5.8L-5.8 -10Z" />
+            <path class="facet" d="M0-11.500L-4-3L-11.500 0M0-11.500L4-3L11.500 0M-4-3L4-3L0 6L-4-3M0 6L-5.800 10M0 6L5.800 10" />
+            <path class="halo" d="M0 -11.5L5.7 -10L10 -5.8L11.5 0L10 5.7L5.7 10L0 11.5L-5.7 10L-10 5.8L-11.5 0L-10 -5.8L-5.8 -10Z" />
+            <path class="beam" d="M0 -11.5L5.7 -10L10 -5.8L11.5 0L10 5.7L5.7 10L0 11.5L-5.7 10L-10 5.8L-11.5 0L-10 -5.8L-5.8 -10Z" />
+            <path class="dot" d="M0 -11.5h0M5.7 -10h0M10 -5.8h0M11.5 0h0M10 5.7h0M5.7 10h0M0 11.5h0M-5.7 10h0M-10 5.8h0M-11.5 0h0M-10 -5.8h0M-5.8 -10h0" />
+            <path class="gap" d="M11-3.500L19-6.500L20.500-4L12 2.500L0 5.500L-12 7L-20 6L-19.500 3L-11.300 .5" />
+            <path class="halo accent" d="M11-3.500L19-6.500L20.500-4L12 2.500L0 5.500L-12 7L-20 6L-19.500 3L-11.300 .5" />
+            <path class="beam accent" d="M11-3.500L19-6.500L20.500-4L12 2.500L0 5.500L-12 7L-20 6L-19.500 3L-11.300 .5" />
+            <path class="dot accent" d="M11 -3.500h0M19 -6.500h0M20.500 -4h0M12 2.500h0M0 5.500h0M-12 7h0M-20 6h0M-19.500 3h0M-11.300 .5h0" />
           </g>
-          <g id="look-planet">
-            <circle r="13" fill="#b9793f" />
-            <circle r="13" fill="url(#shade)" />
-            <path d="M-12 5C-26 13-18 13 0 6S26-10 12-5" fill="none" stroke="#f0d9bd" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Scenery: only for show, not part of the trip -->
+          <g id="scene-asteroids" class="look">
+            <path class="halo" d="M-9-5L-3-8L3-5L4 1L-1 5L-8 3ZM-9-5L-4-2L3-5M-4-2L-1 5M9 3L13 1L16 4L14 8L9 7ZM8-9L11-10L12-7L9-6Z" />
+            <path class="beam" d="M-9-5L-3-8L3-5L4 1L-1 5L-8 3ZM-9-5L-4-2L3-5M-4-2L-1 5M9 3L13 1L16 4L14 8L9 7ZM8-9L11-10L12-7L9-6Z" />
+          </g>
+          <g id="scene-satellite" class="look">
+            <path class="halo" d="M-4-3L4-3L4 4L-4 4ZM-4 0L-7 0M4 0L7 0M-17-4L-7-4L-7 4L-17 4ZM7-4L17-4L17 4L7 4ZM-12-4L-12 4M12-4L12 4M0-3L0-8M-4-11L0-8L4-11" />
+            <path class="beam" d="M-4-3L4-3L4 4L-4 4ZM-4 0L-7 0M4 0L7 0M-17-4L-7-4L-7 4L-17 4ZM7-4L17-4L17 4L7 4ZM-12-4L-12 4M12-4L12 4M0-3L0-8M-4-11L0-8L4-11" />
+          </g>
+          <g id="scene-comet" class="look">
+            <path class="halo" d="M-10 1L-7-3L-2-3L0 1L-3 5L-8 5ZM-7-3L-5 1L-8 5M-5 1L0 1M1-3L18-10M3 0L13-3M2 4L20 0" />
+            <path class="beam" d="M-10 1L-7-3L-2-3L0 1L-3 5L-8 5ZM-7-3L-5 1L-8 5M-5 1L0 1M1-3L18-10M3 0L13-3M2 4L20 0" />
           </g>
         </defs>
 
         <g id="stars" fill="#fff"></g>
         <rect width="700" height="400" fill="url(#grid)" />
+        <g id="scenery"></g>
         <g id="legs"></g>
         <g id="stops"></g>
         <g id="labels"></g>
@@ -293,6 +349,16 @@
         date: '09.9', log: 'Set course for Home. Morale high. Snacks critical.' },
     ];
 
+    // Things drifting in the background, only for show. They hold still
+    //   look   asteroids, satellite or comet
+    //   size   1 is normal
+    const SCENERY = [
+      { look: 'comet', x: 632, y: 62, size: 1 },
+      { look: 'satellite', x: 335, y: 52, size: 0.9 },
+      { look: 'asteroids', x: 62, y: 92, size: 1 },
+      { look: 'asteroids', x: 335, y: 285, size: 0.8 },
+    ];
+
     const SPEED = 95;        // how fast the sun flies, in map units per second
     const REST = 1.5;        // seconds the sun waits at the end before starting over
     const COUNTDOWN = 4.73;  // where the countdown starts, in units nobody can explain
@@ -334,9 +400,14 @@
       const cy = (a.y + b.y) / 2 - (b.x - a.x) * bend;
       const last = i === visits.length - 1;
       const d = `M${a.x} ${a.y}Q${cx} ${cy} ${b.x} ${b.y}`;
-      if (last) draw('path', { class: 'leg glow', d }, $('legs'));
+      draw('path', { class: 'leg glow', d }, $('legs'));
+      if (!last) draw('path', { class: 'leg ticks', d }, $('legs'));
       const leg = draw('path', { class: last ? 'leg current' : 'leg done', d }, $('legs'));
       legs.push(leg);
+    }
+
+    for (const { look, x, y, size } of SCENERY) {
+      draw('use', { href: '#scene-' + look, transform: `translate(${x} ${y}) scale(${size})` }, $('scenery'));
     }
 
     // Stops and their names
@@ -351,7 +422,7 @@
     function fit() {
       const scale = map.clientWidth / 700;
       if (!scale) return;
-      const font = Math.min(24, Math.max(13, 16 * scale)) / scale;
+      const font = Math.min(34, Math.max(19, 23 * scale)) / scale;
       const iconScale = Math.max(1, 0.8 / scale);
       for (const { stop, icon, label } of marks) {
         icon.setAttribute('transform', `translate(${stop.x} ${stop.y}) scale(${iconScale})`);
