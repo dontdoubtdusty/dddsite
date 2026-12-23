@@ -24,6 +24,6 @@ My personal projects site, live at [dontdoubtdusty.com](https://dontdoubtdusty.c
 
 **Calendars and misc**
 - `colorcalendar.html`: 365 Days of New Year's Colors.
-- `birbs.html`: looping animation of five Birb Cube birds (unlisted, share the link).
+- `birbs.html` and `birbs.mp4`: five Birb Cube birds in sunglasses, dancing to disco (unlisted, share the link).
 - `cinco-de-mayo-nachos.html`, `recipes.html`.
 - `sun_space_map.html`, `the_eye.html`, `town/town.html`.

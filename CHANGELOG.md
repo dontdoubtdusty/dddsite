@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.14.0 (2026-12-23)
+- The birds on `birbs.html` got sunglasses and learned to dance. Tap for disco.
+
 ## 0.13.0 (2026-12-23)
 - New page, `birbs.html`: five Birb Cube birds moving on a little round stage, in a loop.
 
