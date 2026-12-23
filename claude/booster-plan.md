@@ -4,7 +4,7 @@ Written 2026-12-22, at the end of the session that built version 0.7.0. Delete t
 The owner's decisions and words are in `claude/decisions.md` (the lines about booster cards); read those first.
 
 ## Where it stands
-Version 0.7.0 is committed and pushed with 35 items. Left: the 12 new items below, waiting for Gemini credits. They become 0.8.0,
+Version 0.7.0 is committed and pushed with 35 items. Left: the 12 new items below, waiting for Gemini credits. They become the next minor version (0.8.0 to 0.10.0 went to sounds, outlines and stats),
 with their own changelog entry.
 
 - `booster.html`: the page. Word lists and `items` are in `data`; `itemName` keeps names to 34 letters.
@@ -39,7 +39,7 @@ https://aistudio.google.com/projects, then carry on from step 2. Nothing was pai
 2. `py claude/booster-paint.py Candle Waffles Parfait Gumdrop Poster Carriage Apple Beans Egg Lute Balloon Kebab`, then look at
    every picture. Redo the bad ones with `--again`.
 3. The same command with `--crayon`, and look again. The crayon version is drawn from the painting, so paint first.
-4. Add the names to `items` in `booster.html`, bake, rebuild the gallery.
+4. Add the names to `items` and a fitting stat for each to `itemStats` in `booster.html`, bake, rebuild the gallery.
 5. Done: names read well with all 12 (checked in code). `itemName` no longer says an item twice ("Waffles of the Last Waffle").
 
 The key is in the owner's Windows user settings, and a session may not see it. Pass it on for the one command without printing it:
