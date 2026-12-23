@@ -4,6 +4,7 @@
 - [S] Booster 0.12.0 (2026-12-22): owner checks the live page: no diagonal streak when tilting, and a made-of item now and then (all in `claude/booster-gallery.html`).
 - [S] Sun map (2026-12-22): owner checks the live page in Firefox and on the phone, and names the next game for a new stop.
 - [S] Checkup due (2026-12-22): last 2026-12-10 at 0.1.0.
+- [S] Disco birbs 0.14.0 (2026-12-23): owner listens to the music and tries `birbs.html` on the phone.
 
 ## Sessions
 | # | Date | Version | Done | Next |
@@ -22,3 +23,4 @@
 | 12 | 2026-12-22 | - | claude/bench.mjs now deletes the throwaway browser profile on exit, with retries (leftovers had filled C:). Ran after the change: pass, nothing left behind. Pushed (6a74ee2); no app change. | Nothing from this. |
 | 13 | 2026-12-22 | 0.11.0 | The 12 new booster items painted (26 paid pictures, about $0.90 by the earlier price), with crayon versions, stats and changelog; gallery page works again (it lacked the sound button since 0.8.0). Checked in Firefox without acceleration: old and new items run at the same speed (20 to 36 fps). Pushed. | Owner dislikes the Poster and saw a diagonal seam in the shine: `claude/booster-plan.md`, in a new session. |
 | 14 | 2026-12-22 | 0.12.0 | Booster 0.12.0: diagonal streak fixed (the shimmer on the hidden card back was drawn over a leaning front; cards also run faster, Commons 32 to 60 fps in Firefox without acceleration), new crude Poster, and Rare or better items made of what their joke names (ten code-made textures, 1410 pictures, 27 MB, about one in 11 packs). Checked in Firefox on desktop and at 390 px, no missing pictures. Pushed. | Owner checks the live page. Then booster phase 1: the binder. |
+| 15 | 2026-12-23 | - | birbs.html (unlisted): the Birb Cube bird loop went up as 0.13.0 (21f45ec), then became the disco version in 0.14.0 (bb3dd69): sunglasses, a dance at 120 BPM, original music in birbs.mp4, tap for sound. Checked in headless Firefox (autoplay, tap, loop, no dropped frames, kick within 16 ms of the bounce); live files match. Pushed. | Owner listens to the music and tries the page on the phone. |
