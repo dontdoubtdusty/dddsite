@@ -213,6 +213,9 @@
             60%, 100% { transform: translateX(300%) rotate(20deg); }
         }
         .flip-back:disabled { cursor: default; }
+        /* Once turned away the back leaves the scene. A leaning front tilts through it, and Firefox then drew
+           half of the shimmer over the face, cut off along a diagonal line */
+        .flipped .flip-back { visibility: hidden; transition: visibility 0s 0.3s; }
         .flip-front {
             transform: rotateY(180deg);
         }
@@ -727,6 +730,30 @@
             // At most 7 letters, so two always fit on one line of a card
             stats: ['NOM', 'SHAME', 'GLORY', 'CHAOS', 'LAYERS', 'STINK', 'ROAR', 'SASS', 'MUD', 'WAFFLES', 'CHARM', 'OGRE', 'STOMP'],
             badStats: ['SHAME', 'STINK'], // the less the better, so a plus is red and a minus is green
+            // Jokes that name something you can see. On a Rare or better with a "looks like" opener the item is made of it.
+            // Written exactly as in names/comparisons.txt; pictures by claude/booster-stuff.py
+            stuff: {
+                ice: ["frostbite", "icy daggers", "an ice shard", "ice", "Snow White's glass coffin", "Snow White's cold feet", "void’s chill",
+                    "shattered crystal"],
+                lava: ["molten lava", "dragonfire", "flame’s kiss", "a Dronkey's first flame", "lava", "burning", "a knight the dragon toasted",
+                    "dragon breath", "a spark", "dragon sneeze", "hot peppers", "an angry mob's only torch"],
+                gold: ["treasure a dragon sat on", "a crown for a very small king", "a coin from the moat", "a dragon's savings", "Farquaad’s crown",
+                    "glory eternal", "victory", "magic bean prices"],
+                slime: ["toad sauce", "saliva", "outhouse runoff", "fizzy swamp water", "expired potion", "a jar of leeches", "used cauldron grease",
+                    "cauldron water", "moat water", "a mysterious puddle", "a slug burger", "grease", "swamp at midnight", "Shrek's swamp", "miasma",
+                    "a potent brew", "a flat potion", "sulfur", "eel skin"],
+                mud: ["Shrek's morning mud shower", "dirt from under an ogre's toe", "a mud bath", "poo", "literal shit", "muck", "grime", "filth",
+                    "dung", "dronkey dung", "a filthy peasant", "fresh horse shit", "old horse shit", "medium-aged horse shit", "the earth",
+                    "squatting in a swamp", "bad shit", "poop scoops", "poop loops"],
+                cheese: ["stolen mouse cheese", "butter", "buttermilk", "pancakes", "waffles", "macaroni and bees"],
+                chocolate: ["Gingy’s frosting", "muffin crumbs", "chocolate rivers", "chocolate", "sour gumdrop buttons",
+                    "a tortured gingerbread man", "sugar crumbs off Gingy", "stale gingerbread house", "spider web candy", "ice cream", "vanilla",
+                    "Gingy's missing leg", "chewed gumdrop", "maple syrup"],
+                stone: ["Duloc marble", "marble pillars", "a sword stuck in a stone", "the third pig's bricks", "sand", "a wall Shrek walked through"],
+                mold: ["mold", "mildew", "rust", "decay", "stale muffins"],
+                stars: ["fairy dust", "moonlight", "sunlight", "starlight", "magic", "a star Donkey wished on", "a lantern full of fairies",
+                    "ground-up fairy wings", "the sky", "twilight"]
+            },
             // The stat that suits each item; it is always the first one on the card
             itemStats: {
                 Darts: 'CHAOS', Sword: 'GLORY', Shield: 'GLORY', Amulet: 'CHARM', Ring: 'CHARM', Helmet: 'GLORY', Boots: 'STOMP',
@@ -904,12 +931,23 @@
             return { label, value: data.badStats.includes(label) ? -score : score, good: score > 0, perfect };
         }
 
+        // Openers about how something looks; "Smells like ice" should not turn an item into ice
+        const LOOKS_LIKE = /resembl|look|texture/;
+
+        // What an item is made of when its opener and joke say so, or null
+        function stuffOf(opener, joke) {
+            if (!LOOKS_LIKE.test(opener)) return null;
+            return Object.keys(data.stuff).find(stuff => data.stuff[stuff].includes(joke)) ?? null;
+        }
+
         // Builds one item of the given rarity
         function generateItem(rarity) {
             const rules = RARITIES[rarity];
             const type = pick(data.items);
             const firstStat = data.itemStats[type] ?? pick(data.stats);
             const secondStat = pick(data.stats.filter(stat => stat !== firstStat));
+            const opener = pick(data.descriptions);
+            const joke = pick(data.comparisons);
 
             return {
                 rarity,
@@ -918,7 +956,8 @@
                 name: itemName(rarity, type),
                 stats: [firstStat, secondStat].map(label => rollStat(label, rules.stats)),
                 ribbon: rarity === 'LEGENDARY' ? pick(data.legendaryStats) : null,
-                description: `${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...').replace(/^./, first => first.toUpperCase()),
+                stuff: isSpecial(rarity) ? stuffOf(opener, joke) : null,
+                description: `${opener} ${joke}.`.replace(/\.{2,}$/, '...').replace(/^./, first => first.toUpperCase()),
                 coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
                 foil: Math.random() < FOIL_CHANCE ? rollFrom(FOILS) : null,
                 altArt: rollAltArt(rarity)
@@ -1115,9 +1154,13 @@
         }
 
         // Draws an item: its picture from images/booster/ (made by claude/booster-bake.py)
-        function createItemArt({ type, rarity, altArt }) {
+        function createItemArt({ type, rarity, altArt, stuff }) {
             const picture = el('img', 'card-item');
-            picture.src = `images/booster/items/${type.toLowerCase()}-${rarity.toLowerCase()}${altArt === 'sketch' ? '-sketch' : ''}.webp`;
+            const [item, tier] = [type.toLowerCase(), rarity.toLowerCase()];
+            // Shrek draws the plain item, whatever his joke says
+            picture.src = altArt === 'sketch' ? `images/booster/items/${item}-${tier}-sketch.webp`
+                : stuff ? `images/booster/stuff/${item}-${stuff}-${tier}.webp`
+                : `images/booster/items/${item}-${tier}.webp`;
             picture.alt = '';
             return picture;
         }

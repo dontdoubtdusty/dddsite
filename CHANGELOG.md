@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.0 (2026-12-22)
+- Some Rare or better booster items now are what their joke says. If it "looks a lot like ice", it is ice; the others are lava, gold, slime, cheese, mud, chocolate, stone, mold and stars. About one in 11 packs has one.
+- Turned-over booster cards no longer show a pale streak cut off along a diagonal when you tilt them, and they move more smoothly.
+- The Poster has a new drawing, by a villager who saw something and cannot draw.
+
 ## 0.11.0 (2026-12-22)
 - 12 new booster items: an earwax Candle, Waffles, a Parfait, a Gumdrop, a wanted Poster, an onion Carriage, a poison Apple, magic Beans, a golden Egg, a Lute, a toad Balloon and a weedrat Kebab.
 - Each one also has its own crayon drawing by Shrek to find.

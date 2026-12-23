@@ -49,9 +49,10 @@ HTML = '''<!DOCTYPE html>
         let scene = 'swamp';
 
         // Draws one face-up card, or a note when that version does not exist
-        function show(type, rarity, foil, altArt) {
-            if (altArt && ALT_ARTS[altArt].specialOnly && !isSpecial(rarity)) return el('div', 'missing', 'Rare and better only');
-            const item = { ...generateItem(rarity), type, name: itemName(rarity, type), scene, foil, altArt };
+        function show(type, rarity, foil, altArt, stuff = null) {
+            if ((stuff || ALT_ARTS[altArt]?.specialOnly) && !isSpecial(rarity)) return el('div', 'missing', 'Rare and better only');
+            const item = { ...generateItem(rarity), type, name: itemName(rarity, type), scene, foil, altArt, stuff };
+            if (stuff) item.description = `Looks a lot like ${pick(data.stuff[stuff])}.`;
             const card = createFlipCard(item, 0);
             card.classList.add('placed', 'flipped');
             const slot = el('div', 'card-slot');
@@ -63,9 +64,10 @@ HTML = '''<!DOCTYPE html>
         function draw() {
             const every = itemChoice.value === 'Every item';
             const rows = every ? data.items.map(type => [type, type, null, null])
-                : VERSIONS.map(([foil, altArt]) => [versionNames({ foil, altArt }) || 'Normal', itemChoice.value, foil, altArt]);
-            table.replaceChildren(...rows.flatMap(([title, type, foil, altArt]) =>
-                [el('div', 'row-name', title), ...ALL_RARITIES.map(rarity => show(type, rarity, foil, altArt))]));
+                : VERSIONS.map(([foil, altArt]) => [versionNames({ foil, altArt }) || 'Normal', itemChoice.value, foil, altArt])
+                    .concat(Object.keys(data.stuff).map(stuff => [`Made of ${stuff}`, itemChoice.value, null, null, stuff]));
+            table.replaceChildren(...rows.flatMap(([title, type, foil, altArt, stuff]) =>
+                [el('div', 'row-name', title), ...ALL_RARITIES.map(rarity => show(type, rarity, foil, altArt, stuff))]));
         }
 
         itemChoice.append(...[...data.items, 'Every item'].map(type => new Option(type)));

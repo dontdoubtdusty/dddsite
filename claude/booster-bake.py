@@ -113,11 +113,10 @@ def paper_cutout(item, alpha, edge):
     return result
 
 
-# One item at one rarity, with its shadow and aura baked in so the browser has nothing to blur
-def bake_item(name, tier, sketch=False):
-    look = TIERS[tier]
-    rng = np.random.default_rng(sum(map(ord, name + tier)))
-    source = Image.open(f'claude/booster-art/{"crayon/" if sketch else ""}{name}.webp').convert('RGBA')
+# An item with its shadow and aura baked in, so the browser has nothing to blur.
+# The seed text decides where dirt and stars land (booster-stuff.py uses this too)
+def dress_item(source, seed, look, sketch=False):
+    rng = np.random.default_rng(sum(map(ord, seed)))
     source = source.crop(source.getchannel('A').getbbox())
     pad = (round(source.width * ROOM), round(source.height * ROOM))
     item = Image.new('RGBA', (source.width + 2 * pad[0], source.height + 2 * pad[1]))
@@ -135,6 +134,13 @@ def bake_item(name, tier, sketch=False):
     result.alpha_composite(painted)
     if 'sparks' in look:
         add_sparks(result, alpha, look, rng)
+    return result
+
+
+# One painted item at one rarity
+def bake_item(name, tier, sketch=False):
+    source = Image.open(f'claude/booster-art/{"crayon/" if sketch else ""}{name}.webp').convert('RGBA')
+    result = dress_item(source, name + tier, TIERS[tier], sketch)
     result.save(OUT / 'items' / f'{name}-{tier}{"-sketch" if sketch else ""}.webp', quality=82)
 
 

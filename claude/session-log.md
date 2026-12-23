@@ -1,7 +1,7 @@
 # Session log
 
 ## Open reminders
-- [S] Booster after 0.11.0 (2026-12-22): shine seam, a new Poster, and flavor text that shows on Rare and better items: `claude/booster-plan.md`.
+- [S] Booster 0.12.0 (2026-12-22): owner checks the live page: no diagonal streak when tilting, and a made-of item now and then (all in `claude/booster-gallery.html`).
 - [S] Sun map (2026-12-22): owner checks the live page in Firefox and on the phone, and names the next game for a new stop.
 - [S] Checkup due (2026-12-22): last 2026-12-10 at 0.1.0.
 
@@ -21,3 +21,4 @@
 | 11 | 2026-12-22 | 0.10.0 | Booster 0.8.0 to 0.10.0, pushed (54654f3, 2fa0a05): sounds made in the browser with a mute button, face-down outlines (blue Rare, purple Epic or Legendary) with a bell each, a fitting stat per item with icons, clearer number ranges, perfect rolls, Legendary ribbon, fart on dud packs. Checked in Edge and in Firefox without acceleration (17 ms typical frame); all stat pairs fit one line at seven widths. | Binder: Q&A running in its own session, nothing built yet. Owner listens to the sounds. The 12 new items still wait for Gemini credits. |
 | 12 | 2026-12-22 | - | claude/bench.mjs now deletes the throwaway browser profile on exit, with retries (leftovers had filled C:). Ran after the change: pass, nothing left behind. Pushed (6a74ee2); no app change. | Nothing from this. |
 | 13 | 2026-12-22 | 0.11.0 | The 12 new booster items painted (26 paid pictures, about $0.90 by the earlier price), with crayon versions, stats and changelog; gallery page works again (it lacked the sound button since 0.8.0). Checked in Firefox without acceleration: old and new items run at the same speed (20 to 36 fps). Pushed. | Owner dislikes the Poster and saw a diagonal seam in the shine: `claude/booster-plan.md`, in a new session. |
+| 14 | 2026-12-22 | 0.12.0 | Booster 0.12.0: diagonal streak fixed (the shimmer on the hidden card back was drawn over a leaning front; cards also run faster, Commons 32 to 60 fps in Firefox without acceleration), new crude Poster, and Rare or better items made of what their joke names (ten code-made textures, 1410 pictures, 27 MB, about one in 11 packs). Checked in Firefox on desktop and at 390 px, no missing pictures. Pushed. | Owner checks the live page. Then booster phase 1: the binder. |
