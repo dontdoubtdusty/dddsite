@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.0 (2026-12-22)
+- 12 new booster items: an earwax Candle, Waffles, a Parfait, a Gumdrop, a wanted Poster, an onion Carriage, a poison Apple, magic Beans, a golden Egg, a Lute, a toad Balloon and a weedrat Kebab.
+- Each one also has its own crayon drawing by Shrek to find.
+
 ## 0.10.0 (2026-12-22)
 - Booster card stats suit the item: Onions have LAYERS, Boots have STOMP, and an Outhouse has STINK. Each stat has its own little icon.
 - Better cards now have clearly better numbers. SHAME and STINK are bad, so less of them is green.

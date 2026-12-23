@@ -111,6 +111,25 @@
         .again-button:hover { filter: brightness(1.12); }
         .again-button.waiting { visibility: hidden; }
 
+        /* Sound on/off, in the corner of the page */
+        .sound-button {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 20;
+            width: 44px;
+            height: 44px;
+            padding: 10px;
+            border: 2px solid #4a5a22;
+            border-radius: 50%;
+            background: rgba(20, 22, 10, 0.75);
+            color: #ffd700;
+        }
+        /* On phones and tablets the cards reach the corner, so the button goes below them */
+        @media (max-width: 1199px) { .sound-button { position: static; display: block; margin: 16px auto 0; } }
+        .sound-button svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .sound-button[aria-pressed="true"] .sound-waves, .sound-button[aria-pressed="false"] .sound-cross { display: none; }
+
         /* Rarity colors, used by borders, labels, icons, glow and burst */
         .rarity-common    { --rarity: #9d9d9d; --rarity-text: #b5b5b5; }
         .rarity-uncommon  { --rarity: #1eff00; --rarity-text: #1eff00; }
@@ -150,20 +169,35 @@
             border-radius: 0.75em;
             backface-visibility: hidden;
         }
-        /* The back never shows a rarity color; the shimmer below only hints at how good the card is */
+        /* The back itself is the same for every card; the outline and shimmer below hint at how good it is */
         .flip-back {
             padding: 0;
             border: 0;
             background: url('.././cardbackshr.jpg') center / cover;
             overflow: hidden;
         }
+        /* Outline around a face-down Rare or better, lit once the ordinary cards are turned over. Blue is a Rare;
+           Epic and Legendary are both purple on purpose, so a Legendary stays a surprise until the flip */
+        .back-outline {
+            position: absolute;
+            inset: -3em;
+            background: center / 100% 100% no-repeat;
+            opacity: 0;
+            transition: opacity 0.35s ease-out;
+            pointer-events: none;
+        }
+        .back-outline::after { content: ''; position: absolute; inset: 2.75em; border-radius: 1em; background: var(--outline); }
+        .outline-blue   { --outline: #2f8fff; background-image: url('../images/booster/glow/rare.webp'); }
+        .outline-purple { --outline: #b04dff; background-image: url('../images/booster/glow/epic.webp'); }
+        .lit .back-outline { opacity: 1; }
+        .flipped .back-outline { opacity: 0; }
         /* Face-down shimmer: a band of light sweeps across the back. Slight on a Rare;
            brighter, wider and more frequent on Epic and Legendary, which look alike on purpose */
         .rarity-rare { --shimmer: 0.4; --shimmer-width: 45%; --shimmer-time: 4s; }
         .rarity-epic, .rarity-legendary { --shimmer: 0.85; --shimmer-width: 80%; --shimmer-time: 2s; }
-        .rarity-rare.placed .flip-back::after,
-        .rarity-epic.placed .flip-back::after,
-        .rarity-legendary.placed .flip-back::after {
+        .rarity-rare.lit .flip-back::after,
+        .rarity-epic.lit .flip-back::after,
+        .rarity-legendary.lit .flip-back::after {
             content: '';
             position: absolute;
             top: -20%;
@@ -343,10 +377,38 @@
             font: bold 0.7em/1.2 system-ui, sans-serif;
         }
         .stat-value { font-size: 1.3em; }
+        .stat-label { font-size: 0.88em; }
+        .card-stats.wide { font-size: 0.62em; } /* two long names still fit on one line */
         /* Stat chips: green helps, red hurts */
-        .stat { padding: 0.12em 0.5em 0.16em; border-radius: 0.4em; box-shadow: 0 0.14em 0 rgba(0, 0, 0, 0.4); color: #fff; }
+        .stat { display: flex; align-items: center; gap: 0.22em; padding: 0.12em 0.4em 0.16em; border-radius: 0.4em; box-shadow: 0 0.14em 0 rgba(0, 0, 0, 0.4); color: #fff; }
         .stat.plus  { background: #2f7d1d; }
         .stat.minus { background: #b02a20; }
+        .stat-icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+        .stat-icon .solid { fill: currentColor; }
+        /* The highest number a rarity can roll */
+        .stat.perfect { outline: 0.13em solid #ffd23e; }
+        .stat.perfect .stat-value { color: #ffe066; }
+        /* The absurd extra of a Legendary: a gold ribbon over the bottom edge of the card, where it takes no room */
+        .card-ribbon {
+            position: absolute;
+            left: 50%;
+            bottom: -0.75em;
+            translate: -50% 0;
+            padding: 0.4em 1.5em;
+            background: linear-gradient(#ffe98f, #e2a51c);
+            clip-path: polygon(0 0, 100% 0, calc(100% - 0.6em) 50%, 100% 100%, 0 100%, 0.6em 50%);
+            font: bold 0.75em/1 system-ui, sans-serif;
+            white-space: nowrap;
+            color: #4a2500;
+        }
+        /* Stats thump onto the card one after the other once it is turned over (playStamps makes the sound) */
+        .flipped .stat { animation: stamp 0.2s ease-in 0.65s backwards; }
+        .flipped .stat + .stat { animation-delay: 0.85s; }
+        .flipped .card-ribbon { animation: stamp 0.2s ease-in 1.05s backwards; }
+        @keyframes stamp {
+            0%  { opacity: 0; transform: scale(1.9) rotate(-6deg); }
+            75% { opacity: 1; transform: scale(0.92); }
+        }
         .card-description { margin-top: 0.5em; font-size: 0.75em; line-height: 1.15; font-style: italic; }
 
         /* Small print naming a foil or alternate art, like the collector line on a real card */
@@ -540,6 +602,7 @@
     </style>
 </head>
 <body>
+    <button id="soundButton" type="button" style="display: none"></button> <!-- the copied sound code looks for it -->
     <main class="container">
         <div class="controls">
             <label>Item <select id="itemChoice"></select></label>
@@ -577,7 +640,8 @@
             
             items: ['Darts', 'Sword', 'Shield', 'Amulet', 'Ring', 'Helmet', 'Boots', 'Gauntlets', 'Cloak', 'Staff', 'Blade', 'Axe', 'Bow', 'Wand', 'Orb',
                 'Hammer', 'Dagger', 'Spear', 'Mace', 'Flail', 'Trident', 'Crossbow', 'Scythe', 'Pitchfork', 'Torch',
-                'Crown', 'Potion', 'Tome', 'Lantern', 'Cauldron', 'Key', 'Mirror', 'Slipper', 'Onion', 'Outhouse'],
+                'Crown', 'Potion', 'Tome', 'Lantern', 'Cauldron', 'Key', 'Mirror', 'Slipper', 'Onion', 'Outhouse',
+                'Candle', 'Waffles', 'Parfait', 'Gumdrop', 'Poster', 'Carriage', 'Apple', 'Beans', 'Egg', 'Lute', 'Balloon', 'Kebab'],
             
             rareSuffixes: [
                 'of the Onion', 'of the Swamp', 'of the Donkey', 'of the Ogre', 'of the Gingerbread Man', 'of the Dragoness',
@@ -657,7 +721,24 @@
                 'wizard-tower', 'tavern', 'royal-garden', 'misty-graveyard', 'neon-city', 'space-station', 'inside-a-computer', 'cheese-world'
             ],
 
-            stats: ['NOM', 'SHAME', 'GLORY', 'POWER', 'SPEED', 'WISDOM', 'CHAOS', 'ORDER', 'LUCK', 'GRIT'],
+            // At most 7 letters, so two always fit on one line of a card
+            stats: ['NOM', 'SHAME', 'GLORY', 'CHAOS', 'LAYERS', 'STINK', 'ROAR', 'SASS', 'MUD', 'WAFFLES', 'CHARM', 'OGRE', 'STOMP'],
+            badStats: ['SHAME', 'STINK'], // the less the better, so a plus is red and a minus is green
+            // The stat that suits each item; it is always the first one on the card
+            itemStats: {
+                Darts: 'CHAOS', Sword: 'GLORY', Shield: 'GLORY', Amulet: 'CHARM', Ring: 'CHARM', Helmet: 'GLORY', Boots: 'STOMP',
+                Gauntlets: 'OGRE', Cloak: 'SASS', Staff: 'CHAOS', Blade: 'GLORY', Axe: 'OGRE', Bow: 'SASS', Wand: 'CHARM',
+                Orb: 'CHAOS', Hammer: 'STOMP', Dagger: 'SASS', Spear: 'ROAR', Mace: 'STOMP', Flail: 'CHAOS', Trident: 'ROAR',
+                Crossbow: 'CHAOS', Scythe: 'ROAR', Pitchfork: 'MUD', Torch: 'ROAR', Crown: 'GLORY', Potion: 'CHARM', Tome: 'LAYERS',
+                Lantern: 'CHARM', Cauldron: 'NOM', Key: 'SASS', Mirror: 'SASS', Slipper: 'CHARM', Onion: 'LAYERS', Outhouse: 'STINK',
+                Candle: 'STINK', Waffles: 'WAFFLES', Parfait: 'LAYERS', Gumdrop: 'SASS', Poster: 'SHAME', Carriage: 'LAYERS',
+                Apple: 'CHAOS', Beans: 'CHAOS', Egg: 'GLORY', Lute: 'CHARM', Balloon: 'OGRE', Kebab: 'NOM'
+            },
+            // Printed on the gold ribbon of a Legendary; at most 18 letters
+            legendaryStats: [
+                '+1 DONKEY', 'ALL THE LAYERS', '+1 ANGRY MOB', 'FREE WAFFLES', 'BITES BACK', '+1 SWAMP', 'OGRE APPROVED',
+                "WON'T SHUT UP", 'SMELLS ROYAL', '+1 DRAGON', 'STILL WARM', 'KNOWS A GUY', '+99 PARFAIT', 'NO PRINCES'
+            ],
             comparisons: ['chocolate', 'velvet', 'marble', 'glass', 'steel', 'silk', 'smoke', 'lightning', 'water', 'fire', 'ice', 'stone', 'wood', 'gold'],
             descriptions: ['looks kind of like'],
 
@@ -678,6 +759,8 @@
 
         const PACK_SIZE = 6;
         const FOIL_CHANCE = 0.04;
+        const DUD_GOLD = 12; // a pack worth less gold than this is a dud and gets the fart
+        const PERFECT_CHANCE = 0.03; // per stat, for the highest number of its rarity
         const LONGEST_NAME = 34; // letters; keeps names on two lines so they do not squeeze the art
         const LONGEST_LINE = 18; // letters that always fit on one line of a name
 
@@ -698,11 +781,11 @@
             return pick(data.legendaryPart1) + pick(data.legendaryPart2);
         }
 
-        // Everything that depends on rarity: drop weight, stat and coin ranges, and the shapes a name can take
+        // Everything that depends on rarity: drop weight, stat and coin ranges, face-down outline color, and the shapes a name can take
         // (one is picked at random; a shape listed twice comes up twice as often)
         const RARITIES = {
             COMMON: {
-                weight: 50, stats: [-3, 8], gold: [0, 0], silver: [0, 5],
+                weight: 50, stats: [-5, 5], gold: [0, 0], silver: [0, 5],
                 names: [
                     item => `${pick(data.commonPrefixes)} ${item}`,
                     item => `${pick(data.commonPrefixes)} ${item}`,
@@ -712,7 +795,7 @@
                 ]
             },
             UNCOMMON: {
-                weight: 25, stats: [-2, 12], gold: [0, 2], silver: [0, 99],
+                weight: 25, stats: [2, 10], gold: [0, 2], silver: [0, 99],
                 names: [
                     item => `${pick(data.uncommonPrefixes)} ${item}`,
                     item => `${pick(data.uncommonPrefixes)} ${item}`,
@@ -721,7 +804,7 @@
                 ]
             },
             RARE: {
-                weight: 15, stats: [5, 18], gold: [3, 25], silver: [0, 99], special: true,
+                weight: 15, stats: [9, 16], gold: [3, 25], silver: [0, 99], special: true, outline: 'blue',
                 names: [
                     item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`,
                     item => `${pick(data.rarePrefixes)} ${item} ${pick(data.rareSuffixes)}`,
@@ -729,7 +812,7 @@
                 ]
             },
             EPIC: {
-                weight: 7, stats: [10, 25], gold: [26, 70], silver: [0, 99], special: true,
+                weight: 7, stats: [15, 24], gold: [26, 70], silver: [0, 99], special: true, outline: 'purple',
                 names: [
                     item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`,
                     item => `${pick(data.epicPrefixes)} ${item} ${pick(data.epicSuffixes)}`,
@@ -737,7 +820,7 @@
                 ]
             },
             LEGENDARY: {
-                weight: 3, stats: [15, 35], gold: [71, 99], silver: [0, 99], special: true,
+                weight: 3, stats: [23, 35], gold: [71, 99], silver: [0, 99], special: true, outline: 'purple',
                 names: [
                     legendaryWord,
                     legendaryWord,
@@ -809,11 +892,20 @@
             return name;
         }
 
+        // Rolls one stat: never 0, and the highest number only on a lucky perfect roll.
+        // Bad stats are turned around, so a good card has less of them
+        function rollStat(label, [min, max]) {
+            const perfect = Math.random() < PERFECT_CHANCE;
+            let score = max;
+            if (!perfect) do score = random(min, max - 1); while (score === 0);
+            return { label, value: data.badStats.includes(label) ? -score : score, good: score > 0, perfect };
+        }
+
         // Builds one item of the given rarity
         function generateItem(rarity) {
             const rules = RARITIES[rarity];
             const type = pick(data.items);
-            const firstStat = pick(data.stats);
+            const firstStat = data.itemStats[type] ?? pick(data.stats);
             const secondStat = pick(data.stats.filter(stat => stat !== firstStat));
 
             return {
@@ -821,7 +913,8 @@
                 type,
                 scene: pick(data.scenes),
                 name: itemName(rarity, type),
-                stats: [firstStat, secondStat].map(label => ({ label, value: random(...rules.stats) })),
+                stats: [firstStat, secondStat].map(label => rollStat(label, rules.stats)),
+                ribbon: rarity === 'LEGENDARY' ? pick(data.legendaryStats) : null,
                 description: `${pick(data.descriptions)} ${pick(data.comparisons)}.`.replace(/\.{2,}$/, '...').replace(/^./, first => first.toUpperCase()),
                 coins: { gold: random(...rules.gold), silver: random(...rules.silver), copper: random(0, 99) },
                 foil: Math.random() < FOIL_CHANCE ? rollFrom(FOILS) : null,
@@ -840,6 +933,11 @@
             return { gold: Math.floor(total / 10000), silver: Math.floor(total / 100) % 100, copper: total % 100 };
         }
 
+        // True for a full pack worth next to nothing
+        function isDud(items) {
+            return items.length === PACK_SIZE && addCoins(items).gold < DUD_GOLD;
+        }
+
         // Replaces the built-in lists with the longer ones in names/, when they can be loaded
         async function loadDataFromFiles() {
             await Promise.all(['comparisons', 'descriptions'].map(async file => {
@@ -853,6 +951,149 @@
                 }
             }));
         }
+
+        // ---------- Sound ----------
+        // All sounds are made in the browser, except the fart, which is a small file shared with dice.html
+
+        const MUTE_KEY = 'boosterMuted';
+        const soundButton = document.getElementById('soundButton');
+        let muted = readMuted();
+        let audio = null;  // made on the first click; browsers do not allow sound before that
+        let volume = null; // everything plays through this, so muting also cuts off a sound halfway
+        let noise = null;  // two seconds of hiss that the paper sounds are cut from
+        let lastFlip = -1;
+
+        // Reads the saved choice; some private windows do not allow saving, then sound is on
+        function readMuted() {
+            try { return localStorage.getItem(MUTE_KEY) === 'true'; } catch { return false; }
+        }
+
+        // Shows and applies the current sound choice
+        function applyMuted() {
+            soundButton.setAttribute('aria-pressed', muted);
+            if (volume) volume.gain.value = muted ? 0 : 1;
+        }
+
+        // Gets the sound ready, or does nothing in a browser without it
+        function startAudio(context = window.AudioContext && (audio ?? new AudioContext())) {
+            if (!context) return;
+            if (context !== audio) {
+                audio = context;
+                volume = audio.createGain();
+                volume.connect(audio.destination);
+                noise = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+                const samples = noise.getChannelData(0);
+                for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+                applyMuted();
+                loadFart();
+            }
+            if (audio.state === 'suspended') audio.resume().catch(() => {});
+        }
+
+        // Plays a source that swells to its loudness and dies away; all times are in seconds
+        function playSwell(source, start, swell, length, loudness) {
+            const gain = audio.createGain();
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(loudness, start + swell);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+            source.connect(gain).connect(volume);
+        }
+
+        // A bit of hiss whose pitch slides from one height to another: paper and air
+        function playHiss({ delay = 0, swell = 0.005, length, from, to = from, loudness }) {
+            const start = audio.currentTime + delay;
+            const source = audio.createBufferSource();
+            const filter = audio.createBiquadFilter();
+            source.buffer = noise;
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(from, start);
+            filter.frequency.exponentialRampToValueAtTime(to, start + length);
+            playSwell(source.connect(filter), start, swell, length, loudness);
+            source.start(start, Math.random() * (2 - length), length);
+        }
+
+        // The wrapper tearing: a rising hiss with many small crackles in it
+        function playRip() {
+            if (!audio) return;
+            playHiss({ swell: 0.3, length: 0.5, from: 1500, to: 5000, loudness: 0.25 });
+            for (let i = 0; i < 22; i++) {
+                playHiss({ delay: i * 0.02 + Math.random() * 0.015, length: 0.03, from: 1800 + i * 150, loudness: 0.2 + Math.random() * 0.45 });
+            }
+        }
+
+        // A card turning over: a short swish, then a tap as it lands
+        function playFlip() {
+            // Without animations several cards turn at the same moment; one sound is enough then
+            if (!audio || audio.currentTime - lastFlip < 0.05) return;
+            lastFlip = audio.currentTime;
+            playHiss({ swell: 0.07, length: 0.2, from: 900, to: 2600, loudness: 0.55 });
+            playHiss({ delay: 0.2, length: 0.06, from: 700, loudness: 0.95 });
+        }
+
+        // A card being dealt onto the table: only the tap, softer
+        function playDeal(delay) {
+            if (audio) playHiss({ delay, length: 0.05, from: 1000 + Math.random() * 400, loudness: 0.35 });
+        }
+
+        // The fart with reverb from the dice page, for a pack worth next to nothing
+        let fart = null;
+        async function loadFart() {
+            try {
+                fart = await audio.decodeAudioData(await (await fetch('dice-fart.mp3')).arrayBuffer());
+            } catch { /* then a dud pack is just quiet */ }
+        }
+        function playFart(delay) {
+            if (!audio || !fart) return;
+            const source = audio.createBufferSource();
+            source.buffer = fart;
+            source.connect(volume);
+            source.start(audio.currentTime + delay);
+        }
+
+        // The two stats thumping onto a card, at the moments the stamp animation lands
+        function playStamps() {
+            if (!audio || reducedMotion.matches) return;
+            for (const delay of [0.8, 1]) playHiss({ delay, length: 0.05, from: 450, loudness: 0.4 });
+        }
+
+        // Little bells for a Rare or better; the better the card, the more notes
+        const CHIMES = {
+            RARE: [659, 988],
+            EPIC: [659, 831, 988, 1319],
+            LEGENDARY: [523, 659, 784, 1047, 1319, 1568]
+        };
+        function playChime(rarity) {
+            const notes = CHIMES[rarity] ?? [];
+            notes.forEach((pitch, i) => {
+                playBell(pitch, 0.25 + i * 0.09, i === notes.length - 1 ? 1.4 : 0.8, 0.13); // together with the burst of color
+            });
+        }
+
+        // One soft bell as an outline lights up. It knows only the color, so it cannot give a Legendary away
+        const OUTLINE_BELLS = { blue: 494, purple: 740 };
+        function playOutline(color) {
+            playBell(OUTLINE_BELLS[color], 0, 0.7, 0.09);
+        }
+
+        // A single bell. The quieter, higher second tone is what makes it a bell and not a beep
+        function playBell(pitch, delay, length, loudness) {
+            if (!audio) return;
+            const start = audio.currentTime + delay;
+            for (const [times, share] of [[1, 1], [2.76, 0.27]]) {
+                const tone = audio.createOscillator();
+                tone.frequency.value = pitch * times;
+                playSwell(tone, start, 0.005, length / times, loudness * share);
+                tone.start(start);
+                tone.stop(start + length);
+            }
+        }
+
+        soundButton.addEventListener('click', () => {
+            muted = !muted;
+            try { localStorage.setItem(MUTE_KEY, muted); } catch { /* the choice then lasts until the page closes */ }
+            applyMuted();
+        });
+        applyMuted();
 
         // ---------- Drawing ----------
 
@@ -878,12 +1119,32 @@
             return picture;
         }
 
+        // The small drawing in front of each stat, on a 24 by 24 grid
+        const STAT_ICONS = {
+            NOM: '<path d="M5 3v5a4 4 0 0 0 8 0V3M9 3v18M19 21V3c-3 2-3 6-3 10h3"/>',
+            SHAME: '<circle cx="12" cy="12" r="9"/><path d="M8.5 9.5v.1M15.5 9.5v.1M8 17c2-3 6-3 8 0"/>',
+            GLORY: '<path class="solid" d="M12 3l2.7 6 6.3.6-4.8 4.2 1.5 6.4L12 16.8l-5.7 3.4 1.5-6.4L3 9.6 9.3 9z"/>',
+            CHAOS: '<path class="solid" d="M14 2L5 13h6l-2 9 10-12h-6z"/>',
+            LAYERS: '<path d="M12 2c0 5-9 6-9 12.5C3 19 7 21 12 21s9-2 9-6.5C21 8 12 7 12 2z"/><path d="M12 9c-5 5-4 9 0 12M12 9c5 5 4 9 0 12"/>',
+            STINK: '<path d="M5 21c-4-6 4-7 0-13M12 21c-4-8 4-10 0-18M19 21c-4-6 4-7 0-13"/>',
+            ROAR: '<path class="solid" d="M3 3h18l-3 7-3-5-3 5-3-5-3 5zM3 21h18l-3-7-3 5-3-5-3 5-3-5z"/>',
+            SASS: '<path d="M3 4h18v12H12l-6 5v-5H3z"/><path d="M12 7.5v2.5M12 13v.1"/>',
+            MUD: '<path class="solid" d="M2 18c0-3 5-4 10-4s10 1 10 4-5 3.5-10 3.5S2 21 2 18z"/><path d="M12 9V3M6 10L4 6M18 10l2-4"/>',
+            WAFFLES: '<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',
+            CHARM: '<path class="solid" d="M12 21C5 15 3 12 3 8.5a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 21z"/>',
+            OGRE: '<ellipse cx="12" cy="14" rx="7" ry="7.5"/><path d="M7 8L3 5M2 7l2-4M17 8l4-3M22 7l-2-4M9.5 12.5v.1M14.5 12.5v.1M9 17h6"/>',
+            STOMP: '<path class="solid" d="M7 3h7v9l7 3v6H7z"/>'
+        };
+
         // Draws the stats in one line
         function createStats(stats) {
             const row = el('div', 'card-stats');
-            for (const { label, value } of stats) {
-                const stat = el('span', `stat ${value >= 0 ? 'plus' : 'minus'}`);
-                stat.append(el('span', 'stat-value', value >= 0 ? `+${value}` : value), ` ${label}`);
+            if (stats.map(stat => stat.label).join('').length > 7) row.classList.add('wide');
+            for (const { label, value, good, perfect } of stats) {
+                const stat = el('span', `stat ${good ? 'plus' : 'minus'}${perfect ? ' perfect' : ''}`);
+                if (perfect) stat.title = 'Perfect roll';
+                stat.innerHTML = `<svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true">${STAT_ICONS[label]}</svg>`;
+                stat.append(el('span', 'stat-value', value > 0 ? `+${value}` : value), el('span', 'stat-label', label));
                 row.append(stat);
             }
             return row;
@@ -1014,11 +1275,11 @@
             if (item.rarity === 'LEGENDARY') {
                 const pop = el('div', `card-pop${item.name.length > 20 ? ' long-name' : ''}${item.description.length > 32 ? ' long-joke' : ''}`);
                 pop.append(createItemArt(item));
-                front.append(pop);
+                front.append(pop, el('div', 'card-ribbon', item.ribbon));
             }
 
             card.append(el('div', 'back-glow'));
-            if (isSpecial(item.rarity)) card.append(el('div', 'burst'));
+            if (isSpecial(item.rarity)) card.append(el('div', `back-outline outline-${RARITIES[item.rarity].outline}`), el('div', 'burst'));
             inner.append(back, front);
             card.append(inner);
             if (!reducedMotion.matches) followPointer(card);
@@ -1036,9 +1297,27 @@
             card.querySelector('.flip-front').removeAttribute('aria-hidden');
             turnedOver.push(item);
             wobble(card, 400);
+            playFlip();
+            playStamps();
+            playChime(item.rarity);
             packWorth.replaceChildren('Pack worth', createCoins(addCoins(turnedOver)));
             if (!reducedMotion.matches) packWorth.animate({ transform: ['none', 'scale(1.18) rotate(-1.5deg)', 'none'] }, 250);
+            if (isDud(turnedOver)) playFart(1.3); // once the last card and its coins have settled
             announcer.textContent = `${item.rarity} ${item.type}: ${item.name}. ${versionNames(item)}`;
+        }
+
+        // Lights the outlines of the cards still face down, one by one: blue ones first, then purple from left
+        // to right. Epic and Legendary are never told apart here, not by order, sound or label
+        async function lightOutlines(pack, cards) {
+            for (const color of ['blue', 'purple']) {
+                for (const [i, item] of pack.entries()) {
+                    if (RARITIES[item.rarity].outline !== color || cards[i].classList.contains('flipped')) continue;
+                    cards[i].classList.add('lit');
+                    cards[i].querySelector('.flip-back').setAttribute('aria-label', `Flip card ${i + 1}, ${color} outline`);
+                    playOutline(color);
+                    await pause(350);
+                }
+            }
         }
 
         // Slides the cards from a stack to a fan, then to their places in the grid
@@ -1058,6 +1337,7 @@
                 const fan = `translate(${toCenterX + fromMiddle * fanStep}px, ${toCenterY + Math.abs(fromMiddle) * -10}px) rotate(${fromMiddle * 4}deg)`;
 
                 card.style.setProperty('--tilt', `${tilt}deg`);
+                playDeal(1.55 + i * 0.09); // as it reaches its place
                 return card.animate([
                     { transform: stack, opacity: 0, easing: 'ease' },
                     { transform: fan, opacity: 1, offset: 0.4, easing: 'ease' },

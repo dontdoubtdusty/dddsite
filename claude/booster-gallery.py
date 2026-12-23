@@ -34,6 +34,7 @@ HTML = '''<!DOCTYPE html>
     </style>
 </head>
 <body>
+    <button id="soundButton" type="button" style="display: none"></button> <!-- the copied sound code looks for it -->
     <main class="container">
         <div class="controls">
             <label>Item <select id="itemChoice"></select></label>
