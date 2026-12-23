@@ -67,6 +67,8 @@ async function startEdge() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dddbench-'));
   const proc = spawn(EDGE, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir,
     '--no-first-run', '--autoplay-policy=no-user-gesture-required', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+  // Deletes the throwaway browser profile however the script ends; retries because Edge holds its files for a moment after it closes
+  process.on('exit', () => { proc.kill(); for (let i = 0; i < 40 && fs.existsSync(dir); i++) { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250); } } });
   const portFile = path.join(dir, 'DevToolsActivePort');
   for (let i = 0; i < 100 && !fs.existsSync(portFile); i++) await sleep(100);
   const [port, wsPath] = fs.readFileSync(portFile, 'utf8').trim().split('\n');
