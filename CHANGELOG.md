@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.13.0 (2026-12-23)
+- New page, `birbs.html`: five Birb Cube birds moving on a little round stage, in a loop.
+
 ## 0.12.0 (2026-12-22)
 - Some Rare or better booster items now are what their joke says. If it "looks a lot like ice", it is ice; the others are lava, gold, slime, cheese, mud, chocolate, stone, mold and stars. About one in 11 packs has one.
 - Turned-over booster cards no longer show a pale streak cut off along a diagonal when you tilt them, and they move more smoothly.
