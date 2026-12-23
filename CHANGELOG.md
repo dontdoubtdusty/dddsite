@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0 (2026-12-22)
+- Booster packs have sound: the wrapper tears, cards tap and flip, and a Rare or better rings little bells (more bells for better cards). A button in the corner turns it off.
+
 ## 0.7.0 (2026-12-22)
 - Booster items now look as good as their rarity: dull Commons, polished Rares, glowing Epics, and Legendaries that burst out of the card.
 - Two new foils beside the rainbow one: Magic Mirror and Fairy Dust.
