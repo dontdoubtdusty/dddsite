@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 (2026-12-22)
+- Booster card stats suit the item: Onions have LAYERS, Boots have STOMP, and an Outhouse has STINK. Each stat has its own little icon.
+- Better cards now have clearly better numbers. SHAME and STINK are bad, so less of them is green.
+- Stats stamp onto the card after the flip, a perfect roll turns gold, and Legendaries carry a gold ribbon with something silly on it.
+- A pack worth almost nothing gets the send-off it deserves. Sound on.
+
+## 0.9.0 (2026-12-22)
+- Face-down booster cards light up once the ordinary ones are turned over: blue for a Rare, purple for something better, each with a soft bell. Save the best for last, because a purple card can still turn out Legendary.
+
 ## 0.8.0 (2026-12-22)
 - Booster packs have sound: the wrapper tears, cards tap and flip, and a Rare or better rings little bells (more bells for better cards). A button in the corner turns it off.
 
