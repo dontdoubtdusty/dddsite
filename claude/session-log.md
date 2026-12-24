@@ -1,10 +1,7 @@
 # Session log
 
 ## Open reminders
-- [S] Booster 0.12.0 (2026-12-22): owner checks the live page: no diagonal streak when tilting, and a made-of item now and then (all in `claude/booster-gallery.html`).
-- [S] Sun map (2026-12-22): owner checks the live page in Firefox and on the phone, and names the next game for a new stop.
-- [S] Checkup due (2026-12-22): last 2026-12-10 at 0.1.0.
-- [S] Disco birbs 0.14.0 (2026-12-23): owner listens to the music and tries `birbs.html` on the phone.
+- [S] Sun map: the owner names the next game for a new stop. (Map, boosters and disco birbs passed, owner, 2026-12-24.)
 
 ## Sessions
 | # | Date | Version | Done | Next |
