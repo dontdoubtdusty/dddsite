@@ -49,3 +49,4 @@ Settled questions. Do not re-propose anything listed here as rejected.
 - 2026-12-22: The made-of look comes up by pure chance, about one in 11 packs; nudging the odds was offered and not picked. Drawn by Shrek cards keep the plain drawing (Claude's choice).
 - 2026-12-22: The ten made-of textures are made by code (`claude/booster-stuff.py`, 1410 pictures, 27 MB). Owner: "No, code-made is fine"; paid paintings not needed.
 - 2026-12-22: The new Poster stays: a crude black blob with stick arms, painted by a villager who cannot draw. Owner: "Keep it".
+- 2026-12-25: `birbcubemanual.html` stays. It is an illustrated joke (a "Ye Olde" assembly booklet for building the cube), not an outdated player guide, so the Birb Cube wiki does not replace it. Owner picked "Keep it".
