@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.15.0 (2026-12-27)
+- The Sun Space Map has left the site. It now belongs to The Sun Admiral, who carries it on from here.
+
 ## 0.14.0 (2026-12-23)
 - The birds on `birbs.html` got sunglasses and learned to dance. Tap for disco.
 

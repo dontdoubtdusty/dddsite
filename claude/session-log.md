@@ -1,7 +1,7 @@
 # Session log
 
 ## Open reminders
-- [S] Sun map: the owner names the next game for a new stop. (Map, boosters and disco birbs passed, owner, 2026-12-24.)
+- None.
 
 ## Sessions
 | # | Date | Version | Done | Next |
