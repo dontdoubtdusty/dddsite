@@ -73,6 +73,25 @@
             text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
         }
 
+        /* Drawn icons: the crystal balls by the title and the ones on buttons. */
+        .title-icon {
+            width: 1.1em;
+            height: 1.1em;
+            vertical-align: -0.2em;
+        }
+
+        .btn-icon {
+            width: 1.2em;
+            height: 1.2em;
+            margin-right: 8px;
+            vertical-align: -0.25em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
         .instruction {
             color: rgba(255,255,255,0.9);
             font-size: 1.1em;
@@ -615,7 +634,7 @@
             left: -9999px;
             top: 0;
             width: 440px;
-            padding: 32px 32px 20px;
+            padding: 32px;
             border-radius: 20px;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -669,15 +688,6 @@
         .screenshot-card .quote-text {
             font-size: 1.05em;
             line-height: 1.6;
-        }
-
-        .card-watermark {
-            margin: 16px 0 0;
-            color: rgba(255,255,255,0.8);
-            font-size: 0.85em;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            text-align: center;
         }
 
         /* ---------- Preview modal ---------- */
@@ -750,6 +760,15 @@
 
         .preview-buttons .btn-copy {
             background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .btn-copy .copy-done,
+        .btn-copy.copied .copy-idle {
+            display: none;
+        }
+
+        .btn-copy.copied .copy-done {
+            display: inline;
         }
 
         .preview-buttons .btn-copy.copied {
@@ -840,7 +859,7 @@
     </style>
 </head>
 <body>
-    <h1>🔮 Magic 8-Ball 🔮</h1>
+    <h1 id="pageTitle"><svg class="title-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M8.5 23.5h15l2.5 5.5H6z" fill="#e0a458" stroke="#2e1065" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="11" fill="#a78bfa" stroke="#2e1065" stroke-width="1.8"/><path d="M6.9 16.5a9.6 9.6 0 0 0 18.2 0c-4.5 3.4-13.7 3.4-18.2 0z" fill="#7c3aed"/><path d="M9.3 11.5a7 7 0 0 1 4.2-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M19.5 8.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fde68a"/></svg> Magic 8-Ball <svg class="title-icon" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><path d="M8.5 23.5h15l2.5 5.5H6z" fill="#e0a458" stroke="#2e1065" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="13.5" r="11" fill="#a78bfa" stroke="#2e1065" stroke-width="1.8"/><path d="M6.9 16.5a9.6 9.6 0 0 0 18.2 0c-4.5 3.4-13.7 3.4-18.2 0z" fill="#7c3aed"/><path d="M9.3 11.5a7 7 0 0 1 4.2-4.6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M19.5 8.5l1.2 3.3 3.3 1.2-3.3 1.2-1.2 3.3-1.2-3.3-3.3-1.2 3.3-1.2z" fill="#fde68a"/></svg></h1>
     <p class="instruction">Ask a yes/no question!</p>
 
     <div class="input-container">
@@ -850,7 +869,7 @@
                 Ask the 8-Ball
             </button>
             <button type="button" id="screenshotBtn" class="btn btn-secondary" hidden>
-                📸 Take Screenshot
+                <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5L9 4.5h6L16.5 7H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19H4a1.5 1.5 0 0 1-1.5-1.5v-9A1.5 1.5 0 0 1 4 7z"/><circle cx="12" cy="12.8" r="3.6"/></svg>Take Screenshot
             </button>
         </div>
     </div>
@@ -897,13 +916,14 @@
                     Share
                 </button>
                 <button type="button" class="btn-copy" id="copyBtn">
-                    📋 Copy to Clipboard
+                    <span class="copy-idle"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12.5" rx="2"/><path d="M15.5 8.5V5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8.5a2 2 0 0 0 2 2h3"/></svg>Copy to Clipboard</span>
+                    <span class="copy-done"><svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>Copied!</span>
                 </button>
                 <button type="button" class="btn-download" id="downloadBtn">
-                    💾 Download PNG
+                    <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11.5M7 10.5l5 5 5-5M4 20.5h16"/></svg>Download PNG
                 </button>
                 <button type="button" class="btn-close" id="closeBtn">
-                    ✖ Close
+                    <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close
                 </button>
             </div>
         </div>
@@ -922,7 +942,6 @@
         const QUOTES_FALLBACK = 'The Book of Carp could not be loaded.';
         const HTML2CANVAS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         const DOWNLOAD_NAME = 'magic-8-ball-prediction.png';
-        const CARD_WATERMARK = 'dontdoubtdusty.com/8ball';
         const PLACEHOLDER = 'Enter your question...';
         const PLACEHOLDER_SHAKE = 'Type a question, then shake';
 
@@ -1192,6 +1211,7 @@
             previewImage: document.getElementById('previewImage'),
             shareBtn: document.getElementById('shareBtn'),
             copyBtn: document.getElementById('copyBtn'),
+            pageTitle: document.getElementById('pageTitle'),
             downloadBtn: document.getElementById('downloadBtn'),
             closeBtn: document.getElementById('closeBtn')
         };
@@ -1517,7 +1537,7 @@
 
             const title = document.createElement('h2');
             title.className = 'card-title';
-            title.textContent = '🔮 Magic 8-Ball 🔮';
+            title.append(...els.pageTitle.cloneNode(true).childNodes);
 
             const question = document.createElement('p');
             question.className = 'card-question';
@@ -1543,11 +1563,7 @@
             quote.textContent = els.quoteText.textContent;
             quotePanel.append(label, quote);
 
-            const watermark = document.createElement('p');
-            watermark.className = 'card-watermark';
-            watermark.textContent = CARD_WATERMARK;
-
-            card.append(title, question, ballWrap, quotePanel, watermark);
+            card.append(title, question, ballWrap, quotePanel);
             return card;
         }
 
@@ -1666,14 +1682,9 @@
         }
 
         function showCopied(btn) {
-            if (!btn.dataset.label) {
-                btn.dataset.label = btn.textContent.trim();
-            }
             clearTimeout(btn.copiedTimer);
-            btn.textContent = '✅ Copied!';
             btn.classList.add('copied');
             btn.copiedTimer = setTimeout(() => {
-                btn.textContent = btn.dataset.label;
                 btn.classList.remove('copied');
             }, 2000);
         }

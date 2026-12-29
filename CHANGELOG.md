@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.1 (2026-12-29)
+- Pictures you share from the Magic 8-Ball no longer have the website link on them, and neither does the picture that shows up when you paste its address into a chat.
+- The Magic 8-Ball has its own drawn crystal balls and button icons, so they look the same on every device.
+
 ## 0.17.0 (2026-12-29)
 - New page, `games.html`: Big Juicy Doug's games as juice cartons on a fridge shelf. Pick one and it unfolds into its cover, pictures, icon and facts. The Games tile on the home page now opens it; Scoundrel is played from there. Games made with Birb Engine carry its stamp.
 - The home page has a new, more modern font, and the Music tile shows the DDD logo as a lit-up sign instead of the photo. The small logo at the bottom is gone.
