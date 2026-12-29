@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music - Don't Doubt Dusty</title>
+<meta name="description" content="Listen to Don't Doubt Dusty on Spotify, SoundCloud and everywhere else, and look through the album covers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 32px 80px; background: #012161; color: #fff; font-family: "Unbounded", "Segoe UI", sans-serif; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  svg { display: block; fill: currentColor; }
+  svg[hidden] { display: none; }
+  h1, h2 { margin: 0; text-align: center; font-weight: 700; letter-spacing: -0.03em; }
+  h1 { margin: 6px 0 22px; font-size: clamp(1.6rem, 4.8vw, 2.8rem); }
+  h2 { margin: 52px 0 18px; font-size: clamp(1.2rem, 3vw, 1.8rem); }
+  a:focus-visible, button:focus-visible { outline: 3px dashed #fff; outline-offset: 4px; }
+  .home { font-size: 0.85rem; }
+  .home:hover { text-decoration: underline; }
+  main { max-width: 1100px; margin: 0 auto; }
+
+  /* Spotify and SoundCloud, the two big ones */
+  .main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .main a {
+    display: flex; align-items: center; justify-content: center; gap: clamp(12px, 2vw, 24px); min-height: 190px; padding: 20px;
+    border: 3px solid #fff; background: var(--c); color: var(--ink);
+    font-size: clamp(1.1rem, 2.9vw, 2rem); font-weight: 700; letter-spacing: -0.03em; box-shadow: 0 6px 26px #000a;
+  }
+  .main svg { width: clamp(48px, 8vw, 88px); height: clamp(48px, 8vw, 88px); flex: none; }
+  .main a:hover { background: #fff; color: #012161; }
+
+  /* The bar with every other service */
+  .bar { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 14px; border: 3px solid #fff; background: #04102e; box-shadow: 0 6px 26px #000a; }
+  .bar a { display: grid; justify-items: center; align-content: center; gap: 10px; padding: 18px 4px; font-size: 0.68rem; text-align: center; }
+  .bar svg { width: 34px; height: 34px; }
+  .bar a:hover { background: #fff; color: #012161; }
+  .bar a:focus-visible { outline-offset: -8px; }
+
+  /* The wall of covers */
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 20px 14px; }
+  .wall button { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; width: 100%; padding: 0; border: 0; background: none; text-align: center; font-size: 0.66rem; line-height: 1.4; }
+  .wall img { display: block; width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 7px; border: 3px solid #fff; background: #04102e; }
+  .wall button:hover img { border-color: #ffc93c; }
+  .wall button:hover { color: #ffc93c; }
+
+  /* One cover, opened */
+  dialog { width: min(1000px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 24px; border: 3px solid #fff; background: #04102e; color: #fff; }
+  dialog::backdrop { background: #000c; }
+  .open { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+  .open > img { display: block; width: 100%; height: auto; max-height: calc(100dvh - 90px); aspect-ratio: 1; object-fit: contain; }
+  dialog h2 { margin: 0; text-align: left; font-size: clamp(1.1rem, 2.6vw, 1.7rem); line-height: 1.2; overflow-wrap: break-word; }
+  .year { margin: 8px 0 20px; font-size: 0.85rem; }
+  .links { display: grid; gap: 8px; }
+  .links a { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border: 2px solid #fff; font-size: 0.8rem; }
+  .links svg { width: 22px; height: 22px; }
+  .links a:hover, .turn button:hover { background: #fff; color: #012161; }
+  .links p { margin: 0; font-size: 0.85rem; line-height: 1.6; }
+  .turn { display: flex; gap: 8px; margin-top: 22px; }
+  .turn button { display: grid; place-items: center; flex: 1; height: 46px; padding: 0; border: 2px solid #fff; background: none; font-size: 0.75rem; }
+  .turn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3; }
+
+  @media (max-width: 720px) {
+    body { padding: 16px 16px 60px; }
+    .main a { flex-direction: column; min-height: 150px; padding: 14px 6px; }
+    .bar { grid-template-columns: repeat(4, 1fr); }
+    .bar a { padding: 14px 2px; font-size: 0.58rem; }
+    .wall { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 14px 9px; }
+    .wall button { font-size: 0.56rem; overflow-wrap: break-word; }
+    dialog { padding: 14px; }
+    .open { grid-template-columns: 1fr; gap: 14px; }
+    .open > img { max-height: 46dvh; }
+    .year { margin: 4px 0 12px; }
+    .links { grid-template-columns: 1fr 1fr; }
+    .links a { padding: 10px; gap: 8px; font-size: 0.66rem; }
+    .links p { grid-column: 1 / -1; }
+    .turn { margin-top: 14px; }
+  }
+</style>
+</head>
+<body>
+  <!-- The services' logos, used by name further down -->
+  <svg hidden>
+    <symbol id="applemusic" viewBox="0 0 24 24"><path d="M23.994 6.124a9.23 9.23 0 00-.24-2.19c-.317-1.31-1.062-2.31-2.18-3.043a5.022 5.022 0 00-1.877-.726 10.496 10.496 0 00-1.564-.15c-.04-.003-.083-.01-.124-.013H5.986c-.152.01-.303.017-.455.026-.747.043-1.49.123-2.193.4-1.336.53-2.3 1.452-2.865 2.78-.192.448-.292.925-.363 1.408-.056.392-.088.785-.1 1.18 0 .032-.007.062-.01.093v12.223c.01.14.017.283.027.424.05.815.154 1.624.497 2.373.65 1.42 1.738 2.353 3.234 2.801.42.127.856.187 1.293.228.555.053 1.11.06 1.667.06h11.03a12.5 12.5 0 001.57-.1c.822-.106 1.596-.35 2.295-.81a5.046 5.046 0 001.88-2.207c.186-.42.293-.87.37-1.324.113-.675.138-1.358.137-2.04-.002-3.8 0-7.595-.003-11.393zm-6.423 3.99v5.712c0 .417-.058.827-.244 1.206-.29.59-.76.962-1.388 1.14-.35.1-.706.157-1.07.173-.95.045-1.773-.6-1.943-1.536a1.88 1.88 0 011.038-2.022c.323-.16.67-.25 1.018-.324.378-.082.758-.153 1.134-.24.274-.063.457-.23.51-.516a.904.904 0 00.02-.193c0-1.815 0-3.63-.002-5.443a.725.725 0 00-.026-.185c-.04-.15-.15-.243-.304-.234-.16.01-.318.035-.475.066-.76.15-1.52.303-2.28.456l-2.325.47-1.374.278c-.016.003-.032.01-.048.013-.277.077-.377.203-.39.49-.002.042 0 .086 0 .13-.002 2.602 0 5.204-.003 7.805 0 .42-.047.836-.215 1.227-.278.64-.77 1.04-1.434 1.233-.35.1-.71.16-1.075.172-.96.036-1.755-.6-1.92-1.544-.14-.812.23-1.685 1.154-2.075.357-.15.73-.232 1.108-.31.287-.06.575-.116.86-.177.383-.083.583-.323.6-.714v-.15c0-2.96 0-5.922.002-8.882 0-.123.013-.25.042-.37.07-.285.273-.448.546-.518.255-.066.515-.112.774-.165.733-.15 1.466-.296 2.2-.444l2.27-.46c.67-.134 1.34-.27 2.01-.403.22-.043.442-.088.663-.106.31-.025.523.17.554.482.008.073.012.148.012.223.002 1.91.002 3.822 0 5.732z"/></symbol>
+    <symbol id="bandcamp" viewBox="0 0 24 24"><path d="M0 18.75l7.437-13.5H24l-7.438 13.5H0z"/></symbol>
+    <symbol id="deezer" viewBox="0 0 24 24"><path d="M18.81 4.16v3.03H24V4.16h-5.19zM6.27 8.38v3.027h5.189V8.38h-5.19zm12.54 0v3.027H24V8.38h-5.19zM6.27 12.594v3.027h5.189v-3.027h-5.19zm6.271 0v3.027h5.19v-3.027h-5.19zm6.27 0v3.027H24v-3.027h-5.19zM0 16.81v3.029h5.19v-3.03H0zm6.27 0v3.029h5.189v-3.03h-5.19zm6.271 0v3.029h5.19v-3.03h-5.19zm6.27 0v3.029H24v-3.03h-5.19Z"/></symbol>
+    <symbol id="iheartradio" viewBox="0 0 24 24"><path d="M4.403 21.983c.597 0 1.023-.306 1.023-.817v-.012c0-.489-.375-.784-1.017-.784H3.182v1.613zm-1.67-1.8c0-.125.102-.228.221-.228h1.489c.488 0 .88.148 1.13.398.193.193.307.472.307.784v.011c0 .654-.443 1.034-1.062 1.154l.988 1.272c.046.051.074.102.074.164 0 .12-.114.222-.227.222-.091 0-.16-.05-.21-.12l-1.12-1.453H3.183v1.346a.228.228 0 01-.228.227.227.227 0 01-.221-.227v-3.55m6.674 2.29l-.914-2.035-.915 2.034zm-2.812 1.164l1.614-3.528c.056-.125.142-.2.284-.2h.022c.137 0 .228.075.279.2l1.613 3.522a.31.31 0 01.029.113c0 .12-.097.216-.216.216-.108 0-.182-.074-.222-.165l-.415-.914H7.402l-.415.926c-.04.097-.113.153-.216.153a.204.204 0 01-.204-.204.26.26 0 01.028-.12m6.078-.118c1.005 0 1.647-.682 1.647-1.563v-.011c0-.88-.642-1.574-1.647-1.574h-.932v3.148zm-1.38-3.335c0-.125.102-.228.221-.228h1.16c1.249 0 2.112.858 2.112 1.977v.012c0 1.119-.863 1.988-2.113 1.988h-1.159a.226.226 0 01-.221-.227v-3.522m4.481-.029c0-.124.103-.227.222-.227.125 0 .227.103.227.227v3.579a.228.228 0 01-.227.227.227.227 0 01-.222-.227v-3.579m5.027 1.801v-.011c0-.904-.659-1.642-1.568-1.642s-1.556.727-1.556 1.63v.012c0 .903.659 1.642 1.567 1.642.91 0 1.557-.728 1.557-1.631zm-3.59 0v-.011c0-1.097.824-2.057 2.033-2.057 1.21 0 2.023.949 2.023 2.045v.012c0 1.096-.824 2.056-2.034 2.056s-2.022-.949-2.022-2.045m2.03-17.192c0 1.397-.754 2.773-2.242 4.092a.345.345 0 01-.458-.517c1.333-1.182 2.01-2.385 2.01-3.575v-.016c0-.966-.606-2.103-1.38-2.588a.345.345 0 11.367-.586c.97.61 1.703 1.974 1.703 3.174zM14.76 7.677a.345.345 0 11-.337-.602c.799-.448 1.336-1.318 1.339-2.167a2.096 2.096 0 00-1.124-1.855.345.345 0 11.321-.611 2.785 2.785 0 011.493 2.46v.011c-.004 1.09-.683 2.199-1.692 2.764zm-2.772-1.015a1.498 1.498 0 11.001-2.997 1.498 1.498 0 01-.001 2.997zm-2.303.882a.345.345 0 01-.47.133c-1.009-.565-1.688-1.674-1.692-2.764v-.01a2.785 2.785 0 011.493-2.461.346.346 0 01.321.611 2.096 2.096 0 00-1.124 1.855c.003.849.54 1.719 1.34 2.166a.345.345 0 01.132.47zM7.464 8.825a.344.344 0 01-.488.03C5.49 7.536 4.734 6.16 4.734 4.763v-.016c0-1.2.732-2.564 1.703-3.174a.346.346 0 01.367.586c-.774.485-1.38 1.622-1.38 2.588v.016c0 1.19.677 2.393 2.01 3.575a.345.345 0 01.03.487zM16.152 0c-1.727 0-3.27.915-4.164 2.252C11.094.915 9.55 0 7.823 0A4.982 4.982 0 002.84 4.983c0 1.746 1.106 3.005 2.261 4.17l4.518 4.272a.371.371 0 00.626-.27V9.827c0-.963.78-1.743 1.743-1.745a1.745 1.745 0 011.742 1.745v3.328c0 .326.39.493.626.27l4.518-4.272c1.155-1.165 2.261-2.424 2.261-4.17A4.982 4.982 0 0016.152 0M4.582 14.766h1.194v1.612h1.532v-1.612H8.5v4.307H7.308v-1.637H5.776v1.637H4.582v-4.307m6.527 2.353a.563.563 0 00-.578-.587c-.308 0-.55.238-.578.587zm-2.264.305v-.012c0-.972.696-1.741 1.68-1.741 1.15 0 1.68.842 1.68 1.82 0 .075 0 .16-.007.24H9.971c.093.364.357.549.72.549.277 0 .498-.105.738-.34l.647.536c-.32.406-.782.677-1.447.677-1.045 0-1.784-.695-1.784-1.729m7.29-1.68h1.17v.67c.19-.454.498-.75 1.051-.725v1.23h-.098c-.609 0-.954.351-.954 1.12v1.034h-1.168v-3.329m2.95 2.295v-1.353h-.393v-.942h.393v-.842h1.17v.842h.775v.942h-.775v1.126c0 .234.105.332.32.332.153 0 .301-.043.442-.11v.916c-.209.117-.485.19-.812.19-.7 0-1.12-.307-1.12-1.1m-15.65-3.584a.62.62 0 100 1.24.62.62 0 000-1.24m10.502 3.952c-.303.013-.483-.161-.483-.371 0-.203.16-.307.454-.307h.667v.036c-.004.137-.06.617-.638.642zm1.746-1.008c0-1.033-.739-1.729-1.784-1.729-.665 0-1.126.271-1.447.677l.647.536c.24-.234.461-.34.738-.34.359 0 .621.182.716.537l.001.025-.77.003c-.956.013-1.458.37-1.458 1.045 0 .65.464.999 1.262.999.432 0 .764-.17.987-.401v.32h1.106v-1.628l.002-.032V17.4M3.458 15.99h-.043a.61.61 0 00-.61.61v2.474h1.263v-2.474a.61.61 0 00-.61-.61"/></symbol>
+    <symbol id="pandora" viewBox="0 0 24 24"><path d="M1.882 0v24H8.32a1.085 1.085 0 001.085-1.085v-4.61h1.612c7.88 0 11.103-4.442 11.103-9.636C22.119 2.257 17.247 0 12.662 0H1.882Z"/></symbol>
+    <symbol id="soundcloud" viewBox="0 0 24 24"><path d="M23.999 14.165c-.052 1.796-1.612 3.169-3.4 3.169h-8.18a.68.68 0 0 1-.675-.683V7.862a.747.747 0 0 1 .452-.724s.75-.513 2.333-.513a5.364 5.364 0 0 1 2.763.755 5.433 5.433 0 0 1 2.57 3.54c.282-.08.574-.121.868-.12.884 0 1.73.358 2.347.992s.948 1.49.922 2.373ZM10.721 8.421c.247 2.98.427 5.697 0 8.672a.264.264 0 0 1-.53 0c-.395-2.946-.22-5.718 0-8.672a.264.264 0 0 1 .53 0ZM9.072 9.448c.285 2.659.37 4.986-.006 7.655a.277.277 0 0 1-.55 0c-.331-2.63-.256-5.02 0-7.655a.277.277 0 0 1 .556 0Zm-1.663-.257c.27 2.726.39 5.171 0 7.904a.266.266 0 0 1-.532 0c-.38-2.69-.257-5.21 0-7.904a.266.266 0 0 1 .532 0Zm-1.647.77a26.108 26.108 0 0 1-.008 7.147.272.272 0 0 1-.542 0 27.955 27.955 0 0 1 0-7.147.275.275 0 0 1 .55 0Zm-1.67 1.769c.421 1.865.228 3.5-.029 5.388a.257.257 0 0 1-.514 0c-.21-1.858-.398-3.549 0-5.389a.272.272 0 0 1 .543 0Zm-1.655-.273c.388 1.897.26 3.508-.01 5.412-.026.28-.514.283-.54 0-.244-1.878-.347-3.54-.01-5.412a.283.283 0 0 1 .56 0Zm-1.668.911c.4 1.268.257 2.292-.026 3.572a.257.257 0 0 1-.514 0c-.241-1.262-.354-2.312-.023-3.572a.283.283 0 0 1 .563 0Z"/></symbol>
+    <symbol id="spotify" viewBox="0 0 24 24"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></symbol>
+    <symbol id="youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol>
+    <symbol id="youtubemusic" viewBox="0 0 24 24"><path d="M12 0C5.376 0 0 5.376 0 12s5.376 12 12 12 12-5.376 12-12S18.624 0 12 0zm0 19.104c-3.924 0-7.104-3.18-7.104-7.104S8.076 4.896 12 4.896s7.104 3.18 7.104 7.104-3.18 7.104-7.104 7.104zm0-13.332c-3.432 0-6.228 2.796-6.228 6.228S8.568 18.228 12 18.228s6.228-2.796 6.228-6.228S15.432 5.772 12 5.772zM9.684 15.54V8.46L15.816 12l-6.132 3.54z"/></symbol>
+  </svg>
+
+  <a class="home" href="index.html">Back to the home page</a>
+  <main>
+    <h1>Music</h1>
+    <div class="main">
+      <a style="--c: #1ed760; --ink: #04102e" href="https://open.spotify.com/artist/2ZGyFnBKOQq7kMWWjX688f" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#spotify"/></svg>Spotify</a>
+      <a style="--c: #ff6a1a; --ink: #04102e" href="https://soundcloud.com/dontdoubtdusty" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#soundcloud"/></svg>SoundCloud</a>
+    </div>
+    <!-- To add a service: one more line here, its logo above, and one more column in .bar -->
+    <nav class="bar" aria-label="More places to listen">
+      <a href="https://music.apple.com/us/artist/dont-doubt-dusty/1554423140" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#applemusic"/></svg>Apple Music</a>
+      <a href="https://music.youtube.com/channel/UC9V_WGglBvIhMY02w-hlJqg" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#youtubemusic"/></svg>YouTube Music</a>
+      <a href="https://www.youtube.com/@DontDoubtDusty" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#youtube"/></svg>YouTube</a>
+      <a href="https://dontdoubtdusty.bandcamp.com" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#bandcamp"/></svg>Bandcamp</a>
+      <a href="https://www.deezer.com/artist/124022662" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#deezer"/></svg>Deezer</a>
+      <a href="https://www.pandora.com/artist/dont-doubt-dusty/ARXPpbknnVvwczV" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#pandora"/></svg>Pandora</a>
+      <a href="https://www.iheart.com/artist/dont-doubt-dusty-35819627/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#iheartradio"/></svg>iHeartRadio</a>
+    </nav>
+
+    <h2>The covers</h2>
+    <div class="wall" id="wall"></div>
+  </main>
+
+  <dialog id="box" aria-labelledby="name">
+    <div class="open">
+      <img id="pic" alt="" width="640" height="640">
+      <div>
+        <h2 id="name"></h2>
+        <p class="year" id="year"></p>
+        <div class="links" id="links"></div>
+        <div class="turn">
+          <button id="prev" aria-label="Previous cover"><svg viewBox="0 0 24 24"><path d="M15 4 7 12l8 8"/></svg></button>
+          <button id="close" autofocus>Close</button>
+          <button id="next" aria-label="Next cover"><svg viewBox="0 0 24 24"><path d="m9 4 8 8-8 8"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    // One line per cover, newest first. pic: images/covers/<pic>.webp and <pic>-big.webp. Leave out a service the song is not on.
+    const COVERS = [
+      { name: "Existential Funk", pic: "existential-funk", year: 2026, spotify: "album/6PuPQUkjoDPOjy8MxR8ZWm", apple: "existential-funk-single/1882401527", youtube: "jrIMb7CJTnM" },
+      { name: "Hi I'm Zonked On Pain Medicine", pic: "hi-im-zonked-on-pain-medicine", year: 2026, spotify: "album/3qoGzxHGD0Kay8qqKM9LqO", apple: "hi-im-zonked-on-pain-medicine-wav-single/1879200435", youtube: "P8GDv0bfxEA", bandcamp: "hi-im-zonked-on-pain-medicine-wav" },
+      { name: "Think Your Life Away", pic: "think-your-life-away", year: 2026, spotify: "album/7gpBdiXbzQcf5Pi7MQdB4W", apple: "think-your-life-away-single/1876773230", youtube: "1ojVbGuCBtE", bandcamp: "think-your-life-away" },
+      { name: "Roads", pic: "roads", year: 2025, spotify: "album/7glkIZ5DH0VUKdAztCDqrE", apple: "roads-single/1830302042", youtube: "SxcUA5OG-Tg", bandcamp: "roads" },
+      { name: "Night Coffee", pic: "night-coffee", year: 2025, spotify: "album/5QdyzbK1oDn873X3TBMvpe", apple: "night-coffee-single/1821858417", youtube: "a3faN2h9cvU", bandcamp: "night-coffee" },
+      { name: "It Can't Rain All The Time", pic: "it-cant-rain-all-the-time", year: 2025, spotify: "album/640UlZ4Vs6jq42XSTKenu6", apple: "it-cant-rain-all-the-time-single/1816561260", youtube: "b0-eIkadxfA", bandcamp: "it-cant-rain-all-the-time" },
+      { name: "Stare Right Into the Sun", pic: "stare-right-into-the-sun", year: 2025, spotify: "album/2QkPRUgiHLOZkPfBaU0XMi", apple: "stare-right-into-the-sun-single/1806731109", youtube: "A4w4tH4G-JQ", bandcamp: "stare-right-into-the-sun" },
+      { name: "Stupid", pic: "stupid", year: 2025, spotify: "album/2xX5kHyBL8qGbLHSgTXyqn", apple: "stupid-single/1791175762", youtube: "8HjiGW59FZU", bandcamp: "stupid" },
+      { name: "Fit In The Red Dress", pic: "fit-in-the-red-dress", year: 2025, spotify: "album/7yGZqSEXdPavvw6LYfLs8v", apple: "fit-in-the-red-dress-single/1789994624", youtube: "SORupu-sW10", bandcamp: "fit-in-the-red-dress" },
+      { name: "God Was Laughing", pic: "god-was-laughing", year: 2024, soundcloud: "god-was-laughing", apple: "god-was-laughing-single/1781573781", youtube: "tqkvBESqcXE", bandcamp: "god-was-laughing" },
+      { name: "I Want More Volume", pic: "i-want-more-volume", year: 2024, spotify: "album/7s9gDRK9g4VE9sBT9g0RXH", apple: "i-want-more-volume-single/1752367339", youtube: "4_6jqVqO9_s", bandcamp: "i-want-more-volume" },
+      { name: "99th 40th", pic: "99th-40th", year: 2024, apple: "99th-40th-single/1749956114", youtube: "hutwln1AvdQ", bandcamp: "99th-40th" },
+      { name: "Keeper of the Sun", pic: "keeper-of-the-sun", year: 2024, apple: "keeper-of-the-sun-single/1738822265", youtube: "LYDXeJxbjiI", bandcamp: "keeper-of-the-sun" },
+      { name: "A Hunt That Has No Violence", pic: "a-hunt-that-has-no-violence", year: 2024, apple: "a-hunt-that-has-no-violence-single/1735655557", youtube: "Sp369SXeNHI", bandcamp: "a-hunt-that-has-no-violence" },
+      { name: "The Massive Weight of Purpose", pic: "the-massive-weight-of-purpose", year: 2024, apple: "the-massive-weight-of-purpose-single/1728173743", youtube: "JZrk4OESD3o", bandcamp: "the-massive-weight-of-purpose" },
+      { name: "Endless Money Pit", pic: "endless-money-pit", year: 2024, spotify: "album/6QFMGZTEyyKD6LhU312mF6", apple: "endless-money-pit-single/1724909862", youtube: "CGwSANn558Y", bandcamp: "endless-money-pit" },
+      { name: "I'm Taking You With Me", pic: "im-taking-you-with-me", year: 2023, spotify: "album/3QiUV0ps1kB4O3eY4gWZOu", apple: "im-taking-you-with-me-single/1723485591", youtube: "mCXcZH9zqVw", bandcamp: "im-taking-you-with-me" },
+      { name: "Outrunning Time", pic: "outrunning-time", year: 2023, spotify: "album/2ozvSXWPoCJzujs5qVeTwQ", apple: "outrunning-time-single/1713079051", youtube: "GqKqFDIHcSs", bandcamp: "outrunning-time" },
+      { name: "What Is Brown Sauce", pic: "what-is-brown-sauce", year: 2023, soundcloud: "what-is-brown-sauce", apple: "what-is-brown-sauce-single/1695362141", youtube: "e5xAPpIAfOc", bandcamp: "what-is-brown-sauce" },
+      { name: "Get the Hell Out", pic: "get-the-hell-out", year: 2023, apple: "get-the-hell-out-single/1678349086", youtube: "nIuOavcOwkE", bandcamp: "get-the-hell-out" },
+      { name: "A Flamingo Out of Space", pic: "a-flamingo-out-of-space", year: 2023, spotify: "album/33L53bpnxBvfl4xyTdh3eI", soundcloud: "a-flamingo-out-of-space", apple: "a-flamingo-out-of-space-single/1666139938", youtube: "hx7CSOk9rSQ", bandcamp: "a-flamingo-out-of-space" },
+      { name: "I Will Find Him", pic: "i-will-find-him", year: 2022, spotify: "album/2fGoC0KKqlZrJ6EckxRcEe", apple: "i-will-find-him-single/1652096843", youtube: "kFZ8gkOUeS8" },
+      { name: "Our World of Chaos", pic: "our-world-of-chaos", year: 2022, apple: "our-world-of-chaos-single/1643547302", youtube: "KBCvLud2UTs", bandcamp: "our-world-of-chaos" },
+      { name: "Cherry Dream", pic: "cherry-dream", year: 2022, spotify: "album/08FcCddmDWWYAvH1djeoIp", apple: "cherry-dream-single/1642556745", youtube: "hmZVdbcIi_I", bandcamp: "cherry-dream" },
+      { name: "The Cosmic Conga", pic: "the-cosmic-conga", year: 2022, apple: "the-cosmic-conga-single/1634855913", youtube: "oMky11rIygQ", bandcamp: "the-cosmic-conga" },
+      { name: "Mother's Frozen Dessert", pic: "mothers-frozen-dessert", year: 2022, apple: "mothers-frozen-dessert-single/1623959629", youtube: "YZokksa_vO4" },
+      { name: "Estranger", pic: "estranger", year: 2022, spotify: "album/6cx1U3AhDwvjPtCWrTljnx", apple: "estranger-single/1605517466", youtube: "d124BxSDXjM" },
+      { name: "Nature's Solace", pic: "natures-solace", year: 2021, soundcloud: "natures-solace", apple: "natures-solace-single/1597688946", youtube: "H_8AIhD16hw" },
+      { name: "The Washouts", pic: "the-washouts", year: 2021, apple: "the-washouts-single/1588834223", youtube: "4pl0nolohXI" },
+      { name: "They Stole My Stars", pic: "they-stole-my-stars", year: 2021, soundcloud: "they-stole-my-stars", apple: "they-stole-my-stars-single/1574978287", youtube: "6TILTIlJ-oo" },
+      { name: "Fringe Stuff", pic: "fringe-stuff", year: 2021, spotify: "track/0cTjro2FQTc5yu1Me4OZ8h", soundcloud: "fringe-stuff", apple: "fringe-stuff-single/1554428973", youtube: "fIhR08x6M9I" },
+      { name: "An Unfortunate Journey", pic: "an-unfortunate-journey", year: 2020, soundcloud: "an-unfortunate-journey", youtube: "ayjw73Hmi8Q" },
+      { name: "Battle of the Sleeping Fish", pic: "battle-of-the-sleeping-fish", year: 2020, soundcloud: "battle-69", youtube: "GvvWlsO9uZ0" },
+      { name: "A Bunch of Jibber Jabber", pic: "a-bunch-of-jibber-jabber", year: 2020, soundcloud: "a-bunch-of-jibber-jabber", youtube: "dl8N5PxtvG4" },
+      { name: "i believe you", pic: "i-believe-you", year: 2020, soundcloud: "i-believe-you" },
+      { name: "K.K. Dusty", pic: "kk-dusty", year: 2020, soundcloud: "kk-dusty", youtube: "URQW-H0-y7o" },
+      { name: "Crystal Controlled (WIP)", pic: "crystal-controlled-wip", year: 2020, soundcloud: "crystal-controlled-wip" },
+      { name: "Ride the Toska", pic: "ride-the-toska", year: 2019, soundcloud: "ride-the-toska", youtube: "DNyy4-3WhHw" },
+      { name: "Happy Human", pic: "happy-human", year: 2019, soundcloud: "happy-human", youtube: "M0WjyV4fZQo" },
+      { name: "Butterflies and Sunshine Kisses", pic: "butterflies-and-sunshine-kisses", year: 2019, soundcloud: "butterflies-and-sunshine-kisses", youtube: "tU8U76qXkJk" },
+      { name: "Snap Into A Slim Jam", pic: "snap-into-a-slim-jam", year: 2019, soundcloud: "snap-into-a-slim-jam" },
+      { name: "Animalese", pic: "animalese", year: 2019, soundcloud: "animalese" },
+      { name: "The Units Up On The South Ridge", pic: "the-units-up-on-the-south-ridge", year: 2019, soundcloud: "the-units-up-on-the-south-ridge" },
+      { name: "i just cant get out of bed", pic: "i-just-cant-get-out-of-bed", year: 2019, soundcloud: "i-just-cant-get-out-of-bed" },
+      { name: "Competitive Recycling", pic: "competitive-recycling", year: 2019, soundcloud: "competitive-recycling" },
+      { name: "Jay Beat$ - Falling (DDD Remix)", pic: "jay-beat-falling-ddd-remix", year: 2019, soundcloud: "jay-beat-falling-dont-doubt-dusty-remix" },
+      { name: "The Sun Is Your Yo-Yo", pic: "the-sun-is-your-yo-yo-2019", year: 2019, soundcloud: "the-sun-is-your-yo-yo" },
+      { name: "Mayor Talk", pic: "mayor-talk", year: 2019, soundcloud: "mayor-talk" },
+      { name: "Static 38", pic: "static-38", year: 2019, soundcloud: "static-38" },
+      { name: "Blast Off For Kicksville", pic: "blast-off-for-kicksville", year: 2019, soundcloud: "blast-off-for-kicksville" },
+      { name: "Snake", pic: "snake", year: 2019, soundcloud: "snake" },
+      { name: "A Hot Cup of Consternation", pic: "a-hot-cup-of-consternation" },
+      { name: "Behold the Zenith", pic: "behold-the-zenith" },
+      { name: "Berd", pic: "berd" },
+      { name: "Body and Soul", pic: "body-and-soul" },
+      { name: "Clean Your Dishes", pic: "clean-your-dishes" },
+      { name: "Communion", pic: "communion" },
+      { name: "Compounding Interlude", pic: "compounding-interlude" },
+      { name: "Domesticated Moth", pic: "domesticated-moth" },
+      { name: "Down Today", pic: "down-today" },
+      { name: "Durak", pic: "durak" },
+      { name: "Fuzzy", pic: "fuzzy" },
+      { name: "Illegitimi", pic: "illegitimi" },
+      { name: "Jim", pic: "jim" },
+      { name: "Rapid Sunshine Injection", pic: "rapid-sunshine-injection" },
+      { name: "Thing in the Woods", pic: "thing-in-the-woods" },
+      { name: "Untitled", pic: "untitled" },
+      { name: "Viet", pic: "viet" },
+    ];
+    // Each service: its logo, its name, and the start of its song links
+    const SERVICES = {
+      spotify: ['spotify', 'Spotify', 'https://open.spotify.com/'],
+      soundcloud: ['soundcloud', 'SoundCloud', 'https://soundcloud.com/dontdoubtdusty/'],
+      apple: ['applemusic', 'Apple Music', 'https://music.apple.com/us/album/'],
+      youtube: ['youtube', 'YouTube', 'https://youtu.be/'],
+      bandcamp: ['bandcamp', 'Bandcamp', 'https://dontdoubtdusty.bandcamp.com/track/']
+    };
+    const id = x => document.getElementById(x), box = id('box');
+    let now = 0;
+
+    // Fills the opened cover with song number i; past either end it goes around
+    function show(i) {
+      now = (i + COVERS.length) % COVERS.length;
+      const c = COVERS[now];
+      id('pic').src = 'images/covers/' + c.pic + '-big.webp';
+      id('pic').alt = 'Cover of ' + c.name;
+      id('name').textContent = c.name;
+      id('year').textContent = c.year || '';
+      id('links').innerHTML = Object.keys(SERVICES).filter(s => c[s]).map(s => {
+        const [logo, name, start] = SERVICES[s];
+        return `<a href="${start + c[s]}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#${logo}"/></svg>${name}</a>`;
+      }).join('') || '<p>Just the cover for now. No song to play yet.</p>';
+    }
+
+    // Builds the wall; covers further down load when you scroll near them
+    COVERS.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.innerHTML = `<img src="images/covers/${c.pic}.webp" alt="" width="320" height="320" ${i > 11 ? 'loading="lazy"' : ''}>`;
+      b.append(c.name);
+      b.onclick = () => { show(i); box.showModal(); };
+      id('wall').append(b);
+    });
+
+    id('prev').onclick = () => show(now - 1);
+    id('next').onclick = () => show(now + 1);
+    id('close').onclick = () => box.close();
+    box.onclick = e => { if (e.target === box) box.close(); };   // a click beside the opened cover
+    document.onkeydown = e => { if (!box.open) return; if (e.key === 'ArrowLeft') show(now - 1); if (e.key === 'ArrowRight') show(now + 1); };
+  </script>
+</body>
+</html>

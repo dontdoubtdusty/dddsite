@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.21.0 (2026-12-29)
+- New page, `music.html`: Dusty's music on Spotify and SoundCloud, a bar with seven more places to listen, and a wall of 68 album covers. Pick a cover to see it big, with links to the song. The Music tile on the home page now opens it.
+
 ## 0.20.0 (2026-12-29)
 - The home page has a pile of Dusty's album covers behind it instead of the evening mountains. There are three piles with different covers, and you get the next one each time you visit.
 
