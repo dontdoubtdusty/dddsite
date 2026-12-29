@@ -43,6 +43,8 @@
   }
   .tile.big   { grid-column: span 3; }
   .tile.small { grid-column: span 2; }
+  /* A small tile alone on its row sits in the middle */
+  .tile.small.middle { grid-column: 3 / span 2; }
   .label {
     display: block;
     margin-bottom: 4px;
@@ -85,7 +87,7 @@
   @media (max-width: 720px) {
     body { padding: 16px; }
     .grid { grid-template-columns: 1fr; }
-    .tile.big, .tile.small { grid-column: auto; }
+    .tile.big, .tile.small, .tile.small.middle { grid-column: auto; }
   }
   .logo {
     position: fixed;
@@ -140,6 +142,13 @@
         <img src="images/youtube.jpg" alt="Dusty's YouTube channel" onerror="this.style.display='none'">
       </div>
     </a>
+
+    <a class="tile small middle" href="housewives_journey.html">
+      <span class="label">Housewives Journey</span>
+      <div class="box">
+        <img src="images/housewives.jpg" alt="The Real Housewives Journey" onerror="this.style.display='none'">
+      </div>
+    </a>
   </main>
 
   <img class="cardinal" id="cardinal" src="images/cardinal-1.png" alt="" aria-hidden="true">
@@ -184,6 +193,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.15.0</span>
+  <span class="ver" hidden>0.16.0</span>
 </body>
 </html>

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.0 (2026-12-29)
+- New page, `housewives_journey.html`: every Real Housewives season in the order they came out, and how far Dusty has watched. It has its own tile on the home page.
+
 ## 0.15.0 (2026-12-27)
 - The Sun Space Map has left the site. It now belongs to The Sun Admiral, who carries it on from here.
 

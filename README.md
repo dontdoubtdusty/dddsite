@@ -1,6 +1,6 @@
 # dddsite
 
-My personal projects site, live at [dontdoubtdusty.com](https://dontdoubtdusty.com) (GitHub Pages). It's a flat set of static HTML pages with no build step. `index.html` is the landing page and links to the 8-Ball and the Book of Carp. Everything else is reachable by URL.
+My personal projects site, live at [dontdoubtdusty.com](https://dontdoubtdusty.com) (GitHub Pages). It's a flat set of static HTML pages with no build step. `index.html` is the landing page and links to the 8-Ball, the Book of Carp and the Housewives Journey. Everything else is reachable by URL.
 
 ## Pages
 
@@ -25,5 +25,6 @@ My personal projects site, live at [dontdoubtdusty.com](https://dontdoubtdusty.c
 **Calendars and misc**
 - `colorcalendar.html`: 365 Days of New Year's Colors.
 - `birbs.html` and `birbs.mp4`: five Birb Cube birds in sunglasses, dancing to disco (unlisted, share the link).
+- `housewives_journey.html`: read-only copy of the owner's Real Housewives watch checklist. Written by `Publish to website.bat` in Home Projects\housewives-journey; do not edit it here. New ticks don't change the site version.
 - `cinco-de-mayo-nachos.html`, `recipes.html`.
 - `the_eye.html`, `town/town.html`.

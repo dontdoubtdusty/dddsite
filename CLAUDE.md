@@ -10,7 +10,7 @@ A hidden `<span class="ver">` at the end of `index.html`.
 
 ## Project rules
 - WordPress-bound: no extra animations, no heavy assets or libraries.
-- `dotburg/index.html` and `birbcube/index.html` are written by other projects' build scripts: never edit them here.
+- `dotburg/index.html`, `birbcube/index.html` and `housewives_journey.html` are written by other projects' build scripts: never edit them here.
 - `booster.html` must stay smooth in Firefox without a graphics card (`claude/lessons.md`); update `claude/design-doc.html` when its mechanics change.
 
 <!-- CORE RULES START -->
