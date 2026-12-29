@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.19.0 (2026-12-29)
+- The home page has an evening sky behind it instead of plain blue: mountains, stars and a few valley lights, softly out of focus like the background of a photo, with ground for the cardinal to walk on.
+- The Book of Carp picture no longer says "A Collection of Quotes", so the carp has the page to itself.
+- The DDD logo on the Music tile has its exact shape now: the same left and right, even bars, and corners that touch without overlapping.
+
 ## 0.18.0 (2026-12-29)
 - The home page is laid out differently: Music and Games sit one above the other, and everything else is a square on one row below them (two by two on a phone).
 - The Games picture shows all five juice cartons on a glowing shelf, instead of only Scoundrel.

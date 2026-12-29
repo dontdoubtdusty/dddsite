@@ -21,6 +21,17 @@
     color: var(--red);
     font-family: "Unbounded", "Segoe UI", sans-serif;
   }
+  /* The dusk background: mountains with level ground for the cardinal, stars, the sky, all out of focus like behind a camera subject. Stays still while the page scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      url("images/home-hills.webp") bottom / max(100%, 1920px) 460px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1000'%3E%3CradialGradient id='g'%3E%3Cstop offset='.72' stop-color='%23fff' stop-opacity='.8'/%3E%3Cstop offset='.86' stop-color='%23fff'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cg fill='url(%23g)'%3E%3Ccircle cx='464' cy='260' r='6' opacity='0.12'/%3E%3Ccircle cx='395' cy='581' r='4' opacity='0.12'/%3E%3Ccircle cx='506' cy='693' r='7' opacity='0.12'/%3E%3Ccircle cx='820' cy='517' r='6' opacity='0.24'/%3E%3Ccircle cx='928' cy='278' r='7' opacity='0.12'/%3E%3Ccircle cx='1837' cy='714' r='4' opacity='0.24'/%3E%3Ccircle cx='479' cy='638' r='8.5' opacity='0.16'/%3E%3Ccircle cx='1065' cy='293' r='6' opacity='0.08'/%3E%3Ccircle cx='1357' cy='166' r='4' opacity='0.24'/%3E%3Ccircle cx='1270' cy='712' r='4' opacity='0.08'/%3E%3Ccircle cx='693' cy='147' r='4' opacity='0.24'/%3E%3Ccircle cx='1850' cy='525' r='4.5' opacity='0.12'/%3E%3Ccircle cx='1242' cy='29' r='4' opacity='0.24'/%3E%3Ccircle cx='1437' cy='116' r='7' opacity='0.24'/%3E%3Ccircle cx='1492' cy='460' r='6' opacity='0.16'/%3E%3Ccircle cx='1141' cy='248' r='6' opacity='0.12'/%3E%3Ccircle cx='324' cy='643' r='4' opacity='0.16'/%3E%3Ccircle cx='1437' cy='248' r='8.5' opacity='0.24'/%3E%3Ccircle cx='1031' cy='499' r='5' opacity='0.12'/%3E%3Ccircle cx='728' cy='406' r='7' opacity='0.08'/%3E%3Ccircle cx='1655' cy='792' r='7' opacity='0.12'/%3E%3Ccircle cx='704' cy='154' r='4' opacity='0.16'/%3E%3Ccircle cx='702' cy='135' r='4' opacity='0.24'/%3E%3Ccircle cx='521' cy='266' r='8.5' opacity='0.24'/%3E%3Ccircle cx='358' cy='533' r='4' opacity='0.12'/%3E%3Ccircle cx='1909' cy='539' r='4' opacity='0.12'/%3E%3Ccircle cx='1569' cy='92' r='4' opacity='0.08'/%3E%3Ccircle cx='1631' cy='643' r='5' opacity='0.12'/%3E%3Ccircle cx='1165' cy='319' r='4.5' opacity='0.12'/%3E%3Ccircle cx='839' cy='440' r='6' opacity='0.24'/%3E%3Ccircle cx='164' cy='464' r='5' opacity='0.08'/%3E%3Ccircle cx='69' cy='41' r='4' opacity='0.16'/%3E%3Ccircle cx='314' cy='689' r='7' opacity='0.24'/%3E%3Ccircle cx='1450' cy='83' r='7' opacity='0.08'/%3E%3Ccircle cx='388' cy='6' r='4.5' opacity='0.16'/%3E%3Ccircle cx='791' cy='534' r='4' opacity='0.16'/%3E%3Ccircle cx='719' cy='221' r='5' opacity='0.08'/%3E%3Ccircle cx='1322' cy='719' r='4.5' opacity='0.08'/%3E%3Ccircle cx='1792' cy='492' r='7' opacity='0.12'/%3E%3Ccircle cx='364' cy='232' r='6' opacity='0.24'/%3E%3Ccircle cx='247' cy='40' r='7' opacity='0.12'/%3E%3Ccircle cx='1018' cy='693' r='4.5' opacity='0.24'/%3E%3Ccircle cx='249' cy='56' r='8.5' opacity='0.24'/%3E%3Ccircle cx='1326' cy='68' r='6' opacity='0.08'/%3E%3Ccircle cx='1465' cy='820' r='7' opacity='0.24'/%3E%3Ccircle cx='1672' cy='252' r='4.5' opacity='0.08'/%3E%3Ccircle cx='404' cy='21' r='4' opacity='0.08'/%3E%3Ccircle cx='432' cy='602' r='8.5' opacity='0.08'/%3E%3Ccircle cx='1341' cy='255' r='6' opacity='0.08'/%3E%3Ccircle cx='1533' cy='634' r='7' opacity='0.12'/%3E%3Ccircle cx='1027' cy='143' r='7' opacity='0.24'/%3E%3Ccircle cx='1523' cy='397' r='4.5' opacity='0.08'/%3E%3Ccircle cx='593' cy='488' r='4' opacity='0.16'/%3E%3Ccircle cx='1899' cy='797' r='6' opacity='0.12'/%3E%3Ccircle cx='1295' cy='197' r='7' opacity='0.24'/%3E%3Ccircle cx='1524' cy='259' r='8.5' opacity='0.16'/%3E%3Ccircle cx='1057' cy='202' r='5' opacity='0.16'/%3E%3Ccircle cx='1334' cy='730' r='4.5' opacity='0.24'/%3E%3Ccircle cx='757' cy='267' r='7' opacity='0.16'/%3E%3Ccircle cx='420' cy='192' r='7' opacity='0.24'/%3E%3Ccircle cx='1725' cy='810' r='7' opacity='0.16'/%3E%3Ccircle cx='1681' cy='552' r='7' opacity='0.16'/%3E%3Ccircle cx='1378' cy='311' r='6' opacity='0.08'/%3E%3Ccircle cx='550' cy='94' r='6' opacity='0.16'/%3E%3Ccircle cx='859' cy='660' r='7' opacity='0.16'/%3E%3Ccircle cx='597' cy='178' r='7' opacity='0.16'/%3E%3Ccircle cx='567' cy='895' r='8.5' opacity='0.24'/%3E%3Ccircle cx='500' cy='252' r='4.5' opacity='0.24'/%3E%3Ccircle cx='511' cy='147' r='7' opacity='0.12'/%3E%3Ccircle cx='753' cy='375' r='4' opacity='0.08'/%3E%3C/g%3E%3C/svg%3E") top center,
+      linear-gradient(#01205e,#1b2c78 45%,#54357f 72%,#a8506f 90%,#c96a62);
+  }
   h1 {
     margin: 0 0 8px;
     text-align: center;
@@ -192,6 +203,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.18.0</span>
+  <span class="ver" hidden>0.19.0</span>
 </body>
 </html>
