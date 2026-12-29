@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (2026-12-29)
+- New page, `games.html`: Big Juicy Doug's games as juice cartons on a fridge shelf. Pick one and it unfolds into its cover, pictures, icon and facts. The Games tile on the home page now opens it; Scoundrel is played from there. Games made with Birb Engine carry its stamp.
+- The home page has a new, more modern font, and the Music tile shows the DDD logo as a lit-up sign instead of the photo. The small logo at the bottom is gone.
+
 ## 0.16.0 (2026-12-29)
 - New page, `housewives_journey.html`: every Real Housewives season in the order they came out, and how far Dusty has watched. It has its own tile on the home page.
 

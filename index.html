@@ -6,7 +6,7 @@
 <title>Don't Doubt Dusty</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root {
     --red: #ffffff;
@@ -19,14 +19,14 @@
     padding: 24px 32px 100px;
     background: var(--paper);
     color: var(--red);
-    font-family: "Pixelify Sans", "Courier New", monospace;
+    font-family: "Unbounded", "Segoe UI", sans-serif;
   }
   h1 {
     margin: 0 0 8px;
     text-align: center;
-    font-size: clamp(2rem, 6vw, 3.4rem);
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: clamp(1.6rem, 4.8vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
   .grid {
     max-width: 1100px;
@@ -48,8 +48,8 @@
   .label {
     display: block;
     margin-bottom: 4px;
-    font-size: clamp(1.1rem, 2.4vw, 1.6rem);
-    font-weight: 600;
+    font-size: clamp(0.95rem, 1.8vw, 1.2rem);
+    font-weight: 400;
   }
   .box {
     border: 3px solid var(--red);
@@ -89,17 +89,6 @@
     .grid { grid-template-columns: 1fr; }
     .tile.big, .tile.small, .tile.small.middle { grid-column: auto; }
   }
-  .logo {
-    position: fixed;
-    bottom: 35px;
-    left: 50%;
-    transform: translateX(-50%);   /* centers it horizontally */
-    height: 64px;                  /* adjust to your logo's size */
-    width: auto;
-    z-index: 1;
-    opacity: 0.7;
-    pointer-events: none;          /* optional: lets clicks pass through */
-  }
 </style>
 </head>
 <body>
@@ -111,14 +100,14 @@
     <a class="tile big" href="https://open.spotify.com/artist/2ZGyFnBKOQq7kMWWjX688f" target="_blank" rel="noopener">
       <span class="label">Music</span>
       <div class="box">
-        <img src="images/music.jpg" alt="Dusty's music on Spotify" onerror="this.style.display='none'">
+        <img src="images/music-logo.jpg" alt="Dusty's music on Spotify" onerror="this.style.display='none'">
       </div>
     </a>
 
-    <a class="tile big" href="https://bigjuicydoug.itch.io/scoundrel" target="_blank" rel="noopener">
-      <span class="label">Game</span>
+    <a class="tile big" href="games.html">
+      <span class="label">Games</span>
       <div class="box">
-        <img src="images/game.png" alt="Big Juicy Doug's Scoundrel" onerror="this.style.display='none'">
+        <img src="images/game.png" alt="Big Juicy Doug's games" onerror="this.style.display='none'">
       </div>
     </a>
 
@@ -152,7 +141,6 @@
   </main>
 
   <img class="cardinal" id="cardinal" src="images/cardinal-1.png" alt="" aria-hidden="true">
-  <img class="logo" src="images/dddlogo.png" alt="Don't Doubt Dusty logo">
 
   <script>
     (function () {
@@ -193,6 +181,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.16.0</span>
+  <span class="ver" hidden>0.17.0</span>
 </body>
 </html>

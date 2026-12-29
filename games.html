@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Juicy Doug's games - Don't Doubt Dusty</title>
+<meta name="description" content="Big Juicy Doug's games, fresh from the fridge: Scoundrel, Dotburg, Birb Cube, Increment Valley and Tunnels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* The games' own lettering */
+  @font-face { font-family: Dotburg; src: url(images/games/PixelifySans.ttf); font-display: swap; }
+  @font-face { font-family: Birb; src: url(images/games/ChakraPetch-Medium.ttf); font-display: swap; }
+  @font-face { font-family: Valley; src: url(images/games/m5x7.ttf); font-display: swap; }
+
+  /* The picked game's carton colors; the script changes them */
+  :root { --body: #08690f; --roof: #0b8a16; --pop: #ff4f9e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 18px 24px 48px; background: #012161; color: #fff; font-family: "Unbounded", "Segoe UI", sans-serif; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.03em; }
+  a:focus-visible, button:focus-visible { outline: 3px solid #ff4f9e; outline-offset: 3px; }
+  .home { font-size: 0.85rem; text-decoration: none; }
+  .home:hover { text-decoration: underline; }
+
+  /* The fridge shelf with the cartons */
+  .shelf {
+    max-width: 1120px; margin: 12px auto 0; padding: 18px 26px 0;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+    background: linear-gradient(#f6fcff, #b4d6ec);
+    border: 10px solid #d9203f; border-bottom: 0; border-radius: 16px 16px 0 0;
+  }
+  .shelf h1 { padding-bottom: 26px; color: #b3122f; font-size: clamp(1.3rem, 3.6vw, 2.5rem); line-height: 1.05; }
+  .shelf h1 span { display: table; margin-top: 14px; padding: 9px 14px; border-radius: 8px; background: #ff4f9e; color: #1a0630; font-size: 0.55em; letter-spacing: -0.02em; white-space: nowrap; transform: rotate(-3deg); }
+  .picks { display: flex; gap: 12px; align-items: flex-end; }
+  .pick { position: relative; padding: 0 0 7px; border: 0; background: none; border-radius: 8px; }
+  .pick img { display: block; width: 136px; height: auto; transition: transform 0.15s; }
+  .pick:hover img, .pick[aria-pressed="true"] img { transform: translateY(-8px); }
+  .pick[aria-pressed="true"]::after { content: ""; position: absolute; left: 8%; right: 14%; bottom: 0; height: 7px; border-radius: 4px; background: #ff4f9e; }
+  .rail { max-width: 1132px; height: 18px; margin: 0 auto 30px; border-radius: 3px; background: linear-gradient(#fff, #8ea5b7); }
+
+  /* The picked carton, unfolded into its three sides */
+  .flat { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.35fr 1fr; }
+  .side { position: relative; display: flex; flex-direction: column; min-height: 490px; margin-top: 66px; padding: 20px; background: var(--body); }
+  .side::before {
+    content: ""; position: absolute; left: 0; right: 0; top: -65px; height: 66px;
+    background: linear-gradient(#ffffff40, #ffffff40) 0 0 / 100% 16px no-repeat, var(--roof);
+    clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+  }
+  .side:first-child { border-radius: 0 0 0 18px; }
+  .side:last-child { border-radius: 0 0 18px 0; }
+  .side + .side { border-left: 2px dashed #ffffff80; }
+  .cover { display: block; width: 100%; aspect-ratio: 1; border-radius: 12px; }
+  .name { display: grid; place-items: center; min-height: 58px; margin-top: 14px; text-align: center; line-height: 0.95; }
+  .name img { display: block; width: 86%; height: auto; }
+  .sticker { margin: 12px 4px 10px; padding: 11px; border-radius: 8px; background: var(--pop); color: #1a0630; font-weight: 700; text-align: center; transform: rotate(-3deg); }
+  .small { font-size: 0.8rem; text-align: center; }
+  .main { background: #f4ead8; color: #241100; }
+  .main::before { background: linear-gradient(#fff, #fff) 0 0 / 100% 16px no-repeat, #e3d3b0; }
+  .main h2 { margin-bottom: 12px; color: #8c0a0a; font-size: 1.5rem; }
+  .main p { margin: 10px 0 18px; font-size: 0.86rem; line-height: 1.65; }
+  .shot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; background: #021; }
+  .flip { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; font-size: 0.8rem; }
+  .flip button { min-width: 48px; padding: 9px 14px; border: 0; border-radius: 8px; background: #1a0630; color: #fff; }
+  .play { display: block; margin-top: auto; padding: 16px 18px; border-radius: 10px; background: #ff4f9e; color: #1a0630; font-weight: 700; text-align: center; text-decoration: none; }
+  .play[href]:hover { background: #ff7ab8; }
+  .play:not([href]) { background: #d8d2e6; color: #3a3350; }
+  .icon { display: block; width: 116px; height: 116px; margin: auto auto 0; padding: 9px; border-radius: 26px; background: #f4ead8; }
+  .facts { margin: 18px 0 auto; padding: 14px 16px; border-radius: 4px; background: #fff; color: #000; font-size: 0.78rem; }
+  .facts h2 { padding-bottom: 5px; border-bottom: 9px solid #000; font-size: 1.4rem; }
+  .facts p { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 7px 0; border-bottom: 1px solid #000; }
+  .facts p span { text-align: right; }
+  .facts p:first-of-type, .facts p:nth-last-of-type(2) { border-bottom-width: 6px; }
+  .stamp { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 6px solid #000; font-size: 0.72rem; line-height: 1.35; }
+  .stamp img { width: 56px; height: auto; border-radius: 8px; }
+  .stamp b { display: block; font-size: 0.9rem; }
+  .facts small { display: block; padding-top: 8px; font-size: 0.66rem; line-height: 1.5; }
+
+  @media (max-width: 1000px) { .pick img { width: 104px; } }
+  @media (max-width: 800px) {
+    body { padding: 14px 14px 40px; }
+    .shelf { flex-direction: column; align-items: center; gap: 14px; padding: 14px 6px 0; border-width: 8px; }
+    .shelf h1 { padding: 0; text-align: center; }
+    .shelf h1 span { margin: 8px auto 0; font-size: 0.75em; }
+    .shelf br { display: none; }
+    .picks { gap: 2px; width: 100%; justify-content: center; }
+    .pick { flex: 0 1 100px; }
+    .pick img { width: 100%; }
+    .flat { grid-template-columns: 1fr; }
+    .side { min-height: 0; margin-top: 0; }
+    .side::before { display: none; }
+    .side:first-child { margin-top: 66px; border-radius: 0; }
+    .side:first-child::before { display: block; }
+    .side:last-child { border-radius: 0 0 18px 18px; }
+    .icon { margin: 0 auto; }
+    .side + .side { border-left: 0; border-top: 2px dashed #ffffff80; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pick img { transition: none; } }
+</style>
+</head>
+<body>
+  <a class="home" href="index.html">&larr; Don't Doubt Dusty</a>
+
+  <header class="shelf">
+    <h1>Big <br>Juicy <br>Doug's <span>Fresh Games</span></h1>
+    <div class="picks">
+      <button class="pick" data-game="scoundrel" aria-pressed="true"><img src="images/games/scoundrel.webp" alt="Scoundrel" width="400" height="629"></button>
+      <button class="pick" data-game="dotburg" aria-pressed="false"><img src="images/games/dotburg.webp" alt="Dotburg" width="400" height="629"></button>
+      <button class="pick" data-game="birb" aria-pressed="false"><img src="images/games/birb.webp" alt="Birb Cube" width="400" height="629"></button>
+      <button class="pick" data-game="valley" aria-pressed="false"><img src="images/games/valley.webp" alt="Increment Valley" width="400" height="629"></button>
+      <button class="pick" data-game="tunnels" aria-pressed="false"><img src="images/games/tunnels.webp" alt="Tunnels" width="400" height="629"></button>
+    </div>
+  </header>
+  <div class="rail"></div>
+
+  <!-- Scoundrel is written out here, so the page works before the script runs; the script fills in the others. -->
+  <main class="flat">
+    <section class="side">
+      <img class="cover" id="cover" src="images/games/scoundrel-cover.webp" alt="">
+      <div class="name" id="name"><img src="images/games/scoundrel-name.webp" alt="Scoundrel"></div>
+      <div class="sticker" id="sticker">100% dungeon</div>
+      <div class="small" id="small">No pulp. Some skulls.</div>
+    </section>
+    <section class="side main">
+      <h2 id="head">Shake well</h2>
+      <img class="shot" id="shot" src="images/games/scoundrel-1.webp" alt="Scoundrel, picture 1">
+      <div class="flip">
+        <button id="prev" aria-label="Previous picture">&larr;</button>
+        <span id="count" aria-live="polite">1 / 5</span>
+        <button id="next" aria-label="Next picture">&rarr;</button>
+      </div>
+      <p id="text">Fight through a dungeon dealt from a deck of cards. Clubs and spades bite, diamonds cut, hearts heal.</p>
+      <a class="play" id="play" href="https://bigjuicydoug.itch.io/scoundrel">Play Scoundrel, free</a>
+    </section>
+    <section class="side">
+      <img class="icon" id="icon" src="images/games/scoundrel-icon.webp" alt="Scoundrel icon" width="116" height="116">
+      <div class="facts" id="facts">
+        <h2>Dungeon Facts</h2>
+        <p><b>Serving size</b><span>44 cards</span></p><p><b>Monsters</b><span>26</span></p><p><b>Weapons</b><span>9</span></p><p><b>Potions</b><span>9</span></p><p><b>Gloves to unlock</b><span>8</span></p><p><b>Ripeness</b><span>Ready to drink</span></p>
+        <small>INGREDIENTS: clubs, spades, diamonds, hearts, your bare hand.</small>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // One entry per carton. colors: carton body, roof, sticker. link: leave it empty while there is nothing to open.
+    // birbEngine: true puts the "Bottled by Birb Engine" stamp on the label (not Scoundrel: it is still a Unity game).
+    var GAMES = {
+      scoundrel: { name: 'Scoundrel', nameHtml: '<img src="images/games/scoundrel-name.webp" alt="Scoundrel">', colors: ['#08690f', '#0b8a16', '#ff4f9e'], sticker: '100% dungeon', small: 'No pulp. Some skulls.', shots: 5,
+        head: 'Shake well', text: 'Fight through a dungeon dealt from a deck of cards. Clubs and spades bite, diamonds cut, hearts heal.',
+        label: 'Dungeon Facts', facts: [['Serving size', '44 cards'], ['Monsters', '26'], ['Weapons', '9'], ['Potions', '9'], ['Gloves to unlock', '8'], ['Ripeness', 'Ready to drink']],
+        ingredients: 'clubs, spades, diamonds, hearts, your bare hand.', button: 'Play Scoundrel, free', link: 'https://bigjuicydoug.itch.io/scoundrel' },
+      dotburg: { name: 'Dotburg', birbEngine: true, nameHtml: '<span style="font: 3.5rem/1 Dotburg; color: #ffe9a8">Dotburg</span>', colors: ['#a8430f', '#d2591c', '#ffd23f'], sticker: '100% gossip', small: 'Made from tiny people.', shots: 2,
+        head: 'Just watch', text: 'A tiny town that runs itself. You just watch the dot-people marry, feud, riot and vote, and read the gossip in an old-school messenger.',
+        label: 'Town Facts', facts: [['Serving size', '1 tiny town'], ['Runs itself', 'Yes'], ['Your job', 'Just watch'], ['Grows from', 'House to city'], ['Ripeness', 'Closest to release']],
+        ingredients: 'weddings, feuds, riots, votes, gossip.', button: 'Look inside: the Dotburg wiki', link: 'dotburg/index.html' },
+      birb: { name: 'Birb Cube', birbEngine: true, nameHtml: '<span style="font: 3rem/1 Birb">Birb Cube</span>', colors: ['#0b6b67', '#12958f', '#ffd23f'], sticker: 'Contains birds', small: 'Pour seed. Step inside.', shots: 2,
+        head: 'Pour seed', text: 'A living bird garden inside a hologram, on a table in your spaceship. Pour seed, collect feathers, step inside.',
+        label: 'Birb Facts', facts: [['Serving size', '1 hologram'], ['Seed shop', '1'], ['Radio', '1'], ['Weather', 'Included'], ['Ripeness', 'Playable, growing']],
+        ingredients: 'birds, seed, feathers, weather, space.', button: 'Look inside: the Birb Cube wiki', link: 'birbcube/index.html' },
+      valley: { name: 'Increment Valley', birbEngine: true, nameHtml: '<span style="font: 3.6rem/0.62 Valley; color: #ffe14d">Increment<br>Valley</span>', colors: ['#92117f', '#c21bb0', '#b9ff00'], sticker: 'Extra spilled tea', small: 'May contain divas.', shots: 2,
+        head: 'Spill freely', text: 'An idle game about running a trashy reality show. Divas start drama, crew haul the spilled tea, and editors from The Void eat it to make episodes.',
+        label: 'Drama Facts', facts: [['Serving size', '1 trashy show'], ['Divas', 'Start drama'], ['Crew', 'Haul the tea'], ['Editors', 'Eat the tea'], ['Ripeness', 'Being tuned']],
+        ingredients: 'divas, tea, crew, editors from The Void.', button: 'Still ripening: not out yet', link: '' },
+      tunnels: { name: 'Tunnels', birbEngine: true, nameHtml: '<img src="images/games/tunnels-name.webp" alt="Tunnels">', colors: ['#273d85', '#3450a8', '#f0b03c'], sticker: '0% enemies', small: 'Best served quiet.', shots: 2,
+        head: 'Sip slowly', text: 'Explore a quiet, dreamy world on foot. Paths loop back to places you know, and nothing is trying to kill you.',
+        label: 'Tunnel Facts', facts: [['Serving size', '1 quiet world'], ['Out to kill you', 'Nothing'], ['Brooms', '1'], ['Travel', 'On foot'], ['Ripeness', 'Early days']],
+        ingredients: 'old walls, arches, dust, a broom.', button: 'Still ripening: not out yet', link: '' }
+    };
+    var id = function (x) { return document.getElementById(x); };
+    var picks = document.querySelectorAll('.pick');
+    var current = 'scoundrel', shot = 1;
+
+    // Shows one of the picked game's pictures; going past either end wraps around.
+    function showShot(n) {
+      var total = GAMES[current].shots;
+      shot = (n - 1 + total) % total + 1;
+      id('shot').src = 'images/games/' + current + '-' + shot + '.webp';
+      id('shot').alt = GAMES[current].name + ', picture ' + shot;
+      id('count').textContent = shot + ' / ' + total;
+    }
+
+    // Unfolds the picked game's carton: colors, cover, words, facts and button.
+    function pick(key) {
+      var g = GAMES[key];
+      current = key;
+      ['--body', '--roof', '--pop'].forEach(function (name, i) { document.documentElement.style.setProperty(name, g.colors[i]); });
+      id('cover').src = 'images/games/' + key + '-cover.webp';
+      id('icon').src = 'images/games/' + key + '-icon.webp';
+      id('icon').alt = g.name + ' icon';
+      id('name').innerHTML = g.nameHtml;
+      ['sticker', 'small', 'head', 'text'].forEach(function (part) { id(part).textContent = g[part]; });
+      id('facts').innerHTML = '<h2>' + g.label + '</h2>' + g.facts.map(function (f) { return '<p><b>' + f[0] + '</b><span>' + f[1] + '</span></p>'; }).join('') + '<small>INGREDIENTS: ' + g.ingredients + '</small>'
+        + (g.birbEngine ? '<div class="stamp"><img src="images/games/birb-engine.webp" alt="" width="178" height="192"><span>Bottled by <b>Birb Engine</b></span></div>' : '');
+      id('play').textContent = g.button;
+      if (g.link) id('play').href = g.link; else id('play').removeAttribute('href');
+      picks.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.game === key); });
+      showShot(1);
+    }
+
+    picks.forEach(function (b) { b.onclick = function () { pick(b.dataset.game); history.replaceState(null, '', '#' + b.dataset.game); }; });
+    id('prev').onclick = function () { showShot(shot - 1); };
+    id('next').onclick = function () { showShot(shot + 1); };
+
+    // games.html#dotburg opens with that carton
+    function fromAddress() { if (GAMES.hasOwnProperty(location.hash.slice(1))) pick(location.hash.slice(1)); }
+    window.addEventListener('hashchange', fromAddress);
+    fromAddress();
+  </script>
+</body>
+</html>
