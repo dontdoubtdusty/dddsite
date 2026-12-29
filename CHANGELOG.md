@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.20.0 (2026-12-29)
+- The home page has a pile of Dusty's album covers behind it instead of the evening mountains. There are three piles with different covers, and you get the next one each time you visit.
+
+## 0.19.1 (2026-12-29)
+- The small DDD logos next to the title of 365 Days of Colors have their exact shape too: the same left and right, and a bottom bar as thick as the top one.
+
 ## 0.19.0 (2026-12-29)
 - The home page has an evening sky behind it instead of plain blue: mountains, stars and a few valley lights, softly out of focus like the background of a photo, with ground for the cardinal to walk on.
 - The Book of Carp picture no longer says "A Collection of Quotes", so the carp has the page to itself.
