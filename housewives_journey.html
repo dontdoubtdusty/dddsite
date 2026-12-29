@@ -301,7 +301,7 @@ const day=x=>new Date(x+"T12:00").toLocaleDateString("en-US",{month:"short",day:
 const pic=(t,on)=>`<i class="prop ${t} ${on?"":"off"}" aria-hidden="true"></i>`;
 const OUT=SEASONS.filter(s=>s.a<=today);
 // The seasons watched so far, filled in by publish.py
-const WATCHED = [];
+const WATCHED = ["RHOC-1", "RHOC-2", "RHOC-3", "RHONY-1", "RHOA-1"];
 const done=Object.fromEntries(WATCHED.map(k=>[k,1]));
 // The season we're on, and the one after it
 function drawNow(){
