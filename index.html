@@ -28,12 +28,20 @@
     font-weight: 700;
     letter-spacing: -0.03em;
   }
-  .grid {
+  /* Music and Games: same size, one above the other */
+  .stack {
+    max-width: 530px;
+    margin: 0 auto 14px;
+    display: grid;
+    gap: 14px;
+  }
+  /* Everything else: squares on one row */
+  .row {
     max-width: 1100px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 14px 40px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px clamp(12px, 3vw, 40px);
   }
   .tile {
     display: block;
@@ -41,24 +49,22 @@
     text-decoration: none;
     text-align: center;
   }
-  .tile.big   { grid-column: span 3; }
-  .tile.small { grid-column: span 2; }
-  /* A small tile alone on its row sits in the middle */
-  .tile.small.middle { grid-column: 3 / span 2; }
   .label {
     display: block;
     margin-bottom: 4px;
     font-size: clamp(0.95rem, 1.8vw, 1.2rem);
     font-weight: 400;
   }
+  /* Small enough that the longest name fits over its square */
+  .row .label { font-size: clamp(0.62rem, 1.45vw, 1.1rem); white-space: nowrap; }
   .box {
     border: 3px solid var(--red);
     background: var(--paper);
     overflow: hidden;
     transition: background-color 0.15s;
   }
-  .big .box   { aspect-ratio: 2 / 1; }
-  .small .box { aspect-ratio: 16 / 10; }
+  .stack .box { aspect-ratio: 2 / 1; }
+  .row .box   { aspect-ratio: 1; }
   .box img {
     display: block;
     width: 100%;
@@ -86,58 +92,63 @@
   .cardinal[hidden] { display: none; }
   @media (max-width: 720px) {
     body { padding: 16px; }
-    .grid { grid-template-columns: 1fr; }
-    .tile.big, .tile.small, .tile.small.middle { grid-column: auto; }
+    .row { grid-template-columns: repeat(2, 1fr); }
+    .row .label { font-size: clamp(0.62rem, 3.2vw, 1.1rem); }
   }
 </style>
 </head>
 <body>
   <h1>Don't Doubt Dusty</h1>
 
-  <main class="grid">
+  <main>
     <!-- Replace each href and img src with your own. -->
 
-    <a class="tile big" href="https://open.spotify.com/artist/2ZGyFnBKOQq7kMWWjX688f" target="_blank" rel="noopener">
+    <div class="stack">
+    <a class="tile" href="https://open.spotify.com/artist/2ZGyFnBKOQq7kMWWjX688f" target="_blank" rel="noopener">
       <span class="label">Music</span>
       <div class="box">
         <img src="images/music-logo.jpg" alt="Dusty's music on Spotify" onerror="this.style.display='none'">
       </div>
     </a>
 
-    <a class="tile big" href="games.html">
+    <a class="tile" href="games.html">
       <span class="label">Games</span>
       <div class="box">
-        <img src="images/game.png" alt="Big Juicy Doug's games" onerror="this.style.display='none'">
+        <img src="images/games-shelf.jpg" alt="Big Juicy Doug's games" onerror="this.style.display='none'">
       </div>
     </a>
 
-    <a class="tile small" href="8ball.html">
-      <span class="label">8-Ball</span>
-      <div class="box">
-        <img src="images/8-ball.jpg" alt="The 8-Ball page" onerror="this.style.display='none'">
-      </div>
-    </a>
+    </div>
 
-    <a class="tile small" href="thebookofcarp.html">
-      <span class="label">The Book Of Carp</span>
-      <div class="box">
-        <img src="images/book-of-carp.jpg" alt="The Book Of Carp" onerror="this.style.display='none'">
-      </div>
-    </a>
-
-    <a class="tile small" href="https://www.youtube.com/@DontDoubtDusty" target="_blank" rel="noopener">
+    <div class="row">
+    <a class="tile" href="https://www.youtube.com/@DontDoubtDusty" target="_blank" rel="noopener">
       <span class="label">YouTube</span>
       <div class="box">
-        <img src="images/youtube.jpg" alt="Dusty's YouTube channel" onerror="this.style.display='none'">
+        <img src="images/youtube-square.jpg" alt="Dusty's YouTube channel" onerror="this.style.display='none'">
       </div>
     </a>
 
-    <a class="tile small middle" href="housewives_journey.html">
-      <span class="label">Housewives Journey</span>
+    <a class="tile" href="8ball.html">
+      <span class="label">8-Ball</span>
       <div class="box">
-        <img src="images/housewives.jpg" alt="The Real Housewives Journey" onerror="this.style.display='none'">
+        <img src="images/8-ball-square.jpg" alt="The 8-Ball page" onerror="this.style.display='none'">
       </div>
     </a>
+
+    <a class="tile" href="thebookofcarp.html">
+      <span class="label">The Book Of Carp</span>
+      <div class="box">
+        <img src="images/book-of-carp-open.jpg" alt="The Book Of Carp" onerror="this.style.display='none'">
+      </div>
+    </a>
+
+    <a class="tile" href="housewives_journey.html">
+      <span class="label">Housewives Journey</span>
+      <div class="box">
+        <img src="images/housewives-square.jpg" alt="The Real Housewives Journey" onerror="this.style.display='none'">
+      </div>
+    </a>
+    </div>
   </main>
 
   <img class="cardinal" id="cardinal" src="images/cardinal-1.png" alt="" aria-hidden="true">
@@ -181,6 +192,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.17.1</span>
+  <span class="ver" hidden>0.18.0</span>
 </body>
 </html>

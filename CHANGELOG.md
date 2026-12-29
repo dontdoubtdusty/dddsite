@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.18.0 (2026-12-29)
+- The home page is laid out differently: Music and Games sit one above the other, and everything else is a square on one row below them (two by two on a phone).
+- The Games picture shows all five juice cartons on a glowing shelf, instead of only Scoundrel.
+- The Book of Carp picture is an open book now, with a proper carp in it.
+
 ## 0.17.1 (2026-12-29)
 - Pictures you share from the Magic 8-Ball no longer have the website link on them, and neither does the picture that shows up when you paste its address into a chat.
 - The Magic 8-Ball has its own drawn crystal balls and button icons, so they look the same on every device.
