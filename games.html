@@ -140,15 +140,16 @@
         <h2>Dungeon Facts</h2>
         <p><b>Serving size</b><span>44 cards</span></p><p><b>Monsters</b><span>26</span></p><p><b>Weapons</b><span>9</span></p><p><b>Potions</b><span>9</span></p><p><b>Gloves to unlock</b><span>8</span></p><p><b>Ripeness</b><span>Ready to drink</span></p>
         <small>INGREDIENTS: clubs, spades, diamonds, hearts, your bare hand.</small>
+        <div class="stamp"><img src="images/games/birb-engine.webp" alt="" width="178" height="192"><span>Bottled by <b>Birb Engine</b></span></div>
       </div>
     </section>
   </main>
 
   <script>
     // One entry per carton. colors: carton body, roof, sticker. link: leave it empty while there is nothing to open.
-    // birbEngine: true puts the "Bottled by Birb Engine" stamp on the label (not Scoundrel: it is still a Unity game).
+    // birbEngine: true puts the "Bottled by Birb Engine" stamp on the label.
     var GAMES = {
-      scoundrel: { name: 'Scoundrel', nameHtml: '<img src="images/games/scoundrel-name.webp" alt="Scoundrel">', colors: ['#08690f', '#0b8a16', '#ff4f9e'], sticker: '100% dungeon', small: 'No pulp. Some skulls.', shots: 5,
+      scoundrel: { name: 'Scoundrel', birbEngine: true, nameHtml: '<img src="images/games/scoundrel-name.webp" alt="Scoundrel">', colors: ['#08690f', '#0b8a16', '#ff4f9e'], sticker: '100% dungeon', small: 'No pulp. Some skulls.', shots: 5,
         head: 'Shake well', text: 'Fight through a dungeon dealt from a deck of cards. Clubs and spades bite, diamonds cut, hearts heal.',
         label: 'Dungeon Facts', facts: [['Serving size', '44 cards'], ['Monsters', '26'], ['Weapons', '9'], ['Potions', '9'], ['Gloves to unlock', '8'], ['Ripeness', 'Ready to drink']],
         ingredients: 'clubs, spades, diamonds, hearts, your bare hand.', button: 'Play Scoundrel, free', link: 'https://bigjuicydoug.itch.io/scoundrel' },

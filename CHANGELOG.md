@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 (2026-12-30)
+- The home page tiles have their names drawn on the front instead of typed above them. YouTube, 8-Ball, The Book Of Carp and Housewives Journey each have it on a strip along the bottom.
+- The Book of Carp picture has lines of writing on its left page instead of the title.
+
+## 0.21.1 (2026-12-30)
+- Scoundrel's carton on the games page carries the Birb Engine stamp, like the other games.
+
 ## 0.21.0 (2026-12-29)
 - New page, `music.html`: Dusty's music on Spotify and SoundCloud, a bar with seven more places to listen, and a wall of 68 album covers. Pick a cover to see it big, with links to the song. The Music tile on the home page now opens it.
 
