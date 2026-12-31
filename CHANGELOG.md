@@ -3,6 +3,13 @@
 ## 0.23.0 (2026-12-31)
 - The home page has 25 different collages of Dusty's album covers behind it instead of three, and you still get the next one each time you visit. Besides the piles there are record shop bins, stacks, CD cases, picture discs, a dance floor, boxes, carp scales, a honeycomb, a swirl and even a won game of solitaire.
 
+## 0.22.0 (2026-12-30)
+- The home page tiles have their names drawn on the front instead of typed above them. YouTube, 8-Ball, The Book Of Carp and Housewives Journey each have it on a strip along the bottom.
+- The Book of Carp picture has lines of writing on its left page instead of the title.
+
+## 0.21.1 (2026-12-30)
+- Scoundrel's carton on the games page carries the Birb Engine stamp, like the other games.
+
 ## 0.21.0 (2026-12-29)
 - New page, `music.html`: Dusty's music on Spotify and SoundCloud, a bar with seven more places to listen, and a wall of 68 album covers. Pick a cover to see it big, with links to the song. The Music tile on the home page now opens it.
 
