@@ -8,7 +8,7 @@ Booster answers and pillars: `claude/design-doc.html` (open with `Design.bat`). 
 - **8-ball on your phone (0.17.1)**: ask a question, take a screenshot, then try Share and Copy. The picture should have no website link and the new drawn crystal balls.
 - **Home page on your phone (0.23.0)**: Music, then Games, then four squares two by two, in front of a collage of your album covers. Reload to step through all 25. Scrolling should feel smooth and the names on the tiles easy to read. Also decide: should the Book of Carp's share preview and browser tab icon get the new carp too? They still show the old fish.
 ## Up next
-- **Loose files to decide on** [Low] (owner): the Boy Meets World plan and watch notes (`claude/bmwr-*`; this repo is public); a `.gitignore` line for `claude/mockups/` (about 210 MB; `CLAUDE.md` says git ignores it, but nothing does yet); delete `claude/sun-map-icons.html`, a leftover from the Sun Space Map?
+- **Older Boy Meets World plan** [Low] (owner): `claude/bmwr-plan.md` from 2026-12-17 is still on GitHub. Take it off there too, or leave it? The newer plan and the watch notes stay on this PC.
 - **Booster phase 1: keep a card, and the binder** [High] (Claude, after the owner's go).
   - [ ] Keep one card per pack, the one line that says so, click to hurry the deal
   - [ ] Storybook binder over the page, stacks, gems, marks, save and load a file
