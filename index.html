@@ -8,13 +8,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700&display=swap" rel="stylesheet">
 <script>
-  // Shows the next pile of album covers on each visit, starting with a random one. Runs before the page is drawn, so only one picture loads.
+  // Shows the next collage of album covers on each visit, starting with a random one. Runs before the page is drawn, so only one picture loads.
+  // Each word is a picture, images/covers-<word>.webp. Take a word out to stop showing it; similar ones are kept apart.
   (function () {
-    var PILES = 3, n = 0;
+    var COVERS = ['1', 'cubes', 'night', 'bins', 'everyone', 'honeycomb', '2', 'sunburst', 'prints', 'quilt', 'warm', 'scales', 'messy',
+      'floor', '3', 'diamonds', 'cds', 'solitaire', 'cool', 'swirl', 'big', 'stacks', 'rainbow', 'discs', 'bright'], n = 0;
     try { n = Number(localStorage.getItem('covers')) || 0; } catch (e) {}
-    n = n ? n % PILES + 1 : 1 + Math.floor(Math.random() * PILES);
+    n = n ? n % COVERS.length + 1 : 1 + Math.floor(Math.random() * COVERS.length);
     try { localStorage.setItem('covers', n); } catch (e) {}
-    document.documentElement.dataset.covers = n;
+    var root = document.documentElement, name = COVERS[n - 1];
+    root.dataset.covers = name;
+    root.style.setProperty('--covers', 'url("' + new URL('images/covers-' + name + '.webp', document.baseURI).href + '")');
   })();
 </script>
 <style>
@@ -31,16 +35,14 @@
     color: var(--red);
     font-family: "Unbounded", "Segoe UI", sans-serif;
   }
-  /* The background: a pile of album covers, one of three (picked by the script above). Stays still while the page scrolls. */
+  /* The background: a collage of album covers (picked by the script above; covers-1 without scripts). Stays still while the page scrolls. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: #04102e url("images/covers-1.webp") center / cover no-repeat;
+    background: #04102e var(--covers, url("images/covers-1.webp")) center / cover no-repeat;
   }
-  html[data-covers="2"] body::before { background-image: url("images/covers-2.webp"); }
-  html[data-covers="3"] body::before { background-image: url("images/covers-3.webp"); }
   /* Dark edges on the words, so they stay readable on any cover */
   h1, .label { text-shadow: 0 0 2px #000, 0 1px 4px #000, 0 0 10px #000, 0 0 20px #000c; }
   h1 {
@@ -215,6 +217,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.21.0</span>
+  <span class="ver" hidden>0.23.0</span>
 </body>
 </html>

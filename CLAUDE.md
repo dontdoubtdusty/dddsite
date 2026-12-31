@@ -11,6 +11,9 @@ A hidden `<span class="ver">` at the end of `index.html`.
 ## Project rules
 - WordPress-bound: no extra animations, no heavy assets or libraries.
 - `dotburg/index.html`, `birbcube/index.html` and `housewives_journey.html` are written by other projects' build scripts: never edit them here.
+- `games.html`: one entry per game in its `GAMES` list, pictures in `images/games/`. The carton maker (`covers.py`, then `cartons.py`) and the Firefox click test (`test-firefox.js`) are in `claude/mockups/2026-12-29-games-page/`, git-ignored, only on the owner's PC. Update a game's "Ripeness" when it moves along.
+- `music.html`: one line per cover in its `COVERS` list, newest first; pictures in `images/covers/` (`<pic>.webp` 320 px, `<pic>-big.webp` 640 px). `make.py pictures` (add the cover to its list first) and the Firefox click test (`node test.js 1280` and `390`) are in `claude/mockups/2026-12-29-music-page/`, only on the owner's PC. Never run `make.py` without `pictures`: it rebuilds the page over hand edits.
+- Home page background: 25 collages of album covers, `images/covers-<name>.webp`, the next one on each visit; the `COVERS` list in the head of `index.html` says which and in what order. Made on the owner's PC only: `1` to `3` by `piles.py` in `claude/mockups/2026-12-29-album-collage/` (writes straight to `images/`), the rest by `make.py <name>` in `claude/mockups/2026-12-29-more-collages/` (writes to `full/`, copy from there). A new cover goes in `covers/` in the first folder.
 - `booster.html` must stay smooth in Firefox without a graphics card (`claude/lessons.md`); update `claude/design-doc.html` when its mechanics change.
 
 <!-- CORE RULES START -->

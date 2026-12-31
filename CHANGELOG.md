@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.23.0 (2026-12-31)
+- The home page has 25 different collages of Dusty's album covers behind it instead of three, and you still get the next one each time you visit. Besides the piles there are record shop bins, stacks, CD cases, picture discs, a dance floor, boxes, carp scales, a honeycomb, a swirl and even a won game of solitaire.
+
 ## 0.21.0 (2026-12-29)
 - New page, `music.html`: Dusty's music on Spotify and SoundCloud, a bar with seven more places to listen, and a wall of 68 album covers. Pick a cover to see it big, with links to the song. The Music tile on the home page now opens it.
 
