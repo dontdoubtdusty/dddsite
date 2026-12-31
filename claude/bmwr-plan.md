@@ -1,6 +1,6 @@
 # Boy Meets World Reviewed (working name): brainstorm and plan
 
-Written 2026-12-17 in a brainstorming session. Not an active project yet: it becomes one the session the Season 1, Episode 1 draft comes in. Sources: `fhr-study.md` (Full House Reviewed, Step By Step Reviewed pilot), `sbsrposts.json`, `sbsrdrafts.json`, and a partial read of boymeetsworldreviewed.blogspot.com.
+Written 2026-12-17 in a brainstorming session. **Setup only, not an active project:** it becomes active only once full drafts of both Season 1, Episode 1 and Episode 2 exist (owner, 2026-12-19). Watch notes so far: `bmwr-s1e01-watch-notes.txt` (S1E01 pass 1, timestamps). Sources: `fhr-study.md` (Full House Reviewed, Step By Step Reviewed pilot), `sbsrposts.json`, `sbsrdrafts.json`, and a partial read of boymeetsworldreviewed.blogspot.com.
 
 ## 1. Settled
 
@@ -82,6 +82,34 @@ Running jokes to plan around (from memory; check against an episode guide before
 7. **Build** (Claude): the post on the site with screenshots in place, a screenshot of the page to look at. The owner decides when it goes live.
 8. **Series notes** (Claude): update the running counts, Firsts, nicknames and set-up jokes awaiting payoff. Season wraps are built from these.
 
+## 7a. Watching and notes (from research, 2026-12-19)
+
+Working recappers watch twice when they have time; otherwise once with fast notes. They draft right after while the reaction is fresh, and some use a fixed template. Recap commentary follows scene order, which fits this blog. (Sources: Poynter, Filmmaker Magazine, NPR, The Ringer.)
+
+**Pass 1: watch for fun, barely pause.** Write only a timestamp and a few words (`07:42 Feeny hedge stare`). No jokes yet: the gut reaction is the material.
+
+**Pass 2: VLC at 1.5x, during the screenshot step.** At each timestamp take the shot and turn the shorthand into a rough joke. Add second-look finds: background props, continuity breaks, vanished cast.
+
+**Notes file, same layout every episode:**
+
+```
+S1E01 "Title"   watched: date
+SCENES
+  [00:00] Scene 1 - where / who
+    07:42  Feeny hedge stare   [shot]
+RUNNING COUNTS   Feeny lessons: / hugs: / music cues: / vanished cast:
+FIRSTS
+LESSON CLAIMED vs. LESSON LEARNED
+SCORE (gut, decide later)
+ONE-LINE VERDICT (written right after pass 1)
+```
+
+Scene lines become the post's scene headings; counts and Firsts feed the series notes and season wraps.
+
+**Draft the same day or the next.** Watch plus draft is about 2-3 hours per episode.
+
+**Burnout guard:** never take heavy notes on both passes. If pass 2 feels like a chore, drop it and take screenshots straight from the pass-1 timestamps.
+
 ## 8. Screenshots
 
 **With Plex, recommended: watch in Plex, capture in VLC.**
@@ -115,6 +143,7 @@ Running jokes to plan around (from memory; check against an episode guide before
 
 ## 9. When the first session starts
 
-- The owner brings the Season 1, Episode 1 draft and its screenshots.
+- The owner brings the drafts of Season 1, Episodes 1 and 2 with their screenshots (both drafts first; until then this is setup).
+- Watch notes files are named `bmwr-s1eNN-watch-notes.txt`.
 - Claude makes the series notes file and logs the settled points (section 1) in `decisions.md`.
 - Decide the name and where the page lives.
