@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.0 (2027-01-01)
+- Dotburg plays right on the site, at `dotburg/play/`: a tiny town that runs itself, on its own old-school desktop with a start menu and a clock. On a phone you get the town by itself. Its carton on the games page opens it.
+
 ## 0.23.0 (2026-12-31)
 - The home page has 25 different collages of Dusty's album covers behind it instead of three, and you still get the next one each time you visit. Besides the piles there are record shop bins, stacks, CD cases, picture discs, a dance floor, boxes, carp scales, a honeycomb, a swirl and even a won game of solitaire.
 
