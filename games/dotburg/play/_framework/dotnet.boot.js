@@ -1,7 +1,7 @@
 export const config = /*json-start*/{
   "mainAssemblyName": "Dotburg.dll",
   "resources": {
-    "hash": "sha256-tb97O1SoTO+hszHa4PLjfg30CrOavr6ufmC1KraY+UY=",
+    "hash": "sha256-vEwoyK/7C9glS6D6Mvpq0JBdhlxe/Z7dw35O33X0gKI=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.js"
@@ -44,7 +44,7 @@ export const config = /*json-start*/{
       {
         "virtualPath": "Dotburg.wasm",
         "name": "Dotburg.wasm",
-        "hash": "sha256-Faqz7yqkioL43Xy08Pp8KZroWYcRZl/cHmq5QJs0uX0="
+        "hash": "sha256-CRi1XudOm/Fd7CvZkuNT51yIVlOuUAdsqwnA2tscU7o="
       },
       {
         "virtualPath": "ImGui.NET.wasm",
@@ -206,7 +206,7 @@ export const config = /*json-start*/{
       {
         "virtualPath": "./CHANGELOG.md",
         "name": "supportFiles/10_CHANGELOG.md",
-        "hash": "sha256-dNEDuSwF5ue6Va3TSvzH3//WT751IB3ktO45mUp4sWU="
+        "hash": "sha256-Mk/iZ3PgphEVDZcXME17OFXPiVkG0+3VTBMoaZ2Gif8="
       }
     ]
   },

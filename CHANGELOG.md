@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.3 (2027-01-01)
+- The Dotburg browser game's sound button is now a speaker: waves when sounds are on, a cross when they are off.
+
 ## 0.24.2 (2027-01-01)
 - Fixed: sounds in the Dotburg browser game came out chopped and twice as fast.
 
