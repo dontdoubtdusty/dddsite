@@ -1,2 +1,2 @@
 # The Dotburg game checks a fingerprint of every file, so git must not change its line endings
-dotburg/play/** -text
+games/dotburg/play/** -text

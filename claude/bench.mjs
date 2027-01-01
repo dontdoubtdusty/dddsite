@@ -21,7 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Every page in the repo root plus the subfolder pages and one FHR episode as a sample of the 193.
 function pageList() {
   const top = fs.readdirSync(ROOT).filter(f => f.endsWith('.html')).sort();
-  const sub = ['birbcube/index.html', 'dotburg/index.html', 'cards/game.html', 'town/town.html'];
+  const sub = ['birbcube/index.html', 'games/dotburg/wiki/index.html', 'cards/game.html', 'town/town.html'];
   const ep = fs.readdirSync(path.join(ROOT, 'fhr')).filter(f => f.endsWith('.html')).sort()[0];
   return [...top, ...sub, 'fhr/' + ep].filter(p => fs.existsSync(path.join(ROOT, p)));
 }

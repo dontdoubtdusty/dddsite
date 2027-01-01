@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.1 (2027-01-01)
+- Dotburg moved: play it at `games/dotburg/play/`, read its wiki at `games/dotburg/wiki/`. Old links still get you there.
+
 ## 0.24.0 (2027-01-01)
 - Dotburg plays right on the site, at `dotburg/play/`: a tiny town that runs itself, on its own old-school desktop with a start menu and a clock. On a phone you get the town by itself. Its carton on the games page opens it.
 
