@@ -1,7 +1,7 @@
 export const config = /*json-start*/{
   "mainAssemblyName": "Dotburg.dll",
   "resources": {
-    "hash": "sha256-pfc75BLNt6hBC/M66vRafmNb2jLxOlTGzqLqpQAFknI=",
+    "hash": "sha256-tb97O1SoTO+hszHa4PLjfg30CrOavr6ufmC1KraY+UY=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.js"
@@ -34,17 +34,17 @@ export const config = /*json-start*/{
       {
         "virtualPath": "BirbEngine.wasm",
         "name": "BirbEngine.wasm",
-        "hash": "sha256-kDekQeDVL2/3fO3+bIzUMWZ2ofd1+2Det4+nAbaPAZU="
+        "hash": "sha256-LKum8nIKbbCXogRYpwDHTPeyRbfpm5wUnK4Ss+dR8qE="
       },
       {
         "virtualPath": "BirbEngine.ImGui.wasm",
         "name": "BirbEngine.ImGui.wasm",
-        "hash": "sha256-uBrR3mukfYJXtRg4H7hGXyGCVZQAvYGaQC9SAZ8LWtk="
+        "hash": "sha256-w/0HgyJ9+ds58Xw4AnB5WCzV01ZEFShR3p7rR88fbys="
       },
       {
         "virtualPath": "Dotburg.wasm",
         "name": "Dotburg.wasm",
-        "hash": "sha256-KOEGjF3HJUwx4MIZYxgm5bPQsIwO8o/C6ygqS1dIdP0="
+        "hash": "sha256-Faqz7yqkioL43Xy08Pp8KZroWYcRZl/cHmq5QJs0uX0="
       },
       {
         "virtualPath": "ImGui.NET.wasm",
@@ -206,7 +206,7 @@ export const config = /*json-start*/{
       {
         "virtualPath": "./CHANGELOG.md",
         "name": "supportFiles/10_CHANGELOG.md",
-        "hash": "sha256-VzC4eTcjSk7DkTWts88XBDjyCUeWDUBUfjil2oYzNNU="
+        "hash": "sha256-dNEDuSwF5ue6Va3TSvzH3//WT751IB3ktO45mUp4sWU="
       }
     ]
   },

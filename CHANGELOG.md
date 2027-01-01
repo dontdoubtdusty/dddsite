@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.24.2 (2027-01-01)
+- Fixed: sounds in the Dotburg browser game came out chopped and twice as fast.
+
 ## 0.24.1 (2027-01-01)
 - Dotburg moved: play it at `games/dotburg/play/`, read its wiki at `games/dotburg/wiki/`. Old links still get you there.
 
