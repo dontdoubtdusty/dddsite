@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.25.1 (2027-01-02)
+- Still 50 collages behind the home page, but 23 of the newest are swapped for new mixes of covers in the familiar piles, stacks, bins, honeycombs and so on. The planets and the kaleidoscope stay.
+
 ## 0.25.0 (2027-01-02)
 - Twice as many collages of Dusty's album covers behind the home page: 50 instead of 25, still the next one on each visit. New ones include a wall of old TVs, cassettes, planets, a jigsaw, stained glass, a kaleidoscope, postage stamps, a washing line, film strips and far too many open windows.
 

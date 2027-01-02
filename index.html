@@ -11,11 +11,11 @@
   // Shows the next collage of album covers on each visit, starting with a random one. Runs before the page is drawn, so only one picture loads.
   // Each word is a picture, images/covers-<word>.webp. Take a word out to stop showing it; similar ones are kept apart.
   (function () {
-    var COVERS = ['1', 'tvs', 'cubes', 'petals', 'night', 'windows', 'bins', 'herringbone', 'everyone', 'planets',
-      'honeycomb', 'film', '2', 'bulge', 'sunburst', 'tapes', 'prints', 'triangles', 'quilt', 'clothesline',
-      'warm', 'puzzle', 'scales', 'tunnel', 'messy', 'glass', 'floor', 'weave', '3', 'hearts',
-      'diamonds', 'stamps', 'cds', 'nested', 'solitaire', 'bricks', 'cool', 'kaleidoscope', 'swirl', 'chevrons',
-      'big', 'waves', 'stacks', 'stars', 'rainbow', 'bubbles', 'discs', 'pinwheel', 'bright', 'inlay'], n = 0;
+    var COVERS = ['1', 'cubes', 'night', 'bins', 'everyone', 'honeycomb', '2', 'sunburst', 'prints', 'quilt',
+      'warm', 'scales', 'messy', 'floor', '3', 'diamonds', 'cds', 'solitaire', 'cool', 'swirl',
+      'big', 'stacks', 'rainbow', 'discs', 'bright', '4', 'cubes2', 'fireice', 'bins2', '5',
+      'honeycomb2', '7', 'sunburst2', 'prints2', 'quilt2', 'contrast', 'scales2', 'messy2', 'floor2', '6',
+      'diamonds2', 'cds2', 'solitaire2', '8', 'swirl2', 'big2', 'stacks2', 'kaleidoscope', 'discs2', 'planets'], n = 0;
     try { n = Number(localStorage.getItem('covers')) || 0; } catch (e) {}
     n = n ? n % COVERS.length + 1 : 1 + Math.floor(Math.random() * COVERS.length);
     try { localStorage.setItem('covers', n); } catch (e) {}
@@ -222,6 +222,6 @@
     })();
   </script>
   <!-- Site version (major.minor.patch, rules in GitHub/claude/versioning.md); hidden, read by the Imaginarium scan. -->
-  <span class="ver" hidden>0.25.0</span>
+  <span class="ver" hidden>0.25.1</span>
 </body>
 </html>
