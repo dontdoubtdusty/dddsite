@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.25.0 (2027-01-02)
+- Twice as many collages of Dusty's album covers behind the home page: 50 instead of 25, still the next one on each visit. New ones include a wall of old TVs, cassettes, planets, a jigsaw, stained glass, a kaleidoscope, postage stamps, a washing line, film strips and far too many open windows.
+
 ## 0.24.3 (2027-01-01)
 - The Dotburg browser game's sound button is now a speaker: waves when sounds are on, a cross when they are off.
 
